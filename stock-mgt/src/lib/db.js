@@ -6,7 +6,7 @@ const pool = mysql.createPool({
     host: process.env.DB_HOST || 'localhost',
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '',
-    database: process.env.DB_NAME || 'stock_management',
+    database: process.env.DB_NAME || 'stock_mgt',
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0,
@@ -34,7 +34,7 @@ export async function executeQuery(query, params = []) {
 
 // Find user by email
 export async function findUserByEmail(email) {
-    const query = 'SELECT * FROM users WHERE email = ? AND status = "active"';
+    const query = 'SELECT * FROM users WHERE email = ? AND status = "1"';
     const users = await executeQuery(query, [email]);
     return users[0] || null;
 }

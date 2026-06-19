@@ -22,7 +22,7 @@ export function verifyToken(token) {
         return decoded;
     } catch (error) {
         if (error.name === 'TokenExpiredError') {
-            console.log('⏰ Token expired');
+            console.log('Token expired');
         }
         return null;
     }

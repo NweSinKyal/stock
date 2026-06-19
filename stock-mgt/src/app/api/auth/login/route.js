@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
-import { findUserByEmail } from '@/lib/db';
+import { findUserByEmail } from '@/repositories/user.repo';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
 
@@ -12,7 +12,7 @@ export async function POST(request) {
         const body = await request.json();
         const { email, password } = body;
         
-        console.log(' Login attempt for:', email);
+        console.log('📧 Login attempt for:', email);
         
         // Validate input
         if (!email || !password) {
@@ -25,12 +25,12 @@ export async function POST(request) {
         // Find user from database
         const user = await findUserByEmail(email);
         
-        //  If user doesn't exist - return 404
+        // If user doesn't exist - return 404
         if (!user) {
-            console.log(' User not found');
+            console.log('❌ User not found');
             return NextResponse.json(
                 { error: 'The selected Email Address doesn\'t exist.' },
-                { status: 404 } // 404 Not Found
+                { status: 404 }
             );
         }
         
@@ -40,16 +40,16 @@ export async function POST(request) {
         const passwordMatch = await bcrypt.compare(password, user.password);
         console.log(' Password match:', passwordMatch);
         
-        //  If password is incorrect - return 401
+        // If password is incorrect - return 401
         if (!passwordMatch) {
             console.log(' Password incorrect');
             return NextResponse.json(
                 { error: 'Invalid password. Please try again.' },
-                { status: 401 } // 401 Unauthorized
+                { status: 401 }
             );
         }
         
-        console.log('Login successful!');
+        console.log(' Login successful!');
         
         // Create JWT token with 7 days expiration
         const token = jwt.sign(
@@ -72,7 +72,7 @@ export async function POST(request) {
             path: '/',
         });
         
-        console.log(' Cookie set with 7-day expiration');
+        console.log('🍪 Cookie set with 7-day expiration');
         
         return NextResponse.json({
             success: true,
