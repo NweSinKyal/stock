@@ -6,24 +6,28 @@ CREATE TABLE IF NOT EXISTS users (
    name VARCHAR(255) NOT NULL,
    email VARCHAR(255) UNIQUE NOT NULL,
    password VARCHAR(255) NOT NULL,
-   status ENUM('active', 'inactive') DEFAULT 'active',
-   last_login TIMESTAMP NULL DEFAULT NULL,
+   status BOOLEAN DEFAULT TRUE,
+   last_login TIMESTAMP NULL,
    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-   updated_at TIMESTAMP NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
-   deleted_at TIMESTAMP NULL DEFAULT NULL
+   updated_at TIMESTAMP NULL ON UPDATE CURRENT_TIMESTAMP,
+   deleted_at TIMESTAMP NULL
 );
  
  
 CREATE TABLE IF NOT EXISTS category (     
-	id BIGINT AUTO_INCREMENT PRIMARY KEY,   
-	name VARCHAR(255) NOT NULL,     
-	minimum_threshold INT DEFAULT 0,     
-	remark TEXT DEFAULT NULL,     
-	parent_id BIGINT NULL,          
-	created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,     
-	updated_at TIMESTAMP NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,     
-	deleted_at TIMESTAMP NULL DEFAULT NULL,     
-	FOREIGN KEY (parent_id) REFERENCES category(id) ON DELETE SET NULL);
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,   
+    name VARCHAR(255) NOT NULL,     
+    minimum_threshold INT DEFAULT 0,     
+    remark TEXT DEFAULT NULL,     
+    parent_id BIGINT NULL,          
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,     
+    updated_at TIMESTAMP NULL ON UPDATE CURRENT_TIMESTAMP,     
+    deleted_at TIMESTAMP NULL,     
+    FOREIGN KEY (parent_id) REFERENCES category(id) ON DELETE SET NULL
+);
+ 
+CREATE UNIQUE INDEX unique_active_category_name 
+ON category (name, (CASE WHEN deleted_at IS NULL THEN 1 ELSE NULL END));
  
  
 CREATE TABLE IF NOT EXISTS month (
@@ -43,11 +47,11 @@ CREATE TABLE IF NOT EXISTS monthly_stock_data (
     created_by BIGINT DEFAULT NULL,
     updated_by BIGINT DEFAULT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
-    deleted_at TIMESTAMP NULL DEFAULT NULL,
+    updated_at TIMESTAMP NULL ON UPDATE CURRENT_TIMESTAMP,
+    deleted_at TIMESTAMP NULL,
     UNIQUE unique_monthly_category (month_id, category_id),
-    FOREIGN KEY (month_id) REFERENCES month(id) ON DELETE CASCADE,
-    FOREIGN KEY (category_id) REFERENCES category(id) ON DELETE CASCADE
+    FOREIGN KEY (month_id) REFERENCES month(id) ON DELETE RESTRICT,
+    FOREIGN KEY (category_id) REFERENCES category(id) ON DELETE RESTRICT
 );
 CREATE TABLE IF NOT EXISTS weekly_stock_check (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -66,10 +70,11 @@ CREATE TABLE IF NOT EXISTS weekly_stock_check (
     created_by BIGINT DEFAULT NULL,
     updated_by BIGINT DEFAULT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
-    deleted_at TIMESTAMP NULL DEFAULT NULL,
-    FOREIGN KEY (month_id) REFERENCES month(id) ON DELETE CASCADE,
-    FOREIGN KEY (category_id) REFERENCES category(id) ON DELETE CASCADE
+    updated_at TIMESTAMP NULL ON UPDATE CURRENT_TIMESTAMP,
+    deleted_at TIMESTAMP NULL,
+    UNIQUE unique_weekly_category (month_id, category_id),
+    FOREIGN KEY (month_id) REFERENCES month(id) ON DELETE RESTRICT,
+    FOREIGN KEY (category_id) REFERENCES category(id) ON DELETE RESTRICT
 );
  
 CREATE TABLE IF NOT EXISTS purchases (
@@ -83,10 +88,11 @@ CREATE TABLE IF NOT EXISTS purchases (
     quantity_per_unit INT DEFAULT 1,
     unit_price DECIMAL(10,2) NOT NULL,
     discount_amount DECIMAL(10,2) DEFAULT 0.00,
-    created_by BIGINT DEFAULT NULL,
-    updated_by BIGINT DEFAULT NULL,
+    created_by BIGINT,
+    updated_by BIGINT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL ON UPDATE CURRENT_TIMESTAMP,
+    deleted_at TIMESTAMP NULL,
     FOREIGN KEY (monthly_stock_id) REFERENCES monthly_stock_data(id) ON DELETE SET NULL,
-    FOREIGN KEY (category_id) REFERENCES category(id) ON DELETE CASCADE
+    FOREIGN KEY (category_id) REFERENCES category(id) ON DELETE RESTRICT
 );
