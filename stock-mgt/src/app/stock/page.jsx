@@ -77,7 +77,7 @@ export default function StockPage() {
           <p className="text-gray-600">
             Welcome to the stock management system. This is a protected page.
           </p>
-          {/* Add your stock management content here */}
+         
         </div>
       </div>
     </div>
