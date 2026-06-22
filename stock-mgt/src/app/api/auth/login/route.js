@@ -49,16 +49,16 @@ export async function POST(request) {
         name: user.name,
       },
       JWT_SECRET,
-      { expiresIn: "7d" },
+      { expiresIn: "8h" },
     );
 
-    // Set cookie with 7 days expiration
+    // Set cookie with 8hours expiration
     const cookieStore = await cookies();
     cookieStore.set("auth-token", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "strict",
-      maxAge: 60 * 60 * 24 * 7, // 7 days
+      maxAge: 60 * 60 * 8, // 8hours
       path: "/",
     });
 

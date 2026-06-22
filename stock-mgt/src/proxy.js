@@ -1,11 +1,9 @@
-// src/proxy.js
 import { NextResponse } from "next/server";
 import { verifyToken } from "@/lib/auth";
 
-// Protected routes
-const protectedRoutes = ["/stock"];
+const protectedRoutes = [ "/home"];
 
-// Auth routes (redirect to dashboard if already authenticated)
+// Auth routes
 const authRoutes = ["/login"];
 
 export function proxy(request) {
@@ -18,35 +16,26 @@ export function proxy(request) {
 
   const isAuthRoute = authRoutes.some((route) => pathname.startsWith(route));
 
-  // Verify token if present
   let isValidToken = false;
   if (token) {
     const decoded = verifyToken(token);
     isValidToken = !!decoded;
   }
 
-  // Redirect logic
   if (isProtectedRoute && !isValidToken) {
-    // Redirect to login if not authenticated
     const url = new URL("/login", request.url);
     url.searchParams.set("from", pathname);
     return NextResponse.redirect(url);
   }
 
   if (isAuthRoute && isValidToken) {
-    // Redirect to stock page if already authenticated
-    return NextResponse.redirect(new URL("/stock", request.url));
+    return NextResponse.redirect(new URL("/", request.url));
   }
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: [
-    "/stock/:path*",
-    "/dashboard/:path*",
-    "/profile/:path*",
-    "/settings/:path*",
-    "/login",
-  ],
+  matcher: ["/home/:path*", 
+    "/login"],
 };

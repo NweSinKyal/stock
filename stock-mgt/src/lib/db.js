@@ -28,10 +28,3 @@ export async function executeQuery(query, params = []) {
     }
   }
 }
-
-// Find user by email
-export async function findUserByEmail(email) {
-  const query = 'SELECT * FROM users WHERE email = ? AND status = "1"';
-  const users = await executeQuery(query, [email]);
-  return users[0] || null;
-}
