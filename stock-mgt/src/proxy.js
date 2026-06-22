@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { verifyToken } from "@/lib/auth";
 
-const protectedRoutes = [ "/home"];
+const protectedRoutes = ["/home"];
 
 // Auth routes
 const authRoutes = ["/login"];
@@ -29,13 +29,12 @@ export function proxy(request) {
   }
 
   if (isAuthRoute && isValidToken) {
-    return NextResponse.redirect(new URL("/", request.url));
+    return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/home/:path*", 
-    "/login"],
+  matcher: ["/home/:path*", "/login"],
 };

@@ -1,40 +1,19 @@
-export async function apiFetch(endpoint, options = {}) {
-  const defaultOptions = {
-    headers: {
-      "Content-Type": "application/json",
-    },
-  };
-
-  const response = await fetch(`/api${endpoint}`, {
-    ...defaultOptions,
-    ...options,
-    headers: {
-      ...defaultOptions.headers,
-      ...options.headers,
-    },
+async function request(url, options) {
+  const res = await fetch(url, {
+    headers: { "Content-Type": "application/json" },
+    ...options, // spread
   });
 
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(data.error || "An error occurred");
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(JSON.stringify(data));
   }
-
-  return data;
+  return res.json();
 }
 
-// Auth related API calls
-export async function loginUser(email, password) {
-  return apiFetch("/auth/login", {
+export async function loginUser(data) {
+  return request("/api/auth/login", {
     method: "POST",
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify(data),
   });
 }
-
-export async function verifyAuth() {
-  return apiFetch("/auth/verify", {
-    method: "GET",
-  });
-}
-
-

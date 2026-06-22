@@ -1,17 +1,11 @@
 import mysql from "mysql2/promise";
-
-const pool = mysql.createPool({
-  host: process.env.DB_HOST || "localhost",
-  user: process.env.DB_USER || "root",
-  password: process.env.DB_PASSWORD || "",
-  database: process.env.DB_NAME || "stock_mgt",
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0,
-  charset: "utf8mb4",
+import { AppError } from "./errors";
+export const pool = mysql.createPool({
+  host: "localhost",
+  user: "root",
+  password: "root",
+  database: "stock_mgt",
 });
-
-export default pool;
 
 // Helper function to execute queries
 export async function executeQuery(query, params = []) {
@@ -21,7 +15,11 @@ export async function executeQuery(query, params = []) {
     const [results] = await connection.execute(query, params);
     return results;
   } catch (error) {
-    throw error;
+    throw new AppError(
+      "Database server connection failed. Please verify if the database is running.",
+      500,
+      null,
+    );
   } finally {
     if (connection) {
       connection.release();
