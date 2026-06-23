@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+
 async function request(url, options) {
   const res = await fetch(url, {
     headers: { "Content-Type": "application/json" },
@@ -6,7 +8,7 @@ async function request(url, options) {
 
   if (res.status === 401 && url !== "/api/auth/login") {
     if (typeof window !== "undefined") {
-      window.location.replace("/login");
+      redirect("/login");
     }
     throw new Error(
       JSON.stringify({ message: "Session expired. Please login again." }),
