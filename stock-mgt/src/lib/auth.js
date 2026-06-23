@@ -1,19 +1,23 @@
 import jwt from "jsonwebtoken";
-import bcrypt from "bcryptjs";
 
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
 
-export function signToken(payload) {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: "8h" });
-}
-
-export function verifyToken(token) {
+export async function getSessionCookies() {
   try {
-    const decoded = jwt.verify(token, JWT_SECRET);
-    return decoded;
-  } catch (error) {
-    if (error.name === "TokenExpiredError") {
+    const cookieStore = await cookies();
+    const sessionCookie = cookieStore.get("user_session");
+
+    if (!sessionCookie || !sessionCookie.value) {
+      return null;
     }
+
+    const secret = new TextEncoder().encode(JWT_SECRET);
+
+    const { payload } = jwt.verify(sessionCookie.value, secret);
+
+    return payload;
+  } catch (error) {
+    console.error("Error parsing session cookie:", error);
     return null;
   }
 }

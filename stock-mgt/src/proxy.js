@@ -1,40 +1,44 @@
 import { NextResponse } from "next/server";
-import { verifyToken } from "@/lib/auth";
-
-const protectedRoutes = ["/home"];
-
-// Auth routes
-const authRoutes = ["/login"];
-
-export function proxy(request) {
-  const token = request.cookies.get("auth-token")?.value;
+import jwt from "jsonwebtoken";
+export async function proxy(request) {
   const { pathname } = request.nextUrl;
+  const isLoginPage = pathname === "/" || pathname === "/login";
+  const isProtectedRoute =
+    pathname.startsWith("/stock") ||
+    pathname.startsWith("/stock/current") ||
+    pathname.startsWith("/categories") ||
+    pathname.startsWith("/purchases") ||
+    pathname.startsWith("/compare") ||
+    pathname.startsWith("/users") ||
+    pathname.startsWith("/password");
 
-  const isProtectedRoute = protectedRoutes.some((route) =>
-    pathname.startsWith(route),
-  );
+  const sessionToken = request.cookies.get("auth-token")?.value;
 
-  const isAuthRoute = authRoutes.some((route) => pathname.startsWith(route));
+  let hasValidSession = false;
 
-  let isValidToken = false;
-  if (token) {
-    const decoded = verifyToken(token);
-    isValidToken = !!decoded;
+  if (sessionToken) {
+    try {
+      const secret = new TextEncoder().encode(process.env.JWT_SECRET);
+      jwt.verify(sessionToken, secret);
+      hasValidSession = true;
+    } catch (error) {
+      hasValidSession = false;
+    }
   }
 
-  if (isProtectedRoute && !isValidToken) {
-    const url = new URL("/login", request.url);
-    url.searchParams.set("from", pathname);
-    return NextResponse.redirect(url);
+  if (isProtectedRoute && !hasValidSession) {
+    const loginUrl = new URL("/login", request.url);
+    const response = NextResponse.redirect(loginUrl);
+    response.cookies.delete("user_session");
+    return response;
   }
-
-  if (isAuthRoute && isValidToken) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
+  if (isLoginPage && hasValidSession) {
+    return NextResponse.redirect(new URL("/stock", request.url));
   }
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/home/:path*", "/login"],
+  matcher: ["/home/:path*", "/login", "/stock"],
 };

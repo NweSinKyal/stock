@@ -14,7 +14,7 @@ export async function login(data) {
   const user = await getUserByEmailRepo(data.email);
   if (!user) {
     throw new AppError(
-      "This email is not registered in our system.",
+      "This selected Email Address doesn't exist.",
       401,
       "email",
     );

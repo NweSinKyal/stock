@@ -4,10 +4,15 @@ async function request(url, options) {
     ...options, // spread
   });
 
+  if (res.status === 401) {
+    window.location.replace("/login");
+    throw new Error("Session expired");
+  }
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
     throw new Error(JSON.stringify(data));
   }
+
   return res.json();
 }
 
