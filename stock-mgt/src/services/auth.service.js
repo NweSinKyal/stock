@@ -43,5 +43,6 @@ export async function login(data) {
   return {
     token,
     user: { id: user.id, email: user.email, name: user.name },
+    message: "Login Successful",
   };
 }

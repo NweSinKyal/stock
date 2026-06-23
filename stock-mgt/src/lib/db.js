@@ -3,7 +3,7 @@ import { AppError } from "./errors";
 export const pool = mysql.createPool({
   host: "localhost",
   user: "root",
-  password: "rosdot",
+  password: "root",
   database: "stock_mgt",
 });
 
