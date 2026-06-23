@@ -1,0 +1,30 @@
+import { redirect } from "next/navigation";
+
+async function request(url, options) {
+  const res = await fetch(url, {
+    headers: { "Content-Type": "application/json" },
+    ...options, // spread
+  });
+
+  if (res.status === 401 && url !== "/api/auth/login") {
+    if (typeof window !== "undefined") {
+      redirect("/login");
+    }
+    throw new Error(
+      JSON.stringify({ message: "Session expired. Please login again." }),
+    );
+  }
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(JSON.stringify(data));
+  }
+
+  return res.json();
+}
+
+export async function loginUser(data) {
+  return request("/api/auth/login", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
