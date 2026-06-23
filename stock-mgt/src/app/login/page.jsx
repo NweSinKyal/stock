@@ -18,13 +18,13 @@ export default function LoginPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    setFieldErrors({});
-    setGeneralError("");
     setIsLoading(true);
     try {
       await loginUser({ email, password });
       router.push("/stock");
       router.refresh();
+      setFieldErrors({});
+      setGeneralError("");
     } catch (error) {
       try {
         const apiError = JSON.parse(error.message);
@@ -90,6 +90,11 @@ export default function LoginPage() {
             noValidate
           >
             <div className="mb-4">
+              {fieldErrors.db?._errors && (
+                <p className="text-red-500  text-sm font-bold mt-1">
+                  {fieldErrors.db._errors[0]}
+                </p>
+              )}
               <label
                 className="block text-white text-sm font-bold mb-2"
                 htmlFor="email"

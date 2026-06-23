@@ -3,7 +3,7 @@ import { AppError } from "./errors";
 export const pool = mysql.createPool({
   host: "localhost",
   user: "root",
-  password: "root",
+  password: "rosdot",
   database: "stock_mgt",
 });
 
@@ -15,11 +15,7 @@ export async function executeQuery(query, params = []) {
     const [results] = await connection.execute(query, params);
     return results;
   } catch (error) {
-    throw new AppError(
-      "Database server connection failed. Please verify if the database is running.",
-      500,
-      null,
-    );
+    throw new AppError("Database server connection failed.", 500, "db");
   } finally {
     if (connection) {
       connection.release();
