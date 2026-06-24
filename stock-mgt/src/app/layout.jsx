@@ -1,6 +1,7 @@
 import Sidebar from "@/components/navSideBar";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { AuthProvider } from "@/components/AuthProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,7 +31,7 @@ export default function RootLayout({ children }) {
             className="grow w-full transition-all duration-300 ease-in-out"
             style={{ paddingLeft: "var(--sidebar-width)" }}
           >
-            {children}
+            <AuthProvider> {children}</AuthProvider>
           </main>
         </div>
       </body>

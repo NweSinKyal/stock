@@ -1,0 +1,107 @@
+"use client";
+import { useEffect, useState } from "react";
+import { Search, UserPlus } from "lucide-react";
+import UserList from "@/components/users/UsersTable";
+import AddUserForm from "@/components/users/AddUserForm";
+import { useAuth } from "@/components/AuthProvider";
+import { getUsers } from "@/lib/api";
+
+export default function UserListPage() {
+  const [users, setUsers] = useState([]);
+  const [error, setError] = useState(null);
+  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const { authUser, isLoading } = useAuth();
+  const currentUserId = authUser?.id;
+  const fetchUsers = async () => {
+    try {
+      setLoading(true);
+      const data = await getUsers();
+      setUsers(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+  useEffect(() => {
+    if (!isLoading && authUser) {
+      fetchUsers();
+    }
+  }, [isLoading, authUser]);
+
+  const handleUserAdded = () => {
+    setIsAddOpen(false);
+    setLoading(true);
+    fetchUsers();
+  };
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+        <div className="flex flex-col items-center gap-2">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-600 border-t-transparent"></div>
+          <p className="text-sm font-medium text-slate-500">Loading users...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
+        <div className="w-full max-w-md rounded-2xl border border-red-100 bg-white p-6 text-center shadow-xl">
+          <p className="text-sm font-semibold text-red-600">Error Occurred</p>
+          <p className="mt-1 text-xs text-slate-500">{error}</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative min-h-screen bg-linear-to-br bg-slate-200 p-4 md:p-8 selection:bg-blue-500/10">
+      <div className="mx-auto max-w-6xl">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 mb-8 ">
+          <div>
+            <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-800">
+              User Management
+            </h1>
+            <p className="text-xs md:text-sm font-medium text-slate-500 mt-0.5">
+              Manage system users and their permissions
+            </p>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:max-w-xl lg:justify-end">
+            <div className="relative group flex-1 sm:max-w-xs md:max-w-sm">
+              <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-400 group-focus-within:text-blue-500 transition-colors z-10">
+                <Search className="w-4 h-4" />
+              </span>
+              <input
+                type="text"
+                placeholder="Search users by name or email..."
+                className="w-full pl-10 pr-4 py-2.5 bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-xl text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-slate-500 shadow-xs transition-all"
+              />
+            </div>
+            <button
+              onClick={() => setIsAddOpen(true)}
+              className="inline-flex cursor-pointer items-center justify-center gap-2 bg-slate-600 hover:bg-slate-800 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 shadow-md shadow-blue-500/10 hover:shadow-lg hover:shadow-blue-500/20 active:scale-[0.98] whitespace-nowrap"
+            >
+              <UserPlus className="w-4 h-4" />
+              Add New User
+            </button>
+          </div>
+        </div>
+        <div className="bg-white/70 backdrop-blur-md rounded-2xl overflow-hidden">
+          <UserList users={users} currentUserId={currentUserId} />
+        </div>
+      </div>
+
+      <AddUserForm
+        isOpen={isAddOpen}
+        onUserAdded={handleUserAdded}
+        onClose={() => setIsAddOpen(false)}
+      />
+    </div>
+  );
+}

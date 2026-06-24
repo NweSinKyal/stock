@@ -1,0 +1,52 @@
+import { AppError } from "@/lib/errors";
+import { userSchema } from "@/lib/validations/user";
+import { createUserService, getUsersService } from "@/services/user.service";
+import { NextResponse } from "next/server";
+
+export async function GET() {
+  try {
+    const users = await getUsersService();
+    return NextResponse.json(users, { status: 200 });
+  } catch (error) {
+    return NextResponse.json(
+      { error: error.message || "Internal Server Error" },
+      { status: 500 },
+    );
+  }
+}
+
+export async function POST(request) {
+  try {
+    const body = await request.json();
+
+    const validatedData = userSchema.parse(body);
+    const result = await createUserService(validatedData);
+
+    return NextResponse.json(
+      { message: "User created successfully", result },
+      { status: 201 },
+    );
+  } catch (error) {
+    if (error.name === "ZodError") {
+      return NextResponse.json({ errors: error.format() }, { status: 400 });
+    }
+
+    if (error instanceof AppError) {
+      const errorField = error.field || "email";
+
+      return NextResponse.json(
+        {
+          errors: {
+            [errorField]: { _errors: [error.message] },
+          },
+        },
+        { status: error.statusCode },
+      );
+    }
+
+    return NextResponse.json(
+      { message: "Internal server error. Please try again later." },
+      { status: 500 },
+    );
+  }
+}

@@ -28,3 +28,14 @@ export async function loginUser(data) {
     body: JSON.stringify(data),
   });
 }
+
+export async function getUsers() {
+  return request("/api/users");
+}
+
+export default function createUser(data) {
+  return request("/api/users", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}

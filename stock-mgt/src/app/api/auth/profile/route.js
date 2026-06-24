@@ -4,11 +4,11 @@ import { NextResponse } from "next/server";
 export async function GET() {
   try {
     const sessionData = await getSessionCookies();
-
     if (!sessionData) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
     return NextResponse.json({
+      id: sessionData.userId,
       name: sessionData.name,
       email: sessionData.email,
     });

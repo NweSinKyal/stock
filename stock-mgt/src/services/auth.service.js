@@ -1,6 +1,6 @@
 import {
   getUserByEmailRepo,
-  updateLastLoginRepo,
+  // updateLastLoginRepo,
 } from "@/repositories/user.repo";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
@@ -29,7 +29,7 @@ export async function login(data) {
     throw new AppError("Invalid password. Please try again.", 401, "password");
   }
 
-  await updateLastLoginRepo(user.email);
+  // await updateLastLoginRepo(user.email);
   const token = jwt.sign(
     {
       userId: user.id,
