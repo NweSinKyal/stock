@@ -1,44 +1,28 @@
 import { NextResponse } from "next/server";
-import jwt from "jsonwebtoken";
+import { getSessionCookies } from "./lib/auth";
+
 export async function proxy(request) {
   const { pathname } = request.nextUrl;
   const isLoginPage = pathname === "/" || pathname === "/login";
-  const isProtectedRoute =
-    pathname.startsWith("/stock") ||
-    pathname.startsWith("/stock/current") ||
-    pathname.startsWith("/categories") ||
-    pathname.startsWith("/purchases") ||
-    pathname.startsWith("/compare") ||
-    pathname.startsWith("/users") ||
-    pathname.startsWith("/password");
 
   const sessionToken = request.cookies.get("auth-token")?.value;
+  const session = await getSessionCookies(sessionToken);
+  const hasValidSession = session !== null;
 
-  let hasValidSession = false;
-
-  if (sessionToken) {
-    try {
-      const secret = new TextEncoder().encode(process.env.JWT_SECRET);
-      jwt.verify(sessionToken, secret);
-      hasValidSession = true;
-    } catch (error) {
-      hasValidSession = false;
-    }
-  }
-
-  if (isProtectedRoute && !hasValidSession) {
+  if (!isLoginPage && !hasValidSession) {
     const loginUrl = new URL("/login", request.url);
     const response = NextResponse.redirect(loginUrl);
-    response.cookies.delete("user_session");
+    response.cookies.delete("auth-token");
     return response;
   }
+
   if (isLoginPage && hasValidSession) {
-    return NextResponse.redirect(new URL("/stock", request.url));
+    return NextResponse.redirect(new URL("/dashboard/stock", request.url));
   }
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/home/:path*", "/login", "/stock"],
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
 };
