@@ -53,15 +53,7 @@ export async function changePassword(userId, currentPassword, newPassword) {
     throw new AppError("User not found.", 404, "currentPassword");
   }
 
-  const dbPassword = user.password ? user.password.trim() : null;
-  if (!dbPassword) {
-    throw new AppError(
-      "Password field is missing from database query.",
-      500,
-      "currentPassword",
-    );
-  }
-
+  const dbPassword = user.password.trim();
   const cleanInputPassword = currentPassword.trim();
   let isMatch = false;
 
@@ -85,4 +77,5 @@ export async function changePassword(userId, currentPassword, newPassword) {
 
 export const authService = {
   changePassword,
+  login,
 };

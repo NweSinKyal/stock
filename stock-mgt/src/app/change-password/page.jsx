@@ -89,8 +89,6 @@ export default function ChangePasswordPage() {
         const errorMessage = err.message;
         if (errorMessage === "Current password is incorrect") {
           setFieldErrors({ currentPassword: errorMessage });
-        } else {
-          setFieldErrors({ currentPassword: errorMessage });
         }
       }
     } finally {

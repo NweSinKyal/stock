@@ -1,27 +1,21 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import jwt from "jsonwebtoken";
+import { getSessionCookies } from "@/lib/auth";
 import { changePassword } from "@/services/auth.service";
 import { AppError } from "@/lib/errors";
 import { changePasswordSchema } from "@/lib/validations/auth";
 
 export async function POST(request) {
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("auth-token")?.value;
+    const sessionData = await getSessionCookies();
 
-    let userId;
-    if (token) {
-      try {
-        const decoded = jwt.decode(token);
-
-        if (decoded && decoded.userId) {
-          userId = decoded.userId;
-        }
-      } catch (e) {
-        console.error("Token decode error", e);
-      }
+    if (!sessionData || !sessionData.userId) {
+      return NextResponse.json(
+        { message: "Unauthorized. Please login again." },
+        { status: 401 },
+      );
     }
+
+    const userId = sessionData.userId;
 
     const body = await request.json();
 
