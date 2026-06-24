@@ -1,9 +1,10 @@
 import {
   getUserByEmailRepo,
   updateLastLoginRepo,
+  userRepository,
 } from "@/repositories/user.repo";
-import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
 import { AppError } from "@/lib/errors";
 
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -46,3 +47,42 @@ export async function login(data) {
     message: "Login Successful",
   };
 }
+export async function changePassword(userId, currentPassword, newPassword) {
+  const user = await userRepository.findById(userId);
+  if (!user) {
+    throw new AppError("User not found.", 404, "currentPassword");
+  }
+
+  const dbPassword = user.password ? user.password.trim() : null;
+  if (!dbPassword) {
+    throw new AppError(
+      "Password field is missing from database query.",
+      500,
+      "currentPassword",
+    );
+  }
+
+  const cleanInputPassword = currentPassword.trim();
+  let isMatch = false;
+
+  try {
+    isMatch = await bcrypt.compare(cleanInputPassword, dbPassword);
+  } catch (e) {
+    isMatch = false;
+  }
+
+  if (!isMatch) {
+    throw new AppError("Incorrect current password.", 400, "currentPassword");
+  }
+
+  const salt = await bcrypt.genSalt(10);
+  const hashedNewPassword = await bcrypt.hash(newPassword, salt);
+
+  await userRepository.updatePassword(userId, hashedNewPassword);
+
+  return { success: true, message: "Password changed successfully" };
+}
+
+export const authService = {
+  changePassword,
+};
