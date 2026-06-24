@@ -8,8 +8,8 @@ import {
   Tag,
   ShoppingBag,
   GitCompare,
-  UsersRound,
-  CircleUserRound,
+  Users,
+  CircleUser,
   KeyRound,
   LogOut,
   ChevronLeft,
@@ -66,29 +66,32 @@ export default function Sidebar() {
     { name: "Category Mgt", href: "/categories", icon: Tag },
     { name: "Purchases", href: "/purchases", icon: ShoppingBag },
     { name: "Compare Stock", href: "/compare", icon: GitCompare },
-    { name: "User Mgt", href: "/users", icon: UsersRound },
+    { name: "User Mgt", href: "/users", icon: Users },
   ];
 
   return (
     <aside
       style={{ width: "var(--sidebar-width)" }}
-      className={`h-screen bg-gray-900 text-white fixed left-0 top-0 flex flex-col transition-all duration-300 ease-in-out
+      className={`h-screen bg-[#1a2332] text-white fixed left-0 top-0 flex flex-col transition-all duration-300 ease-in-out
             ${isCollapsed ? "is-sidebar-collapsed" : ""}`}
     >
       <div
-        className={`flex items-center py-7 ${!isCollapsed ? "justify-between px-6" : "justify-center"} border-b mb-3`}
+        className={`flex items-center p-6 ${!isCollapsed ? "justify-between" : "justify-center"} border-b border-gray-700`}
       >
         {!isCollapsed && <h1 className="text-xl font-bold">Stock Mgt</h1>}
-        <button onClick={() => setIsCollapsed(!isCollapsed)}>
+        <button
+          onClick={() => setIsCollapsed(!isCollapsed)}
+          className="p-1.5 rounded-lg hover:bg-gray-700 cursor-pointer"
+        >
           {!isCollapsed ? (
-            <ChevronLeft size={20} />
+            <ChevronLeft className="w-5 h-5" />
           ) : (
-            <ChevronRight size={20} />
+            <ChevronRight className="w-5 h-5" />
           )}
         </button>
       </div>
 
-      <nav>
+      <nav className="flex-1 py-4 space-y-2">
         {menuItems.map((item) => {
           const Icon = item.icon;
           const isActive = pathname.startsWith(item.href);
@@ -97,39 +100,39 @@ export default function Sidebar() {
             <Link
               key={item.name}
               href={item.href}
-              className={`flex items-center text-gray-300 gap-3 mx-4 py-3 mb-2 rounded-lg
-                            ${isCollapsed ? "justify-center" : ""}
+              className={`flex items-center font-medium text-gray-300 gap-3 mx-4 px-4 py-3 mb-2 rounded-lg
+                            ${isCollapsed ? "justify-center px-0" : ""}
                             ${isActive ? "bg-blue-600 text-white" : "hover:bg-gray-600"}`}
             >
-              <Icon size={25} className={`${isCollapsed ? "" : "ml-3"}`}></Icon>
-              {!isCollapsed && <span className="nav-text">{item.name}</span>}
+              <Icon className="w-6 h-6 shrink-0"></Icon>
+              {!isCollapsed && <span className="font-medium">{item.name}</span>}
             </Link>
           );
         })}
       </nav>
 
-      <div className="w-full flex flex-col mt-auto border-t py-4">
+      <div className="w-full flex flex-col py-4 mt-auto border-t border-gray-700">
         <div
-          className={`w-full flex items-center gap-3 mb-5
-                    ${isCollapsed ? "justify-center" : "justify-start mx-4"}`}
+          className={`w-full flex items-center gap-3 mb-6 px-2
+                    ${isCollapsed ? "justify-center" : "justify-start px-4"}`}
         >
-          <div className="w-12 h-12 rounded-full bg-gray-600 flex justify-center items-center">
+          <div className="w-12 h-12 rounded-full bg-gray-600 flex justify-center items-center shrink-0">
             {isLoading ? (
-              <LoaderCircle size={35} className="animate-spin" />
+              <LoaderCircle size={30} className="animate-spin" />
             ) : (
-              <CircleUserRound size={35} />
+              <CircleUser className="w-8 h-8 text-gray-300" />
             )}
           </div>
           {!isCollapsed && (
-            <div className="overflow-hidden">
+            <div className="min-w-0 flex-1">
               {isLoading ? (
                 <div>
                   <p>Loading...</p>
                 </div>
               ) : (
-                <div>
-                  <p>{profile?.name}</p>
-                  <p className="text-[14px] text-gray-300">{profile?.email}</p>
+                <div className="break-words">
+                  <p className="text-base">{profile?.name}</p>
+                  <p className="text-sm text-gray-300">{profile?.email}</p>
                 </div>
               )}
             </div>
@@ -137,21 +140,21 @@ export default function Sidebar() {
         </div>
 
         <Link
-          href="/password"
-          className={`w-full flex items-center gap-3 mb-4 text-gray-300
+          href="/change-password"
+          className={`w-full flex items-center gap-3 mb-3 text-gray-300
                     ${isCollapsed ? "justify-center" : "justify-start mx-8"}`}
         >
-          <KeyRound size={20} />
-          {!isCollapsed && <p>Change Password</p>}
+          <KeyRound className="w-4 h-4" />
+          {!isCollapsed && <p className="text-sm">Change Password</p>}
         </Link>
 
         <button
           onClick={handleLogout}
-          className={`flex items-center text-gray-300 gap-3 mx-4 py-3 mb-2 rounded-lg
+          className={`flex items-center text-gray-300 gap-3 mx-4 py-3 rounded-lg cursor-pointer
                     ${isCollapsed ? "justify-center" : "justify-start pl-4"} hover:bg-gray-600`}
         >
-          <LogOut size={20}></LogOut>
-          {!isCollapsed && <p>Logout</p>}
+          <LogOut className="w-5 h-5"></LogOut>
+          {!isCollapsed && <p className="text-base">Logout</p>}
         </button>
       </div>
     </aside>

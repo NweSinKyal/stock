@@ -2,7 +2,6 @@ import Sidebar from "@/components/navSideBar";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -18,7 +17,7 @@ export const metadata = {
   description: "Manage your stock inventory efficiently",
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
   return (
     <html
       lang="en"
@@ -26,8 +25,11 @@ export default function RootLayout({ children }) {
     >
       <body className="min-h-full flex flex-col bg-gray-100 box-border">
         <div className="flex w-full">
-          <Sidebar/>
-          <main className="grow transition-all duration-300 ease-in-out">
+          <Sidebar></Sidebar>
+          <main
+            className="grow w-full transition-all duration-300 ease-in-out"
+            style={{ paddingLeft: "var(--sidebar-width)" }}
+          >
             {children}
           </main>
         </div>
