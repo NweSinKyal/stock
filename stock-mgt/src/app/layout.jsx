@@ -17,7 +17,7 @@ export const metadata = {
   description: "Manage your stock inventory efficiently",
 };
 
-export default async function RootLayout({ children }) {
+export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
@@ -25,7 +25,7 @@ export default async function RootLayout({ children }) {
     >
       <body className="min-h-full flex flex-col bg-gray-100 box-border">
         <div className="flex w-full">
-          <Sidebar></Sidebar>
+          <Sidebar />
           <main
             className="grow w-full transition-all duration-300 ease-in-out"
             style={{ paddingLeft: "var(--sidebar-width)" }}
