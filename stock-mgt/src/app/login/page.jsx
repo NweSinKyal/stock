@@ -21,7 +21,7 @@ export default function LoginPage() {
     setIsLoading(true);
     try {
       await loginUser({ email, password });
-      router.push("/dashboard/stock");
+      router.push("/stock");
       router.refresh();
       setFieldErrors({});
       setGeneralError("");
