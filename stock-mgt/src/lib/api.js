@@ -28,3 +28,40 @@ export async function loginUser(data) {
     body: JSON.stringify(data),
   });
 }
+
+async function handleResponse(response) {
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || "An unexpected network error occurred");
+  }
+  return data;
+}
+
+export async function getCategories() {
+  const res = await fetch("/api/categories", {
+    method: "GET",
+    headers: { "Cache-Control": "no-cache" },
+  });
+  return handleResponse(res);
+}
+
+export async function createCategory(categoryData) {
+  const res = await fetch("/api/categories", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(categoryData),
+  });
+  const result = await res.json();
+  if (!res.ok) {
+    throw new Error(result.error || "Failed to save category");
+  }
+  return result;
+}
+
+export const mapCategoryFromAPI = (item) => ({
+  id: item.id,
+  name: item.name,
+  parentId: item.parent_id,
+  remark: item.remark,
+  minQuantity: item.minimum_threshold,
+});

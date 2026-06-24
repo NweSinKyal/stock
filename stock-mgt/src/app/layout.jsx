@@ -1,5 +1,6 @@
 import Sidebar from "@/components/navSideBar";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Toaster } from "sonner";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -30,7 +31,7 @@ export default function RootLayout({ children }) {
             className="grow w-full transition-all duration-300 ease-in-out"
             style={{ paddingLeft: "var(--sidebar-width)" }}
           >
-            {children}
+            {children} <Toaster richColors position="top-right" />
           </main>
         </div>
       </body>
