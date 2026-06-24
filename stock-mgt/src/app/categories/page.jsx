@@ -299,21 +299,21 @@ export default function CategoryPage() {
 
   return (
     <>
-      <div className="max-w-7xl px-12 py-8 bg-linear-to-br bg-slate-200 antialiased">
+      <div className="max-w-7xl min-h-[100vh] px-4 lg:px-12 py-8 bg-linear-to-br bg-slate-200 antialiased">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+            <h1 className="text-2xl md:text-xl font-bold text-slate-900 tracking-tight">
               Category Management
             </h1>
-            <p className="text-sm text-slate-500 mt-1">
+            <p className="text-sm md:text-xs text-slate-500 mt-1">
               Organize and structure inventory item classifications.
             </p>
           </div>
           <button
             onClick={() => openModal()}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 text-white font-medium text-sm rounded-xl shadow-sm shadow-blue-500/10 hover:bg-blue-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+            className="inline-flex flex-nowrap items-center justify-center gap-2 md:px-7 px-4 py-2.5 bg-blue-600 text-white font-medium text-sm md:text-xs rounded-xl shadow-sm shadow-blue-500/10 hover:bg-blue-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 whitespace-nowrap"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4 flex-shrink-0" />
             <span>Add Category</span>
           </button>
         </div>
