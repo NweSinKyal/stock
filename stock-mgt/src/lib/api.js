@@ -28,3 +28,14 @@ export async function loginUser(data) {
     body: JSON.stringify(data),
   });
 }
+
+export async function changePassword(data) {
+  return request("/api/auth/change-password", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function logoutUser() {
+  return { success: true };
+}
