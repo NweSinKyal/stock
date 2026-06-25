@@ -31,7 +31,7 @@ export default function RootLayout({ children }) {
             className="grow w-full transition-all duration-300 ease-in-out"
             style={{ paddingLeft: "var(--sidebar-width)" }}
           >
-            <AuthProvider> {children}</AuthProvider>
+            <AuthProvider>{children}</AuthProvider>
           </main>
         </div>
       </body>

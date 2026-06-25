@@ -121,8 +121,9 @@ export default function AddUserForm({ isOpen, onUserAdded, onClose }) {
               type="text"
               name="name"
               value={formData.name}
+              placeholder="Enter full name"
               onChange={handleChange}
-              className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:border-slate-400 transition-all shadow-xs"
+              className={`w-full px-3.5 py-2 bg-white border  rounded-xl text-sm text-slate-700 placeholder-slate-400 focus:outline-none  transition-all shadow-xs ${fieldErrors.name?._errors ? "border-red-400" : "border-slate-200"}`}
             />
             <div className="min-h-4.5 w-full text-left">
               {fieldErrors.name?._errors && (
@@ -138,11 +139,12 @@ export default function AddUserForm({ isOpen, onUserAdded, onClose }) {
               Email *
             </label>
             <input
-              type="text"
+              type="email"
               name="email"
               value={formData.email}
+              placeholder="Enter email address"
               onChange={handleChange}
-              className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:border-slate-400 transition-all shadow-xs"
+              className={`w-full px-3.5 py-2 bg-white border  rounded-xl text-sm text-slate-700 placeholder-slate-400 focus:outline-none  transition-all shadow-xs ${fieldErrors.email?._errors ? "border-red-400" : "border-slate-200"}`}
             />
             <div className="min-h-4.5 w-full text-left">
               {fieldErrors.email?._errors && (
@@ -162,8 +164,9 @@ export default function AddUserForm({ isOpen, onUserAdded, onClose }) {
                 type={showPassword ? "text" : "password"}
                 name="password"
                 value={formData.password}
+                placeholder="Enter password"
                 onChange={handleChange}
-                className="w-full pl-3.5 pr-10 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:border-slate-400 transition-all shadow-xs"
+                className={`w-full px-3.5 py-2 bg-white border  rounded-xl text-sm text-slate-700 placeholder-slate-400 focus:outline-none  transition-all shadow-xs ${fieldErrors.password?._errors ? "border-red-400" : "border-slate-200"}`}
               />
               <button
                 type="button"
@@ -195,8 +198,9 @@ export default function AddUserForm({ isOpen, onUserAdded, onClose }) {
                 type={showConfirmPassword ? "text" : "password"}
                 name="confirm_password"
                 value={formData.confirm_password}
+                placeholder="Confirm password"
                 onChange={handleChange}
-                className="w-full pl-3.5 pr-10 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:border-slate-400 transition-all shadow-xs"
+                className={`w-full px-3.5 py-2 bg-white border  rounded-xl text-sm text-slate-700 placeholder-slate-400 focus:outline-none  transition-all shadow-xs ${fieldErrors.confirm_password?._errors ? "border-red-400" : "border-slate-200"}`}
               />
               <button
                 type="button"
@@ -224,7 +228,7 @@ export default function AddUserForm({ isOpen, onUserAdded, onClose }) {
               type="button"
               onClick={handleCloseWithReset}
               disabled={loading}
-              className="px-4 py-2 border border-slate-300 rounded-xl cursor-pointer text-xs font-semibold text-slate-600 hover:bg-slate-50 transition active:scale-95 disabled:opacity-50"
+              className="px-4 py-2 border border-slate-400 rounded-xl cursor-pointer text-xs font-semibold text-slate-600 hover:bg-slate-50 transition active:scale-95 disabled:opacity-50"
             >
               Cancel
             </button>

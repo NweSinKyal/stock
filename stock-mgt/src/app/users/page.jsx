@@ -33,7 +33,6 @@ export default function UserListPage() {
 
   const handleUserAdded = () => {
     setIsAddOpen(false);
-    setLoading(true);
     fetchUsers();
   };
 

@@ -2,7 +2,11 @@ import { z } from "zod";
 
 export const userSchema = z
   .object({
-    name: z.string().trim().min(1, "The Name field is required"),
+    name: z
+      .string()
+      .trim()
+      .min(1, "The Name field is required")
+      .max(50, "The Name Field must be under 50 character"),
     email: z
       .string()
       .trim()

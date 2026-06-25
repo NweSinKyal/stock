@@ -4,7 +4,13 @@ import { Trash2, Pencil, User, Mail, Calendar } from "lucide-react";
 
 export default function UserList({ users, currentUserId }) {
   return (
-    <div className="bg-white shadow-sm rounded-xl overflow-hidden border border-gray-200">
+    <div
+      className="bg-white shadow-sm rounded-xl border border-gray-200 overflow-auto custom-scrollbar"
+      style={{
+        scrollbarWidth: "thin",
+        scrollbarColor: "#cbd5e1 transparent",
+      }}
+    >
       <table className="min-w-full divide-y divide-gray-400 text-left text-sm">
         <thead className="bg-gray-50 text-gray-700 uppercase text-sm font-semibold tracking-wider">
           <tr>
