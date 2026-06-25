@@ -39,3 +39,23 @@ export async function existingUserRepo(email) {
   );
   return rows[0] || null;
 }
+export async function findById(id) {
+  const rows = await executeQuery(
+    "SELECT id, name, email, password FROM users WHERE id = ? AND deleted_at IS NULL",
+    [id],
+  );
+  return rows[0];
+}
+
+export async function updatePassword(userId, hashedNewPassword) {
+  await executeQuery("UPDATE users SET password = ? WHERE id = ?", [
+    hashedNewPassword,
+    userId,
+  ]);
+  return true;
+}
+
+export const userRepository = {
+  findById,
+  updatePassword,
+};
