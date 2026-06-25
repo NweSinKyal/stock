@@ -4,19 +4,30 @@ import { Search, UserPlus } from "lucide-react";
 import UserList from "@/components/users/UsersTable";
 import AddUserForm from "@/components/users/AddUserForm";
 import { useAuth } from "@/components/AuthProvider";
-import { getUsers } from "@/lib/api";
+import { getUsers, deleteUser, searchUsers } from "@/lib/api";
+import EditUserForm from "@/components/users/EditUserForm";
+import DeleteConfirmModal from "@/components/users/DeleteConfirmModal";
+import { toast } from "sonner";
 
 export default function UserListPage() {
   const [users, setUsers] = useState([]);
   const [error, setError] = useState(null);
   const [isAddOpen, setIsAddOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
 
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState(null);
+
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isDeletingId, setIsDeletingId] = useState(null);
+
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const [loading, setLoading] = useState(false);
   const { authUser, isLoading } = useAuth();
   const currentUserId = authUser?.id;
-  const fetchUsers = async () => {
+  const fetchUsers = async (query = "") => {
+    setLoading(true);
     try {
-      setLoading(true);
       const data = await getUsers();
       setUsers(data);
     } catch (err) {
@@ -31,9 +42,23 @@ export default function UserListPage() {
     }
   }, [isLoading, authUser]);
 
+  const handleSearch = async (query) => {
+    try {
+      const data = await searchUsers(query);
+      setUsers(data);
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
   const handleUserAdded = () => {
     setIsAddOpen(false);
     fetchUsers();
+  };
+
+  const handleEditClick = (user) => {
+    setSelectedUser(user);
+    setIsEditOpen(true);
   };
 
   if (loading) {
@@ -76,9 +101,16 @@ export default function UserListPage() {
               <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-400 group-focus-within:text-blue-500 transition-colors z-10">
                 <Search className="w-4 h-4" />
               </span>
+
               <input
                 type="text"
                 placeholder="Search users by name or email..."
+                value={searchQuery}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setSearchQuery(value);
+                  handleSearch(value);
+                }}
                 className="w-full pl-10 pr-4 py-2.5 bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-xl text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-slate-500 shadow-xs transition-all"
               />
             </div>
@@ -92,7 +124,18 @@ export default function UserListPage() {
           </div>
         </div>
         <div className="bg-white/70 backdrop-blur-md rounded-2xl overflow-hidden">
-          <UserList users={users} currentUserId={currentUserId} />
+          <UserList
+            users={users}
+            currentUserId={currentUserId}
+            onDeleteSuccess={fetchUsers}
+            onEdit={handleEditClick}
+            onDelete={(user) => {
+              setSelectedUser(user);
+              setIsDeleteOpen(true);
+            }}
+            isDeletingId={isDeletingId}
+            setSearchQuery={setSearchQuery}
+          />
         </div>
       </div>
 
@@ -101,6 +144,39 @@ export default function UserListPage() {
         onUserAdded={handleUserAdded}
         onClose={() => setIsAddOpen(false)}
       />
+
+      {isEditOpen && (
+        <EditUserForm
+          isOpen={isEditOpen}
+          user={selectedUser}
+          onClose={() => setIsEditOpen(false)}
+          onUpdateSuccess={fetchUsers}
+        />
+      )}
+
+      {isDeleteOpen && (
+        <DeleteConfirmModal
+          isOpen={isDeleteOpen}
+          user={selectedUser}
+          onClose={() => setIsDeleteOpen(false)}
+          onConfirm={async () => {
+            setIsDeletingId(selectedUser.id);
+
+            try {
+              const response = await deleteUser(selectedUser.id);
+
+              toast.success(response?.message || "User deleted successfully!");
+
+              setIsDeleteOpen(false);
+              fetchUsers();
+            } catch (error) {
+              toast.error(error.message || "Failed to delete user!");
+            } finally {
+              setIsDeletingId(null);
+            }
+          }}
+        />
+      )}
     </div>
   );
 }

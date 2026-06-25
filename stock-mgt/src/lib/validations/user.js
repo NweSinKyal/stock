@@ -23,3 +23,18 @@ export const userSchema = z
     message: "Passwords do not match",
     path: ["confirm_password"],
   });
+
+  
+  export const userEditSchema = z.object({
+  name: z
+    .string()
+    .min(1, "Name field is required!") 
+    .max(50, "Name must be under 50 characters!") 
+    .trim(),
+    
+  email: z
+    .string()
+    .min(1, "Email Address is required!")
+    .email("Invalid email address!") 
+    .trim(),
+});

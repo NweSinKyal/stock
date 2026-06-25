@@ -49,3 +49,23 @@ export async function changePassword(data) {
 export async function logoutUser() {
   return { success: true };
 }
+
+// delete users
+export async function deleteUser(id) {
+  return request(`/api/users/${id}`, {
+    method: "DELETE",
+  });
+}
+
+//update user
+export async function updateUser(id, updateData) {
+  return request(`/api/users/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(updateData),
+  });
+}
+
+//search user
+export async function searchUsers(searchQuery) {
+  return request(`/api/users?search=${encodeURIComponent(searchQuery)}`);
+}
