@@ -34,7 +34,10 @@ export async function getUsers() {
 }
 
 export default function createUser(data) {
-  return request("/api/users");
+  return request("/api/users", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
 }
 export async function changePassword(data) {
   return request("/api/auth/change-password", {
