@@ -9,8 +9,11 @@ export async function getCategoryByIdRepo(id) {
 }
 
 export async function getCategoryByNameRepo(name) {
-    const rows = await executeQuery("SELECT * FROM category WHERE name = ? AND deleted_at IS NULL", [name])
-    return rows[0] || null;
+  const rows = await executeQuery(
+    "SELECT * FROM category WHERE name = ? AND deleted_at IS NULL",
+    [name],
+  );
+  return rows[0] || null;
 }
 
 export async function createCategoryRepo(data) {
@@ -31,5 +34,40 @@ export async function getAllCategoriesRepo() {
   const rows = await executeQuery(
     "SELECT * FROM category WHERE deleted_at IS NULL ORDER BY created_at DESC",
   );
+  return rows;
+}
+export async function updateCategoryRepo(id, data) {
+  const { name, minimum_threshold, remark } = data;
+
+  const result = await executeQuery(
+    `UPDATE category 
+     SET 
+       name = ?,
+       minimum_threshold = ?,
+       remark = ?,
+       updated_at = NOW()
+     WHERE id = ? AND deleted_at IS NULL`,
+    [name, minimum_threshold, remark, id],
+  );
+  return result;
+}
+
+export async function deleteCategoryRepo(id) {
+  const result = await executeQuery(
+    `UPDATE category 
+     SET deleted_at = NOW() 
+     WHERE id = ? AND deleted_at IS NULL`,
+    [id],
+  );
+
+  return result;
+}
+
+export async function getSubcategoriesRepo(parentId) {
+  const rows = await executeQuery(
+    "SELECT * FROM category WHERE parent_id = ? AND deleted_at IS NULL",
+    [parentId],
+  );
+
   return rows;
 }

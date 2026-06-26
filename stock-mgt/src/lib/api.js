@@ -16,7 +16,7 @@ async function request(url, options) {
   }
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
-    throw new Error(JSON.stringify(data));
+    throw new Error(data.error || "An unexpected error occurred");
   }
 
   return res.json();
@@ -57,7 +57,30 @@ export async function createCategory(categoryData) {
   }
   return result;
 }
+export async function updateCategory(id, categoryData) {
+  const res = await fetch(`/api/categories/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(categoryData),
+  });
 
+  const result = await res.json();
+  if (!res.ok) {
+    throw new Error(result.error || "Failed to update category");
+  }
+  return result;
+}
+export async function deleteCategory(id) {
+  const res = await fetch(`/api/categories/${id}`, {
+    method: "DELETE",
+  });
+
+  const result = await res.json();
+  if (!res.ok) {
+    throw new Error(result.error || "Failed to delete category");
+  }
+  return result;
+}
 export const mapCategoryFromAPI = (item) => ({
   id: item.id,
   name: item.name,

@@ -10,9 +10,12 @@ import {
   FolderOpen,
   Info,
   AlertCircle,
+  AlertTriangle,
+  X,
 } from "lucide-react";
 import { mapCategoryFromAPI } from "@/lib/api";
 import { getCategories, createCategory } from "@/lib/api";
+import { updateCategory, deleteCategory } from "@/lib/api";
 import { useState, useEffect } from "react";
 import { categorySchema } from "@/lib/validations/category";
 import { formatZodErrors } from "@/lib/validations/validate";
@@ -33,6 +36,26 @@ export default function CategoryPage() {
   const [saving, setSaving] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [categoryToDelete, setCategoryToDelete] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [errorModal, setErrorModal] = useState({
+    isOpen: false,
+    message: "",
+  });
+  const openErrorModal = (title, message, details = "") => {
+    setErrorModal({
+      isOpen: true,
+      message: message,
+    });
+  };
+
+  const closeErrorModal = () => {
+    setErrorModal({
+      isOpen: false,
+      message: "",
+    });
+  };
 
   const buildCategoryTree = (flat) => {
     const map = new Map();
@@ -84,7 +107,6 @@ export default function CategoryPage() {
   useEffect(() => {
     loadCategories();
   }, []);
-
   const getCategoryNameById = (id, cats = categories) => {
     for (const c of cats) {
       if (c.id === id) return c.name;
@@ -95,7 +117,6 @@ export default function CategoryPage() {
     }
     return "";
   };
-
   const openModal = (category, parentId) => {
     if (category) {
       setEditingCategory(category);
@@ -136,6 +157,38 @@ export default function CategoryPage() {
     setEditingCategory(null);
     setFormData({ name: "", parentId: "", remark: "", minQuantity: "" });
     setParentNameInput("");
+  };
+  const openDeleteModal = (category) => {
+    setCategoryToDelete(category);
+    setIsDeleteModalOpen(true);
+  };
+  const closeDeleteModal = () => {
+    setIsDeleteModalOpen(false);
+    setCategoryToDelete(null);
+    setIsDeleting(false);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!categoryToDelete) return;
+
+    try {
+      setIsDeleting(true);
+      await deleteCategory(categoryToDelete.id);
+      toast.success("Category deleted successfully");
+      closeDeleteModal();
+      await loadCategories();
+    } catch (err) {
+      const errorMessage = err.message || "Failed to delete category";
+
+      if (errorMessage.toLowerCase().includes("stock quantity")) {
+        openErrorModal(errorMessage);
+        closeDeleteModal();
+      } else {
+        toast.error(errorMessage);
+      }
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -178,6 +231,123 @@ export default function CategoryPage() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const ErrorModal = () => {
+    if (!errorModal.isOpen) return null;
+
+    useEffect(() => {
+      if (errorModal.isOpen) {
+        const timer = setTimeout(() => {
+          closeErrorModal();
+        }, 5000); // 5 seconds
+
+        return () => clearTimeout(timer);
+      }
+    }, [errorModal.isOpen]);
+
+    return (
+      <>
+        <div className="fixed top-4 right-4 z-index:9999 pointer-events-auto max-w-sm w-full animate-in slide-in-from-top-4 duration-300">
+          <div className="bg-red-50 rounded-xl shadow-2xl border border-red-200/50 p-4 overflow-hidden relative">
+            {/* Red left border accent */}
+            <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-red-50 rounded-l-xl" />
+
+            <div className="absolute bottom-0 left-0 right-0 h-1 bg-red-50">
+              <div className="h-full bg-red-60 animate-[shrink_5s_linear_forwards] rounded-full" />
+            </div>
+
+            <button
+              onClick={closeErrorModal}
+              className="absolute top-2 right-2 p-1 text-gray-400 hover:text-gray-600 hover:bg-black-100 rounded-lg transition-all duration-200"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div className="flex items-start gap-3 pl-2 pr-6 pb-1">
+              <div className="flex items-center justify-center shrink-0">
+                <AlertCircle className="w-7 h-7 text-red-600" />
+              </div>
+              <div>
+                <p className="text-sm text-red-600 font-medium leading-relaxed">
+                  {errorModal.message ||
+                    "Cannot delete category: stock quantity still exists in category or subcategories"}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </>
+    );
+  };
+
+  const DeleteConfirmationModal = () => {
+    if (!isDeleteModalOpen) return null;
+
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div
+          className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity"
+          onClick={closeDeleteModal}
+        />
+
+        {/* Modal Card */}
+        <div className="relative bg-white/80 rounded-2xl shadow-2xl border border-slate-100 w-full max-w-md p-6 overflow-hidden transition-all transform animate-in fade-in zoom-in-95 duration-200">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-3">
+              <div className="flex items-center justify-center h-10 w-10 rounded-xl bg-red-50 border border-red-100 shrink-0">
+                <AlertTriangle className="h-6 w-6 text-red-600" />
+              </div>
+              <h2 className="text-lg font-bold text-slate-900">
+                Delete Category
+              </h2>
+            </div>
+            <button
+              onClick={closeDeleteModal}
+              className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+              disabled={isDeleting}
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Content for Delete */}
+          <div className="mb-6">
+            <p className="text-slate-600 text-sm">
+              Are you sure you want to delete the category{" "}
+              <span className="font-semibold text-slate-900">
+                "{categoryToDelete?.name}"
+              </span>
+              ?
+            </p>
+            <p className="text-slate-500 text-sm mt-2">
+              This action cannot be undone.
+            </p>
+          </div>
+
+          {/* Buttons */}
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={closeDeleteModal}
+              className="flex-1 px-4 py-2.5 border border-slate-200 font-medium text-sm text-slate-600 rounded-xl hover:bg-slate-50 hover:text-slate-800 transition-colors"
+              disabled={isDeleting}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleConfirmDelete}
+              className="flex-1 px-4 py-2.5 bg-red-600 font-medium text-sm text-white rounded-xl hover:bg-red-700 transition-colors flex items-center justify-center gap-2 shadow-sm shadow-red-500/10 disabled:bg-red-400 disabled:cursor-not-allowed"
+              disabled={isDeleting}
+            >
+              {isDeleting && <Loader2 className="w-4 h-4 animate-spin" />}
+              <span>{isDeleting ? "Deleting..." : "Delete"}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
   };
   const renderCategory = (category, level = 0) => {
     const hasChildren = category.children && category.children.length > 0;
@@ -267,7 +437,7 @@ export default function CategoryPage() {
             <button
               onClick={(e) => {
                 e.stopPropagation();
-                handleDelete(category.id);
+                openDeleteModal(category);
               }}
               className="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors"
               title="Delete"
@@ -288,7 +458,7 @@ export default function CategoryPage() {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[400px] p-8 space-y-3">
+      <div className="flex flex-col items-center justify-center min-height:400px p-8 space-y-3">
         <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
         <p className="text-sm text-slate-500 font-medium">
           Loading categories...
@@ -299,7 +469,7 @@ export default function CategoryPage() {
 
   return (
     <>
-      <div className="max-w-7xl min-h-[100vh] px-4 lg:px-12 py-8 bg-linear-to-br bg-slate-200 antialiased">
+      <div className="max-w-full min-h-screen px-4 lg:px-12 py-8 bg-linear-to-br bg-slate-200  md:p-8 selection:bg-blue-500/10 p-8 antialiased">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
             <h1 className="text-2xl md:text-xl font-bold text-slate-900 tracking-tight">
@@ -313,7 +483,7 @@ export default function CategoryPage() {
             onClick={() => openModal()}
             className="inline-flex flex-nowrap items-center justify-center gap-2 md:px-7 px-4 py-2.5 bg-blue-600 text-white font-medium text-sm md:text-xs rounded-xl shadow-sm shadow-blue-500/10 hover:bg-blue-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 whitespace-nowrap"
           >
-            <Plus className="w-4 h-4 flex-shrink-0" />
+            <Plus className="w-4 h-4 flex-shrink:0" />
             <span>Add Category</span>
           </button>
         </div>
@@ -348,6 +518,10 @@ export default function CategoryPage() {
             </div>
           )}
         </div>
+
+        <ErrorModal />
+
+        <DeleteConfirmationModal />
         {isModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             <div
