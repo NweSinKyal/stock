@@ -42,12 +42,15 @@ export default function UserListPage() {
     }
   }, [isLoading, authUser]);
 
-  const handleSearch = async (query) => {
+  const handleSearch = async () => {
+    setLoading(true);
     try {
-      const data = await searchUsers(query);
+      const data = await searchUsers(searchQuery);
       setUsers(data);
     } catch (err) {
       setError(err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -109,7 +112,14 @@ export default function UserListPage() {
                 onChange={(e) => {
                   const value = e.target.value;
                   setSearchQuery(value);
-                  handleSearch(value);
+                  if (value === "") {
+                    fetchUsers();
+                  }
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    handleSearch();
+                  }
                 }}
                 className="w-full pl-10 pr-4 py-2.5 bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-xl text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-slate-500 shadow-xs transition-all"
               />
