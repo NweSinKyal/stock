@@ -1,6 +1,6 @@
 "use client";
 
-import createUser from "@/lib/api";
+import { createUser } from "@/lib/api";
 import { AlertTriangle, Eye, EyeClosed, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";

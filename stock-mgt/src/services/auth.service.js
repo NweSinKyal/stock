@@ -1,7 +1,8 @@
 import {
+  getUserAndPasswordByIdRepo,
   getUserByEmailRepo,
+  updatePassword,
   // updateLastLoginRepo,
-  userRepository,
 } from "@/repositories/user.repo";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
@@ -48,7 +49,7 @@ export async function login(data) {
   };
 }
 export async function changePassword(userId, currentPassword, newPassword) {
-  const user = await userRepository.findById(userId);
+  const user = await getUserAndPasswordByIdRepo(userId);
   if (!user) {
     throw new AppError("User not found.", 404, "currentPassword");
   }
@@ -70,7 +71,7 @@ export async function changePassword(userId, currentPassword, newPassword) {
   const salt = await bcrypt.genSalt(10);
   const hashedNewPassword = await bcrypt.hash(newPassword, salt);
 
-  await userRepository.updatePassword(userId, hashedNewPassword);
+  await updatePassword(userId, hashedNewPassword);
 
   return { success: true, message: "Password changed successfully" };
 }

@@ -10,7 +10,6 @@ CREATE TABLE IF NOT EXISTS users (
    last_login TIMESTAMP NULL,
    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
    updated_at TIMESTAMP NULL ON UPDATE CURRENT_TIMESTAMP,
-   deleted_at TIMESTAMP NULL,
    is_deleted INT DEFAULT 0, 
    UNIQUE KEY email_is_deleted_unique (email, is_deleted));
  
