@@ -29,6 +29,17 @@ export async function loginUser(data) {
   });
 }
 
+export async function changePassword(data) {
+  return request("/api/auth/change-password", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function logoutUser() {
+  return { success: true };
+}
+
 async function handleResponse(response) {
   const data = await response.json();
   if (!response.ok) {
