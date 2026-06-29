@@ -109,7 +109,6 @@ export default function UserList({
                   <td className="pr-6 py-4 text-right space-x-2 whitespace-nowrap">
                     <EditUserButton
                       onClick={() => {
-                        console.log("button click");
                         onEdit(user);
                       }}
                     />
