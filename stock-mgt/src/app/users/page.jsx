@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Search, UserPlus } from "lucide-react";
+import { Loader2, Search, UserPlus } from "lucide-react";
 import UserList from "@/components/users/UsersTable";
 import AddUserForm from "@/components/users/AddUserForm";
 import { useAuth } from "@/components/AuthProvider";
@@ -22,7 +22,7 @@ export default function UserListPage() {
 
   const [searchQuery, setSearchQuery] = useState("");
 
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const { authUser, isLoading } = useAuth();
   const currentUserId = authUser?.id;
   const fetchUsers = async (query = "") => {
@@ -43,14 +43,14 @@ export default function UserListPage() {
   }, [isLoading, authUser]);
 
   const handleSearch = async () => {
-    setLoading(true);
+    // setLoading(true);
     try {
       const data = await searchUsers(searchQuery);
       setUsers(data);
     } catch (err) {
       setError(err.message);
     } finally {
-      setLoading(false);
+      // setLoading(false);
     }
   };
 
@@ -63,17 +63,6 @@ export default function UserListPage() {
     setSelectedUser(user);
     setIsEditOpen(true);
   };
-
-  if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="flex flex-col items-center gap-2">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-600 border-t-transparent"></div>
-          <p className="text-sm font-medium text-slate-500">Loading users...</p>
-        </div>
-      </div>
-    );
-  }
 
   if (error) {
     return (
@@ -134,18 +123,25 @@ export default function UserListPage() {
           </div>
         </div>
         <div className="bg-white/70 backdrop-blur-md rounded-2xl overflow-hidden">
-          <UserList
-            users={users}
-            currentUserId={currentUserId}
-            onDeleteSuccess={fetchUsers}
-            onEdit={handleEditClick}
-            onDelete={(user) => {
-              setSelectedUser(user);
-              setIsDeleteOpen(true);
-            }}
-            isDeletingId={isDeletingId}
-            setSearchQuery={setSearchQuery}
-          />
+          {loading ? (
+            <div className="flex flex-col items-center justify-center p-20 text-slate-500">
+              <Loader2 className="w-8 h-8 animate-spin mb-2" />
+              <p>Searching...</p>
+            </div>
+          ) : (
+            <UserList
+              users={users}
+              currentUserId={currentUserId}
+              onDeleteSuccess={fetchUsers}
+              onEdit={handleEditClick}
+              onDelete={(user) => {
+                setSelectedUser(user);
+                setIsDeleteOpen(true);
+              }}
+              isDeletingId={isDeletingId}
+              setSearchQuery={setSearchQuery}
+            />
+          )}
         </div>
       </div>
 
@@ -180,7 +176,8 @@ export default function UserListPage() {
               setIsDeleteOpen(false);
               fetchUsers();
             } catch (error) {
-              toast.error(error.message || "Failed to delete user!");
+              console.info(error);
+              toast.error("Failed to delete user!");
             } finally {
               setIsDeletingId(null);
             }

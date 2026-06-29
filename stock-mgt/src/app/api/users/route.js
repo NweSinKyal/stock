@@ -1,14 +1,15 @@
 import { AppError } from "@/lib/errors";
 import { userSchema } from "@/lib/validations/user";
-import { createUserService, getUsersService } from "@/services/user.service";
+import { UserService } from "@/services/user.service";
 import { NextResponse } from "next/server";
 
 export async function GET(request) {
   try {
-    const {searchParams} = new URL(request.url);
+    const userService = new UserService(request);
+    const { searchParams } = new URL(request.url);
     const searchQuery = searchParams.get("search") || "";
 
-    const users = await getUsersService(searchQuery);
+    const users = await userService.getUsersService(searchQuery);
     return NextResponse.json(users, { status: 200 });
   } catch (error) {
     return NextResponse.json(
@@ -20,10 +21,11 @@ export async function GET(request) {
 
 export async function POST(request) {
   try {
+    const userService = new UserService(request);
     const body = await request.json();
 
     const validatedData = userSchema.parse(body);
-    const result = await createUserService(validatedData);
+    const result = await userService.createUserService(validatedData);
 
     return NextResponse.json(
       { message: "User created successfully", result },

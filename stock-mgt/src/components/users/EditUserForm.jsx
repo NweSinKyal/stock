@@ -5,6 +5,7 @@ import { updateUser } from "@/lib/api";
 import { userEditSchema } from "@/lib/validations/user";
 import { AlertTriangle, X } from "lucide-react";
 import { toast } from "sonner";
+import { useAuth } from "../AuthProvider";
 
 export default function EditUserForm({
   isOpen,
@@ -21,8 +22,8 @@ export default function EditUserForm({
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
-  const [generalError, setgeneralError] = useState(null);
 
+  const { authUser, setAuthUser } = useAuth();
   if (!isOpen) return null;
 
   const handleInputChange = (e) => {
@@ -31,7 +32,6 @@ export default function EditUserForm({
 
     if (fieldErrors[name])
       setFieldErrors((prev) => ({ ...prev, [name]: null }));
-    if (generalError) setgeneralError(null);
   };
 
   const handleStatusToggle = () => {
@@ -43,7 +43,6 @@ export default function EditUserForm({
 
   const handleClose = () => {
     setFieldErrors({});
-    setgeneralError(null);
     setEditingUser({
       id: user?.id || "",
       name: user?.name || "",
@@ -59,7 +58,6 @@ export default function EditUserForm({
 
     setIsSubmitting(true);
     setFieldErrors({});
-    setgeneralError(null);
 
     const validation = userEditSchema.safeParse({
       name: editingUser.name,
@@ -85,15 +83,27 @@ export default function EditUserForm({
       });
 
       toast.success(response?.message || "User updated successfully!");
+      if (authUser && authUser.id === editingUser.id) {
+        setAuthUser({
+          ...authUser,
+          name: editingUser.name,
+          email: editingUser.email,
+        });
+      }
       if (onUpdateSuccess) {
         await onUpdateSuccess();
       }
       onClose();
-    } catch (err) {
-      if (err.message?.toLowerCase().includes("exist")) {
-        setgeneralError("Email already exist!");
-      } else {
-        toast.error(err.message || "Something went wrong");
+    } catch (error) {
+      try {
+        const apiError = JSON.parse(error.message);
+        if (apiError.errors) {
+          setFieldErrors(apiError.errors);
+        } else {
+          toast.error("User Update Failed");
+        }
+      } catch {
+        toast.error("User Update Failed");
       }
     } finally {
       setIsSubmitting(false);
@@ -119,10 +129,12 @@ export default function EditUserForm({
 
         {/* Form */}
         <form onSubmit={handleSaveSubmit} className="p-6 space-y-5">
-          {generalError && (
-            <div className="text-left p-3 bg-red-50 text-red-400 rounded-xl text-sm font-bold border border-red-100 flex items-start gap-2 w-full animate-fadeIn shadow-xs">
+          {fieldErrors.email_exist?._errors && (
+            <div className="text-left p-3 bg-red-50 text-red-600 rounded-xl text-xs font-bold border border-red-100/50 flex items-start gap-2 w-full transition-all">
               <AlertTriangle className="w-4 h-4 shrink-0 text-red-500 mt-0.5" />
-              <span>{generalError}</span>
+              <span className="leading-relaxed">
+                {fieldErrors.email_exist._errors[0]}
+              </span>
             </div>
           )}
 

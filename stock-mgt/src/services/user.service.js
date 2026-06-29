@@ -8,70 +8,56 @@ import {
   getUserByIdRepo,
   updateUserRepo,
   findActiveUserByEmail,
-  searchUsersRepo
+  searchUsersRepo,
 } from "@/repositories/user.repo";
+import { authorizeRequest } from "@/lib/utils/auth";
 
-export async function getUsersService(searchQuery = "") {
-  if (searchQuery && searchQuery.trim() !== "") {
-    return await searchUsersRepo(searchQuery);
+export class UserService {
+  constructor(request) {
+    this.currentUser = authorizeRequest(request);
   }
-  return await getUsersRepo();
-}
-
-export async function createUserService(data) {
-  const user = await getUserByEmailRepo(data.email);
-
-  if (user) {
-    throw new AppError("Email already exists", 400, "email_exist");
+  async getUsersService(searchQuery = "") {
+    if (searchQuery && searchQuery.trim() !== "") {
+      return await searchUsersRepo(searchQuery);
+    }
+    return await getUsersRepo();
   }
-  const salt = await bcrypt.genSalt(10);
-  const hashedPassword = await bcrypt.hash(data.password, salt);
-  return await createUserRepo({
-    name: data.name,
-    email: data.email,
-    password: hashedPassword,
-  });
-}
 
-// delete user
-export async function deleteUserService(id) {
-  const result = await softDeleteUser(id);
-  return result;
-}
+  async createUserService(data) {
+    const user = await getUserByEmailRepo(data.email);
 
-export async function getUserByIdService(id) {
-  try {
-    if (!id) throw new Error("User ID is required");
-   
-    const user = await getUserByIdRepo(id);
-    return user;
-  } catch (error) {
-    console.error("Error in getUserByIdService:", error);
-    throw error;
+    if (user) {
+      throw new AppError("Email already exists", 400, "email_exist");
+    }
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(data.password, salt);
+    return await createUserRepo({
+      name: data.name,
+      email: data.email,
+      password: hashedPassword,
+    });
   }
-}
- 
- // update user
- export async function updateUserService(id, data) {
-  try {
+
+  // delete user
+  async deleteUserService(id) {
+    const result = await softDeleteUser(id);
+    return result;
+  }
+
+  // update user
+  async updateUserService(id, data) {
     const { name, email, status } = data;
-    if (!id) throw new Error("User ID is required");
-    if (!name || !email) throw new Error("Name and Email are required fields");
- 
+    if (!id) throw new AppError("User ID is required", 400, "id");
+
     const existingUser = await getUserByIdRepo(id);
     if (!existingUser) {
-      throw new Error("User not found");
+      throw new AppError("User not found", 400, "user_not_found");
     }
-    const emailCheck = await findActiveUserByEmail(email,id);
-    if(emailCheck.length > 0){
-      throw new Error("Email already Exist!");
+    const emailCheck = await findActiveUserByEmail(email, id);
+    if (emailCheck.length > 0) {
+      throw new AppError("Email already exist", 400, "email_exist");
     }
- 
-    await updateUserRepo(id, { name, email, status });
-    return { success: true, message: "User updated successfully" };
-   
-  } catch (error) {
-    console.error("Error in updateUserService:", error);
-    throw error;
+
+    return await updateUserRepo(id, { name, email, status });
   }
 }

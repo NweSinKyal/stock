@@ -17,24 +17,24 @@ export const userSchema = z
     confirm_password: z
       .string()
       .trim()
-      .min(1, "The Confirm Password field is required."),
+      .min(1, "The Confirm Password field is required.")
+      .min(6, "The Confirm Password field must be at least 6 characters"),
   })
   .refine((data) => data.password === data.confirm_password, {
     message: "Passwords do not match",
     path: ["confirm_password"],
   });
 
-  
-  export const userEditSchema = z.object({
+export const userEditSchema = z.object({
   name: z
     .string()
-    .min(1, "Name field is required!") 
-    .max(50, "Name must be under 50 characters!") 
+    .min(1, "Name field is required!")
+    .max(50, "Name must be under 50 characters!")
     .trim(),
-    
+
   email: z
     .string()
     .min(1, "Email Address is required!")
-    .email("Invalid email address!") 
+    .email("Invalid email address!")
     .trim(),
 });

@@ -59,7 +59,7 @@ export async function softDeleteUser(id) {
 
 export async function getUserByIdRepo(id) {
   const rows = await executeQuery(
-    "SELECT id, name, email, status, last_login, created_at, updated_at FROM users WHERE id = ?",
+    "SELECT id, name, email, status, last_login, created_at, updated_at FROM users WHERE id = ? and is_deleted=0",
     [id],
   );
   const users = rows;
@@ -69,7 +69,7 @@ export async function getUserByIdRepo(id) {
 //update user
 export async function updateUserRepo(id, data) {
   const { name, email, status } = data;
-  await executeQuery(
+  return await executeQuery(
     "UPDATE users SET name = ?, email = ?, status = ? WHERE id = ?",
     [name, email, status, id],
   );

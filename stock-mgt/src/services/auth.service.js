@@ -10,11 +10,9 @@ import { AppError } from "@/lib/errors";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET) {
-  throw new Error("JWT secret is missing");
+  throw new AppError("JWT secret is missing", 401, "jwt_secret_missing");
 }
-if (!JWT_SECRET && process.env.NODE_ENV === "production") {
-  throw new Error("JWT Secret is Missing in production environment");
-}
+
 export async function login(data) {
   const user = await getUserByEmailRepo(data.email);
   if (!user) {
