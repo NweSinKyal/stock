@@ -4,14 +4,14 @@ USE stock_mgt;
 CREATE TABLE IF NOT EXISTS users (
    id BIGINT AUTO_INCREMENT PRIMARY KEY,
    name VARCHAR(255) NOT NULL,
-   email VARCHAR(255) UNIQUE NOT NULL,
+   email VARCHAR(255) NOT NULL,
    password VARCHAR(255) NOT NULL,
    status BOOLEAN DEFAULT TRUE,
    last_login TIMESTAMP NULL,
    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
    updated_at TIMESTAMP NULL ON UPDATE CURRENT_TIMESTAMP,
-   deleted_at TIMESTAMP NULL
-);
+   is_deleted BIGINT DEFAULT 0, 
+   UNIQUE KEY email_is_deleted_unique (email, is_deleted));
  
  
 CREATE TABLE IF NOT EXISTS category (     

@@ -1,7 +1,8 @@
 import {
+  getUserAndPasswordByIdRepo,
   getUserByEmailRepo,
-  updateLastLoginRepo,
-  userRepository,
+  updatePassword,
+  // updateLastLoginRepo,
 } from "@/repositories/user.repo";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
@@ -9,11 +10,9 @@ import { AppError } from "@/lib/errors";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET) {
-  throw new Error("JWT secret is missing");
+  throw new AppError("JWT secret is missing", 401, "jwt_secret_missing");
 }
-if (!JWT_SECRET && process.env.NODE_ENV === "production") {
-  throw new Error("JWT Secret is Missing in production environment");
-}
+
 export async function login(data) {
   const user = await getUserByEmailRepo(data.email);
   if (!user) {
@@ -30,7 +29,7 @@ export async function login(data) {
     throw new AppError("Invalid password. Please try again.", 401, "password");
   }
 
-  await updateLastLoginRepo(user.email);
+  // await updateLastLoginRepo(user.email);
   const token = jwt.sign(
     {
       userId: user.id,
@@ -48,13 +47,13 @@ export async function login(data) {
   };
 }
 export async function changePassword(userId, currentPassword, newPassword) {
-  const user = await userRepository.findById(userId);
+  const user = await getUserAndPasswordByIdRepo(userId);
   if (!user) {
     throw new AppError("User not found.", 404, "currentPassword");
   }
 
-  const dbPassword = user.password.trim();
-  const cleanInputPassword = currentPassword.trim();
+  const dbPassword = user.password;
+  const cleanInputPassword = currentPassword;
   let isMatch = false;
 
   try {
@@ -70,7 +69,7 @@ export async function changePassword(userId, currentPassword, newPassword) {
   const salt = await bcrypt.genSalt(10);
   const hashedNewPassword = await bcrypt.hash(newPassword, salt);
 
-  await userRepository.updatePassword(userId, hashedNewPassword);
+  await updatePassword(userId, hashedNewPassword);
 
   return { success: true, message: "Password changed successfully" };
 }
