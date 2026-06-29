@@ -52,8 +52,8 @@ export async function changePassword(userId, currentPassword, newPassword) {
     throw new AppError("User not found.", 404, "currentPassword");
   }
 
-  const dbPassword = user.password.trim();
-  const cleanInputPassword = currentPassword.trim();
+  const dbPassword = user.password;
+  const cleanInputPassword = currentPassword;
   let isMatch = false;
 
   try {

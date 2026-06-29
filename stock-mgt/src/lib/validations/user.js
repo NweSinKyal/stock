@@ -13,7 +13,11 @@ export const userSchema = z
       .min(1, "The Email Address field is required.")
       .email("The Email Address field format is invalid."),
 
-    password: z.string().trim().min(1, "The Password field is required."),
+    password: z
+      .string()
+      .trim()
+      .min(1, "The Password field is required.")
+      .min(6, "The Password field must be at least 6 characters"),
     confirm_password: z
       .string()
       .trim()

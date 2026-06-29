@@ -184,12 +184,12 @@ export default function EditUserForm({
               <button
                 type="button"
                 onClick={handleStatusToggle}
-                className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                className={`relative cursor-pointer inline-flex h-5 w-9 items-center rounded-full transition-colors ${
                   editingUser.status === 1 ? "bg-emerald-500" : "bg-slate-400"
                 }`}
               >
                 <span
-                  className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
+                  className={`inline-block cursor-pointer h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
                     editingUser.status === 1
                       ? "translate-x-4"
                       : "translate-x-0.5"
@@ -214,14 +214,14 @@ export default function EditUserForm({
             <button
               type="button"
               onClick={handleClose}
-              className="px-4 py-2 border rounded-xl text-xs font-semibold text-slate-600"
+              className="px-4 py-2 cursor-pointer border rounded-xl text-xs font-semibold text-slate-600"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-2 bg-slate-800 text-white rounded-xl text-xs font-semibold"
+              className="px-4 py-2 cursor-pointer bg-slate-800 text-white rounded-xl text-xs font-semibold"
             >
               {isSubmitting ? "Saving..." : "Save Changes"}
             </button>

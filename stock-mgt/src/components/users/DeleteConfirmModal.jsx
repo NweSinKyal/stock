@@ -43,14 +43,14 @@ export default function DeleteConfirmModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-full px-4 py-2.5 border border-gray-400 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 transition active:scale-98"
+            className="w-full cursor-pointer px-4 py-2.5 border border-gray-400 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 transition active:scale-98"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="w-full px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-semibold shadow-sm shadow-red-100 transition active:scale-98"
+            className="w-full px-4 cursor-pointer py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-semibold shadow-sm shadow-red-100 transition active:scale-98"
           >
             Delete
           </button>
