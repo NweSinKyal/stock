@@ -43,7 +43,7 @@ export default function CategoryPage() {
     isOpen: false,
     message: "",
   });
-  const openErrorModal = (title, message, details = "") => {
+  const openErrorModal = (message) => {
     setErrorModal({
       isOpen: true,
       message: message,
@@ -92,8 +92,9 @@ export default function CategoryPage() {
     try {
       setLoading(true);
       setError("");
-      const data = await getCategories();
-      const mapped = data.map(mapCategoryFromAPI);
+      const response = await getCategories();
+      const categories = response.data;
+      const mapped = categories.map(mapCategoryFromAPI);
       const tree = buildCategoryTree(mapped);
       setCategories(tree);
       setExpandedCategories(getAllCategoryIds(tree));
@@ -180,7 +181,7 @@ export default function CategoryPage() {
     } catch (err) {
       const errorMessage = err.message || "Failed to delete category";
 
-      if (errorMessage.toLowerCase().includes("stock quantity")) {
+      if (errorMessage.includes("stock quantity")) {
         openErrorModal(errorMessage);
         closeDeleteModal();
       } else {
@@ -240,7 +241,7 @@ export default function CategoryPage() {
       if (errorModal.isOpen) {
         const timer = setTimeout(() => {
           closeErrorModal();
-        }, 5000); // 5 seconds
+        }, 5000);
 
         return () => clearTimeout(timer);
       }
@@ -248,7 +249,7 @@ export default function CategoryPage() {
 
     return (
       <>
-        <div className="fixed top-4 right-4 z-index:9999 pointer-events-auto max-w-sm w-full animate-in slide-in-from-top-4 duration-300">
+        <div className="fixed top-4 right-4 z-[9999] pointer-events-auto max-w-sm w-full animate-in slide-in-from-top-4 duration-300">
           <div className="bg-red-50 rounded-xl shadow-2xl border border-red-200/50 p-4 overflow-hidden relative">
             {/* Red left border accent */}
             <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-red-50 rounded-l-xl" />
@@ -292,7 +293,7 @@ export default function CategoryPage() {
         />
 
         {/* Modal Card */}
-        <div className="relative bg-white/80 rounded-2xl shadow-2xl border border-slate-100 w-full max-w-md p-6 overflow-hidden transition-all transform animate-in fade-in zoom-in-95 duration-200">
+        <div className="relative bg-white rounded-2xl shadow-2xl border border-slate-100 w-full max-w-md p-6 overflow-hidden transition-all transform animate-in fade-in zoom-in-95 duration-200">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
               <div className="flex items-center justify-center h-10 w-10 rounded-xl bg-red-50 border border-red-100 shrink-0">
@@ -458,7 +459,7 @@ export default function CategoryPage() {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center min-height:400px p-8 space-y-3">
+      <div className="flex flex-col items-center justify-center min-h-[400px] p-8 space-y-3">
         <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
         <p className="text-sm text-slate-500 font-medium">
           Loading categories...
@@ -483,7 +484,7 @@ export default function CategoryPage() {
             onClick={() => openModal()}
             className="inline-flex flex-nowrap items-center justify-center gap-2 md:px-7 px-4 py-2.5 bg-blue-600 text-white font-medium text-sm md:text-xs rounded-xl shadow-sm shadow-blue-500/10 hover:bg-blue-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 whitespace-nowrap"
           >
-            <Plus className="w-4 h-4 flex-shrink:0" />
+            <Plus className="w-4 h-4 shrink-0" />
             <span>Add Category</span>
           </button>
         </div>

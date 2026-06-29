@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 async function request(url, options) {
   const res = await fetch(url, {
     headers: { "Content-Type": "application/json" },
-    ...options, // spread
+    ...options,
   });
 
   if (res.status === 401 && url !== "/api/auth/login") {
@@ -16,7 +16,7 @@ async function request(url, options) {
   }
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
-    throw new Error(data.error || "An unexpected error occurred");
+    throw new Error(JSON.stringify(data));
   }
 
   return res.json();
@@ -64,7 +64,9 @@ export async function createCategory(categoryData) {
   });
   const result = await res.json();
   if (!res.ok) {
-    throw new Error(result.error || "Failed to save category");
+    throw new Error(
+      result.error?.message || result.message || "Something went wrong",
+    );
   }
   return result;
 }
@@ -88,7 +90,9 @@ export async function deleteCategory(id) {
 
   const result = await res.json();
   if (!res.ok) {
-    throw new Error(result.error || "Failed to delete category");
+    throw new Error(
+      result.error?.message || result.message || "Failed to delete category",
+    );
   }
   return result;
 }

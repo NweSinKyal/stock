@@ -27,14 +27,39 @@ export async function POST(request) {
       remark: body.remark,
     };
 
-    const newCategory = await createCategoryService(servicePayload);
-    return NextResponse.json(newCategory, { status: 201 });
+    const result = await createCategoryService(servicePayload);
+
+    if (!result.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: result.error?.code || "ERROR",
+            message: result.error?.message || "Request failed",
+          },
+        },
+        { status: 400 },
+      );
+    }
+
+    return NextResponse.json(
+      {
+        success: true,
+        data: result.data,
+        message: result.message,
+      },
+      { status: 201 },
+    );
   } catch (error) {
     return NextResponse.json(
       {
-        error: error.message || "An unexpected error occurred during creation",
+        success: false,
+        error: {
+          code: "INTERNAL_ERROR",
+          message: error.message || "Unexpected error",
+        },
       },
-      { status: 400 },
+      { status: 500 },
     );
   }
 }
