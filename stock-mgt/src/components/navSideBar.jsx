@@ -61,8 +61,8 @@ export default function Sidebar() {
   };
 
   const menuItems = [
-    { name: "Dashboard", href: "/dashboard/stock", icon: LayoutDashboard },
-    { name: "Stock Mgt", href: "/stock", icon: Package },
+    { name: "Dashboard", href: "/stock", icon: LayoutDashboard },
+    { name: "Stock Mgt", href: "/stock/current", icon: Package },
     { name: "Category Mgt", href: "/categories", icon: Tag },
     { name: "Purchases", href: "/purchases", icon: ShoppingBag },
     { name: "Compare Stock", href: "/compare", icon: GitCompare },
@@ -130,7 +130,7 @@ export default function Sidebar() {
                   <p>Loading...</p>
                 </div>
               ) : (
-                <div className="break-words">
+                <div className="wrap-break-word">
                   <p className="text-base">{profile?.name}</p>
                   <p className="text-sm text-gray-300">{profile?.email}</p>
                 </div>

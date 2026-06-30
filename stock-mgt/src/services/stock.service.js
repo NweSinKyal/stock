@@ -163,14 +163,12 @@ export async function deleteMonthlyStockProduct(monthlyStockId) {
     throw new AppError("Monthly Stock ID is required.", 400);
   }
 
-  // ၁။ DB ထဲမှာ Qty တွေ ရှိနေသေးလား အရင်သွားစစ်မယ်
   const stockInfo = await checkProductQuantitiesRepo(monthlyStockId);
 
   if (!stockInfo) {
     throw new AppError("Product stock record not found.", 404);
   }
 
-  // ၂။ Opening Qty သော်လည်းကောင်း၊ Total Purchase သော်လည်းကောင်း 0 မဟုတ်ရင် ဖျက်ခွင့်မပြုပါ
   if (
     Number(stockInfo.opening_qty) !== 0 ||
     Number(stockInfo.total_purchase) !== 0
@@ -181,7 +179,6 @@ export async function deleteMonthlyStockProduct(monthlyStockId) {
     );
   }
 
-  // ၃။ အကုန်ကိုက်ညီရင် Soft Delete လုပ်ခိုင်းမယ်
   return await softDeleteMonthlyStockRepo(monthlyStockId);
 }
 

@@ -66,20 +66,17 @@ export default function YearMonthsPage() {
   }
   const handleDelete = async (id) => {
     try {
-      // ၁။ API ကို အရင်ခေါ်ပြီး ပြီးဆုံးအောင် စောင့်မည်
       await deleteMonthlyStockProductAPI(id);
 
-      // ၂။ အောင်မြင်ကြောင်း ပြသမည်
-      alert("ကုန်ပစ္စည်းကို အောင်မြင်စွာ ဖျက်ပြီးပါပြီ။");
+      alert("Deleted Successful");
 
-      // ၃။ 🎯 ဇယားကို ချက်ချင်း Update ဖြစ်အောင် ဒေတာ ပြန်ဆွဲခိုင်းခြင်း (Refresh)
       if (typeof loadData === "function") {
         loadData();
       } else {
-        window.location.reload(); // အကယ်၍ loadData မရှိပါက Page ကို Reload ချပေးပါ
+        window.location.reload();
       }
     } catch (error) {
-      alert(error.message); // Qty 0 မဟုတ်လို့ ပိတ်တဲ့ error သို့မဟုတ် တခြား error များကို ပြပေးမည်
+      alert(error.message);
     }
   };
   const confirmDeleteMonth = async () => {

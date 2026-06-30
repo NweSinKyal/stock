@@ -8,15 +8,14 @@ import {
   Trash2,
   AlertTriangle,
 } from "lucide-react";
-import ConfirmModal from "@/components/ConfirmModal"; // 🎯 သင့်စနစ်ထဲက ConfirmModal လမ်းကြောင်းအတိုင်း လိုအပ်သလို ပြင်ပါ
-
+import ConfirmModal from "@/components/ConfirmModal";
 export default function StockTable({
   groupedProducts,
   expandedCategories,
   toggleExpand,
   canEdit,
   canDeleteProduct,
-  handleDelete, // parent ဆီကလာတဲ့ API သမား
+  handleDelete,
   isAtMinimumThreshold,
   calculateTotalPurchase,
   calculateTotalUsed,
@@ -25,24 +24,19 @@ export default function StockTable({
   year,
   monthId,
 }) {
-  // 🎯 ၁။ Modal ပြသရန်နှင့် ဖျက်မည့် ID ကို မှတ်ထားရန် State တည်ဆောက်ခြင်း
   const [modalOpen, setModalOpen] = useState(false);
   const [activeProductId, setActiveProductId] = useState(null);
 
-  // 🎯 ၂။ Trash Button နှိပ်လိုက်လျှင် မူလအတိုင်း တိုက်ရိုက်မဖျက်ဘဲ Modal ကို အရင်ဖွင့်ခြင်း
   const onDeleteClick = (id) => {
     setActiveProductId(id);
     setModalOpen(true);
   };
 
-  // 🎯 ၃။ Modal ထဲက 'Delete' ကို အတည်ပြုလိုက်သည့်အခါမှ Parent ရဲ့ handleDelete ကို လှမ်းခေါ်ခြင်း
   const onConfirmDelete = async () => {
     if (!activeProductId) return;
 
-    // Parent ဆီက တက်လာမယ့် အလုပ် (API fetch) ကို အလုပ်လုပ်ခိုင်းခြင်း
     await handleDelete(activeProductId);
 
-    // ပြန်ပိတ်ပြီး state ရှင်းလင်းခြင်း
     setModalOpen(false);
     setActiveProductId(null);
   };
@@ -292,7 +286,6 @@ export default function StockTable({
                               <Pencil className="w-3.5 h-3.5" />
                             </button>
 
-                            {/* 🎯 ပြင်ဆင်လိုက်သော Delete Button */}
                             <button
                               onClick={() => onDeleteClick(product.id)}
                               disabled={!isDeletable}
@@ -311,7 +304,6 @@ export default function StockTable({
         </tbody>
       </table>
 
-      {/* 🎯 ၄။ သင့်ရဲ့ လှပတဲ့ ConfirmModal အား ဇယားအောက်ခြေတွင် ချိတ်ဆက်ခြင်း */}
       <ConfirmModal
         open={modalOpen}
         title="Are you sure you want to delete this product?"

@@ -148,7 +148,7 @@ export async function checkProductQuantitiesRepo(monthlyStockId) {
     FROM monthly_stock_data m
     WHERE m.id = ? AND m.deleted_at IS NULL;
   `;
-  // သင့်ရဲ့ Repo သုံးထားတဲ့ executeQuery သို့မဟုတ် db.execute ပုံစံအတိုင်း သုံးပေးပါ
+
   const rows = await executeQuery(query, [Number(monthlyStockId)]);
   return rows[0] || null;
 }

@@ -1,4 +1,4 @@
-import { executeQuery } from "@/lib/db";
+import { executeQuery, query } from "@/lib/db";
 
 export async function getUserByEmailRepo(email) {
   const rows = await executeQuery(
