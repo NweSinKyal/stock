@@ -28,7 +28,7 @@ export const stockService = {
     const isPreviousMonth =
       targetYear === prevYear && targetMonth === prevMonth;
 
-    const categories = await stockRepository.getCategory();
+    const categories = await stockRepository.getCategory(monthId);
     const purchases = await stockRepository.getPurchases(
       targetYear,
       targetMonth,
@@ -126,5 +126,14 @@ export const stockService = {
         canEdit: isCurrentMonth || isPreviousMonth,
       },
     };
+  },
+
+  async deleteStock(monthId, categoryId) {
+    const success = await stockRepository.delete(monthId, categoryId);
+    if (!success) {
+      throw new Error("No Record to delete");
+    }
+
+    return { message: "Record Deleted" };
   },
 };

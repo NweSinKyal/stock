@@ -5,7 +5,7 @@ import { stockService } from "@/services/stock.service";
 
 export default async function Month({ params }) {
   const { year, month } = await params;
-
+  const currentMonthId = parseInt(month, 10);
   const { targetYear, targetMonth, permissions, tableData } =
     await stockService.getMonthlyStockTable(parseInt(month, 10));
 
@@ -60,6 +60,7 @@ export default async function Month({ params }) {
         data={tableData}
         canEdit={permissions.canEdit}
         canDelete={permissions.canDelete}
+        currentMonthId={currentMonthId}
       ></StockTable>
     </div>
   );

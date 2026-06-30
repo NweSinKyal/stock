@@ -1,6 +1,11 @@
 import StockTableBody from "./tablebody";
 
-export default function StockTable({ data, canEdit, canDelete }) {
+export default function StockTable({
+  data,
+  canEdit,
+  canDelete,
+  currentMonthId,
+}) {
   return (
     <div className="w-full overflow-x-auto bg-white rounded-lg shadow-md">
       <table className="w-full text-sm border-collapse border border-gray-300">
@@ -95,6 +100,7 @@ export default function StockTable({ data, canEdit, canDelete }) {
           data={data}
           canEdit={canEdit}
           canDelete={canDelete}
+          currentMonthId={currentMonthId}
         ></StockTableBody>
       </table>
     </div>

@@ -1,9 +1,16 @@
 "use client";
 
 import { ChevronDown, ChevronRight, Pencil, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 
-export default function StockTableBody({ data = [], canEdit, canDelete }) {
+export default function StockTableBody({
+  data = [],
+  canEdit,
+  canDelete,
+  currentMonthId,
+}) {
+  const router = useRouter();
   const [expandedCategories, setExpandedCategories] = useState({
     1: true,
   });
@@ -13,6 +20,31 @@ export default function StockTableBody({ data = [], canEdit, canDelete }) {
       ...prev,
       [id]: !prev[id],
     }));
+  };
+
+  const handleDelete = async (categoryId) => {
+    if (!confirm("Are you sure you want to delete this record")) return;
+    try {
+      const response = await fetch(`/api/stock/delete`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          monthId: currentMonthId,
+          categoryId: categoryId,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Failed");
+      }
+
+      alert("Record deleted successfully");
+      router.refresh();
+    } catch (error) {
+      alert(error.message);
+    }
   };
 
   return (
@@ -126,6 +158,7 @@ export default function StockTableBody({ data = [], canEdit, canDelete }) {
                         </button>
                         <button
                           disabled={!canDelete}
+                          onClick={() => handleDelete(product.id)}
                           className={`p-1 rounded-lg ${
                             canDelete &&
                             product.openingQty === 0 &&

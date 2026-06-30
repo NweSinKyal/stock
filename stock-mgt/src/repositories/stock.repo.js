@@ -24,17 +24,22 @@ export const stockRepository = {
     return rows[0] || null;
   },
 
-  async getCategory() {
+  async getCategory(monthId) {
     const rows = await executeQuery(
-      `SELECT parent.id AS parent_id,
-      parent.name AS parent_category,
-      child.id AS sub_category_id,
-      child.name AS sub_category 
-      FROM category parent 
-      INNER JOIN category child ON child.parent_id = parent.id
-      WHERE parent.parent_id IS NULL
-      AND parent.deleted_at IS NULL
-      AND child.deleted_at IS NULL`,
+      `SELECT 
+          parent.id AS parent_id,
+          parent.name AS parent_category,
+          child.id AS sub_category_id,
+          child.name AS sub_category 
+       FROM category parent 
+       INNER JOIN category child ON child.parent_id = parent.id
+       INNER JOIN monthly_stock_data msd ON msd.category_id = child.id
+       WHERE parent.parent_id IS NULL
+         AND parent.deleted_at IS NULL
+         AND child.deleted_at IS NULL
+         AND msd.month_id = ?
+         AND msd.deleted_at IS NULL`,
+      [monthId],
     );
     return rows;
   },
@@ -75,5 +80,30 @@ export const stockRepository = {
       [monthId],
     );
     return rows;
+  },
+
+  async delete(monthId, categoryId) {
+    const result = await executeQuery(
+      `UPDATE monthly_stock_data msd
+      INNER JOIN month m ON msd.month_id = m.id
+      LEFT JOIN weekly_stock_check wsc
+      ON wsc.month_id = msd.month_id
+      AND wsc.category_id = msd.category_id
+      AND wsc.deleted_at IS NULL
+      LEFT JOIN purchases p
+      ON YEAR(p.purchase_date) = m.year
+      AND MONTH(p.purchase_date)= m.month
+      AND p.category_id = msd.category_id
+      AND p.deleted_at IS NULL
+      SET msd.deleted_at = CURRENT_TIMESTAMP,
+      wsc.deleted_at = CURRENT_TIMESTAMP,
+      p.deleted_at = CURRENT_TIMESTAMP
+      WHERE msd.month_id=?
+      AND msd.category_id=?
+      AND msd.deleted_at IS NULL
+      `,
+      [monthId, categoryId],
+    );
+    return result.affectedRows > 0;
   },
 };
