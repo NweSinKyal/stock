@@ -104,26 +104,13 @@ export const stockService = {
       }
     });
 
-    const monthlyOverrideMap = {};
     currentMonthlyData.forEach((row) => {
-      monthlyOverrideMap[row.sub_category_id] = row;
-    });
-
-    for (const product of Object.values(productTracker)) {
-      const override = monthlyOverrideMap[product.id];
-
-      if (override && override.opening_qty > 0) {
-        product.openingQty = override.opening_qty;
-      } else {
-        product.openingQty = await stockRepository.getClosingQty(
-          prevYear,
-          prevMonth,
-          product.id,
-        );
+      const product = productTracker[row.sub_category_id];
+      if (product) {
+        product.openingQty = row.opening_qty || 0;
+        product.closing = row.closing_qty || 0;
       }
-
-      product.closing = product.openingQty + product.totalP - product.totalU;
-    }
+    });
 
     Object.values(productTracker).forEach((product) => {
       delete product.purchaseCount;

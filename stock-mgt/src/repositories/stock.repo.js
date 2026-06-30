@@ -76,16 +76,4 @@ export const stockRepository = {
     );
     return rows;
   },
-
-  async getClosingQty(year, month, categoryId) {
-    const rows = await executeQuery(
-      `SELECT msd.closing_qty 
-         FROM monthly_stock_data msd
-         INNER JOIN month m ON msd.month_id = m.id
-         WHERE m.year = ? AND m.month = ? AND msd.category_id = ? AND msd.deleted_at IS NULL 
-         LIMIT 1`,
-      [year, month, categoryId],
-    );
-    return rows[0] ? rows[0].closing_qty : 0;
-  },
 };
