@@ -1,3 +1,4 @@
+//src>app>api>stock>monthly>[monthId]>route.js
 import { NextResponse } from "next/server";
 import {
   getStockReportByMonth,

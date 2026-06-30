@@ -24,6 +24,37 @@ export async function createMonthRepo({ month, year }) {
   return result.insertId;
 }
 
+export async function getActiveStockFromMonthRepo(monthId) {
+  const query = `
+    SELECT category_id, closing_qty, created_by 
+    FROM monthly_stock_data 
+    WHERE month_id = ? AND deleted_at IS NULL;
+  `;
+  return await executeQuery(query, [Number(monthId)]);
+}
+
+export async function batchInsertNewMonthStockRepo(records) {
+  if (!records || records.length === 0) return true;
+
+  const placeholders = records.map(() => "(?, ?, ?, ?, ?)").join(", ");
+  const query = `
+    INSERT INTO monthly_stock_data (month_id, category_id, opening_qty, closing_qty, created_by)
+    VALUES ${placeholders};
+  `;
+
+  const queryParams = [];
+  records.forEach((rec) => {
+    queryParams.push(
+      Number(rec.newMonthId),
+      Number(rec.category_id),
+      Number(rec.closing_qty),
+      0,
+      Number(rec.created_by),
+    );
+  });
+
+  return await executeQuery(query, queryParams);
+}
 /**
  * @param {number|string} monthId
  * @returns {Object|null}
@@ -127,18 +158,6 @@ export async function getRawStockReportRepo(monthId) {
 
   return await executeQuery(query, [parsedMonthId, parsedMonthId]);
 }
-
-// export async function checkProductQuantitiesRepo(monthlyStockId) {
-//   const query = `
-//     SELECT
-//       m.opening_qty,
-//       (SELECT COALESCE(SUM(p.quantity), 0) FROM purchases p WHERE p.monthly_stock_id = m.id AND p.deleted_at IS NULL) AS total_purchase
-//     FROM monthly_stock_data m
-//     WHERE m.id = ? AND m.deleted_at IS NULL;
-//   `;
-//   const rows = await executeQuery(query, [Number(monthlyStockId)]);
-//   return rows[0] || null;
-// }
 
 export async function checkProductQuantitiesRepo(monthlyStockId) {
   const query = `

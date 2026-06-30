@@ -1,5 +1,3 @@
-//src>lib>api.js
-import { redirect } from "next/navigation";
 import { toast } from "sonner";
 
 async function getAuthToken() {
@@ -16,6 +14,7 @@ async function getAuthToken() {
     );
   }
 }
+
 async function request(url, options = {}) {
   const token = await getAuthToken();
 
@@ -39,9 +38,10 @@ async function request(url, options = {}) {
     }
     return new Promise(() => {});
   }
+
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
-    throw new Error(JSON.stringify(data));
+    throw new Error(data.error || data.message || JSON.stringify(data));
   }
 
   return res.json();
@@ -54,6 +54,17 @@ export async function loginUser(data) {
   });
 }
 
+export async function changePassword(data) {
+  return request("/api/auth/change-password", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function logoutUser() {
+  return { success: true };
+}
+
 export async function getUsers() {
   return request("/api/users");
 }
@@ -64,37 +75,35 @@ export async function createUser(data) {
     body: JSON.stringify(data),
   });
 }
-export async function changePassword(data) {
-  return request("/api/auth/change-password", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ currentPassword, newPassword, confirmPassword }),
+
+export async function deleteUser(id) {
+  return request(`/api/users/${id}`, {
+    method: "DELETE",
   });
-
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(
-      errorData.error || "Something went wrong. Please try again.",
-    );
-  }
-
-  return response.json();
 }
 
-export async function logoutUser() {
-  return { success: true };
+export async function updateUser(id, updateData) {
+  return request(`/api/users/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(updateData),
+  });
 }
+
+export async function searchUsers(searchQuery) {
+  return request(`/api/users?search=${encodeURIComponent(searchQuery)}`);
+}
+
 export async function getMonths() {
   return request("/api/stock/months");
 }
+
 export async function createMonth(data) {
   return request("/api/stock/months", {
     method: "POST",
     body: JSON.stringify(data),
   });
 }
+
 export async function deleteMonth(id) {
   return request(`/api/stock/months/${id}`, { method: "DELETE" });
 }
@@ -121,37 +130,7 @@ export async function getMonthlyStockProducts(monthId) {
 }
 
 export async function deleteMonthlyStockProductAPI(monthlyStockId) {
-  const response = await fetch(`/api/stock/monthly/${monthlyStockId}/delete`, {
-    method: "DELETE",
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(data.error || "Failed to delete product.");
-  }
-
-  return data;
-}
-// delete users
-export async function deleteUser(id) {
-  return request(`/api/users/${id}`, {
+  return request(`/api/stock/monthly/${monthlyStockId}/delete`, {
     method: "DELETE",
   });
-}
-
-//update user
-export async function updateUser(id, updateData) {
-  return request(`/api/users/${id}`, {
-    method: "PUT",
-    body: JSON.stringify(updateData),
-  });
-}
-
-//search user
-export async function searchUsers(searchQuery) {
-  return request(`/api/users?search=${encodeURIComponent(searchQuery)}`);
 }

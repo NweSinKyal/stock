@@ -20,7 +20,7 @@ export async function POST(request) {
     console.error("API POST /api/stock/monthly Error:", error);
 
     if (error instanceof AppError) {
-      const errorField = error.field || "month";
+      const errorField = error.field || "global";
       return NextResponse.json(
         {
           errors: {
@@ -34,7 +34,11 @@ export async function POST(request) {
     return NextResponse.json(
       {
         errors: {
-          global: { _errors: ["Internal Server Error. Failed to store data."] },
+          global: {
+            _errors: [
+              error.message || "Internal Server Error. Failed to store data.",
+            ],
+          },
         },
       },
       { status: 500 },

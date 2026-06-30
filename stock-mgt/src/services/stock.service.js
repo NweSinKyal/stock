@@ -7,6 +7,8 @@ import {
   getRawStockReportRepo,
   checkProductQuantitiesRepo,
   softDeleteMonthlyStockRepo,
+  getActiveStockFromMonthRepo,
+  batchInsertNewMonthStockRepo,
 } from "@/repositories/stock.repo";
 import { AppError } from "@/lib/errors";
 
@@ -25,8 +27,9 @@ export async function getAllMonths() {
 /**
  * @param {Object} data - Contains { month, year }
  */
+//
 export async function createMonth(data) {
-  const { month, year } = data;
+  const { month, year, createdBy } = data;
 
   if (!month || !year) {
     throw new AppError("Month and Year are required fields.", 400);
@@ -49,12 +52,39 @@ export async function createMonth(data) {
   try {
     const resultId = await createMonthRepo({ month: parsedMonth, year });
 
+    let prevMonth = parsedMonth - 1;
+    let prevYear = Number(year);
+
+    if (prevMonth === 0) {
+      prevMonth = 12;
+      prevYear = prevYear - 1;
+    }
+
+    const previousMonthRecord = await getMonthByPeriodRepo(prevMonth, prevYear);
+
+    if (previousMonthRecord && previousMonthRecord.id) {
+      const previousStocks = await getActiveStockFromMonthRepo(
+        previousMonthRecord.id,
+      );
+
+      if (previousStocks && previousStocks.length > 0) {
+        const carryOverRecords = previousStocks.map((stock) => ({
+          newMonthId: resultId,
+          category_id: stock.category_id,
+          closing_qty: stock.closing_qty,
+          created_by: createdBy || stock.created_by,
+        }));
+
+        await batchInsertNewMonthStockRepo(carryOverRecords);
+      }
+    }
+
     return {
       id: resultId,
-      message: "Month created successfully",
+      message:
+        "Month created and previous stock balance carried over successfully.",
     };
   } catch (error) {
-    // Handle database constraint exceptions cleanly if it slips past repo checks
     if (error.code === "ER_DUP_ENTRY") {
       throw new AppError("This month and year already exists.", 400, "month");
     }
@@ -64,7 +94,6 @@ export async function createMonth(data) {
     );
   }
 }
-
 export async function deleteMonth(monthId) {
   if (!monthId) {
     throw new AppError("Month ID is required.", 400);
@@ -99,6 +128,7 @@ export async function deleteMonth(monthId) {
     );
   }
 }
+
 export async function getStockReportByMonth(monthId) {
   if (!monthId) {
     throw new AppError("Month ID is required.", 400);
@@ -123,7 +153,8 @@ export async function getStockReportByMonth(monthId) {
       const used5 = Number(row.used_qty_5th_week || 0);
 
       const totalUsed = used1 + used2 + used3 + used4 + used5;
-      const closingQty = openingQty + totalPurchase - totalUsed;
+      const closingQty = 0;
+      //const closingQty = openingQty + totalPurchase - totalUsed;
 
       return {
         id: row.monthly_stock_id,
@@ -187,4 +218,5 @@ export const monthService = {
   createMonth,
   deleteMonth,
   getStockReportByMonth,
+  deleteMonthlyStockProduct,
 };

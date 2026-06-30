@@ -8,6 +8,7 @@ import {
   Trash2,
   AlertTriangle,
 } from "lucide-react";
+
 import ConfirmModal from "@/components/ConfirmModal";
 export default function StockTable({
   groupedProducts,
@@ -106,25 +107,25 @@ export default function StockTable({
               3rd time: Purchase Qty
             </th>
             <th className="px-3 py-2 text-center font-semibold text-xs bg-yellow-50 border-r border-gray-300">
-              Total Purchase
+              Total Purchase For This Month
             </th>
             <th className="px-2 py-2 border-r border-gray-300 text-center text-[11px] bg-gray-50">
-              1st Week
+              Used Qty 1st Week
             </th>
             <th className="px-2 py-2 border-r border-gray-300 text-center text-[11px] bg-gray-50">
-              2nd Week
+              Used Qty 2nd Week
             </th>
             <th className="px-2 py-2 border-r border-gray-300 text-center text-[11px] bg-gray-50">
-              3rd Week
+              Used Qty 3rd Week
             </th>
             <th className="px-2 py-2 border-r border-gray-300 text-center text-[11px] bg-gray-50">
-              4th Week
+              Used Qty 4th Week
             </th>
             <th className="px-2 py-2 border-r border-gray-300 text-center text-[11px] bg-gray-50">
-              5th Week
+              Used Qty 5th Week
             </th>
             <th className="px-3 py-2 text-center font-semibold text-xs bg-pink-300 border-r border-gray-300">
-              Total Used
+              Total Used Qty
             </th>
             <th className="px-3 py-2 text-center font-semibold text-xs bg-pink-300 border-r border-gray-300">
               Closing Qty
@@ -211,7 +212,13 @@ export default function StockTable({
                                 "No Name"}
                             </span>
                             {isAtMinimumThreshold(product) && (
-                              <AlertTriangle className="w-4 h-4 text-yellow-600 inline ml-1" />
+                              <div className="relative inline-flex group">
+                                <AlertTriangle className="w-4 h-4 text-yellow-600 ml-1 cursor-help" />
+
+                                <div className="absolute left-1/2 bottom-full mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-yellow-100 border border-yellow-300 px-3 py-1.5 text-xs text-yellow-800 shadow-lg opacity-0 transition-opacity duration-200 group-hover:opacity-100 pointer-events-none z-50">
+                                  Current stock matches the minimum threshold.
+                                </div>
+                              </div>
                             )}
                           </div>
                         </td>
