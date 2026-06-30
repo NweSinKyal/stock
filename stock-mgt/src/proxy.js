@@ -5,8 +5,7 @@ export async function proxy(request) {
   const { pathname } = request.nextUrl;
   const isLoginPage = pathname === "/" || pathname === "/login";
 
-  const sessionToken = request.cookies.get("auth-token")?.value;
-  const session = await getSessionCookies(sessionToken);
+  const session = await getSessionCookies();
   const hasValidSession = session !== null;
 
   if (!isLoginPage && !hasValidSession) {

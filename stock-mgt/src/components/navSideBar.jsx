@@ -17,33 +17,14 @@ import {
   LoaderCircle,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useAuth } from "./AuthProvider";
 
 export default function Sidebar() {
   const pathname = usePathname();
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [profile, setProfile] = useState(null);
   const router = useRouter();
 
-  useEffect(() => {
-    async function getProfileData() {
-      try {
-        const res = await fetch("/api/auth/profile");
-        if (res.ok) {
-          const data = await res.json();
-          setProfile(data);
-        }
-      } catch (err) {
-        console.error("Failed to load profile details", err);
-      } finally {
-        setIsLoading(false);
-      }
-    }
-
-    if (pathname !== "/login" && pathname !== "/") {
-      getProfileData();
-    }
-  }, [pathname]);
+  const { authUser, isLoading } = useAuth();
 
   if (pathname === "/login" || pathname === "/") return null;
 
@@ -61,7 +42,7 @@ export default function Sidebar() {
   };
 
   const menuItems = [
-    { name: "Dashboard", href: "/stock", icon: LayoutDashboard },
+    { name: "Dashboard", href: "/dashboard/stock", icon: LayoutDashboard },
     { name: "Stock Mgt", href: "/stock/current", icon: Package },
     { name: "Category Mgt", href: "/categories", icon: Tag },
     { name: "Purchases", href: "/purchases", icon: ShoppingBag },
@@ -130,9 +111,9 @@ export default function Sidebar() {
                   <p>Loading...</p>
                 </div>
               ) : (
-                <div className="wrap-break-word">
-                  <p className="text-base">{profile?.name}</p>
-                  <p className="text-sm text-gray-300">{profile?.email}</p>
+                <div className="break-words">
+                  <p className="text-base">{authUser?.name}</p>
+                  <p className="text-sm text-gray-300">{authUser?.email}</p>
                 </div>
               )}
             </div>
