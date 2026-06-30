@@ -19,6 +19,7 @@ export async function executeQuery(query, params = []) {
     const [results] = await connection.execute(query, params);
     return results;
   } catch (error) {
+    console.info(error);
     throw new AppError("Database server connection failed.", 500, "db");
   } finally {
     if (connection) {

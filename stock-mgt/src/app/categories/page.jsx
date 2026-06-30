@@ -158,6 +158,7 @@ export default function CategoryPage() {
     setEditingCategory(null);
     setFormData({ name: "", parentId: "", remark: "", minQuantity: "" });
     setParentNameInput("");
+    setFieldErrors({})
   };
   const openDeleteModal = (category) => {
     setCategoryToDelete(category);

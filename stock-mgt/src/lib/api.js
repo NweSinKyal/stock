@@ -1,18 +1,41 @@
-import { redirect } from "next/navigation";
+import { toast } from "sonner";
 
-async function request(url, options) {
+async function getAuthToken() {
+  if (typeof window === "undefined") {
+    const { cookies } = await import("next/headers");
+    const cookieStore = await cookies();
+    return cookieStore.get("auth-token")?.value || null;
+  } else {
+    return (
+      document.cookie
+        .split("; ")
+        .find((row) => row.startsWith("auth-token="))
+        ?.split("=")[1] || null
+    );
+  }
+}
+async function request(url, options = {}) {
+  const token = await getAuthToken();
+
+  const headers = {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...options.headers,
+  };
+
   const res = await fetch(url, {
-    headers: { "Content-Type": "application/json" },
     ...options,
+    headers,
   });
 
   if (res.status === 401 && url !== "/api/auth/login") {
     if (typeof window !== "undefined") {
-      redirect("/login");
+      toast.error("Session expired. Please login again.");
+      setTimeout(() => {
+        window.location.href = "/login";
+      }, 1500);
     }
-    throw new Error(
-      JSON.stringify({ message: "Session expired. Please login again." }),
-    );
+    return new Promise(() => {});
   }
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
@@ -29,6 +52,16 @@ export async function loginUser(data) {
   });
 }
 
+export async function getUsers() {
+  return request("/api/users");
+}
+
+export async function createUser(data) {
+  return request("/api/users", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
 export async function changePassword(data) {
   return request("/api/auth/change-password", {
     method: "POST",
@@ -103,3 +136,22 @@ export const mapCategoryFromAPI = (item) => ({
   remark: item.remark,
   minQuantity: item.minimum_threshold,
 });
+// delete users
+export async function deleteUser(id) {
+  return request(`/api/users/${id}`, {
+    method: "DELETE",
+  });
+}
+
+//update user
+export async function updateUser(id, updateData) {
+  return request(`/api/users/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(updateData),
+  });
+}
+
+//search user
+export async function searchUsers(searchQuery) {
+  return request(`/api/users?search=${encodeURIComponent(searchQuery)}`);
+}
