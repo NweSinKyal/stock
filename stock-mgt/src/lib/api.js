@@ -79,7 +79,7 @@ export async function updateCategory(id, categoryData) {
 
   const result = await res.json();
   if (!res.ok) {
-    throw new Error(result.error || "Failed to update category");
+    throw new Error(result.error?.message || result.message || "Failed to update category");
   }
   return result;
 }

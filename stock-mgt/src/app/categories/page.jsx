@@ -305,7 +305,7 @@ export default function CategoryPage() {
             </div>
             <button
               onClick={closeDeleteModal}
-              className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+              className="p-1.5 text-slate-400 cursor-pointer hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
               disabled={isDeleting}
             >
               <X className="w-5 h-5" />
@@ -331,7 +331,7 @@ export default function CategoryPage() {
             <button
               type="button"
               onClick={closeDeleteModal}
-              className="flex-1 px-4 py-2.5 border border-slate-200 font-medium text-sm text-slate-600 rounded-xl hover:bg-slate-50 hover:text-slate-800 transition-colors"
+              className="flex-1 px-4 py-2.5 cursor-pointer border border-slate-200 font-medium text-sm text-slate-600 rounded-xl hover:bg-slate-50 hover:text-slate-800 transition-colors"
               disabled={isDeleting}
             >
               Cancel
@@ -339,7 +339,7 @@ export default function CategoryPage() {
             <button
               type="button"
               onClick={handleConfirmDelete}
-              className="flex-1 px-4 py-2.5 bg-red-600 font-medium text-sm text-white rounded-xl hover:bg-red-700 transition-colors flex items-center justify-center gap-2 shadow-sm shadow-red-500/10 disabled:bg-red-400 disabled:cursor-not-allowed"
+              className="flex-1 px-4 py-2.5 cursor-pointer bg-red-600 font-medium text-sm text-white rounded-xl hover:bg-red-700 transition-colors flex items-center justify-center gap-2 shadow-sm shadow-red-500/10 disabled:bg-red-400 disabled:cursor-not-allowed"
               disabled={isDeleting}
             >
               {isDeleting && <Loader2 className="w-4 h-4 animate-spin" />}
@@ -419,7 +419,7 @@ export default function CategoryPage() {
                   e.stopPropagation();
                   openModal(undefined, category.id);
                 }}
-                className="p-1.5 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
+                className="p-1.5 cursor-pointer text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
                 title="Add subcategory"
               >
                 <Plus className="w-4 h-4" />
@@ -430,17 +430,17 @@ export default function CategoryPage() {
                 e.stopPropagation();
                 openModal(category);
               }}
-              className="p-1.5 text-slate-500 hover:text-amber-600 hover:bg-amber-50 rounded-md transition-colors"
+              className="group inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-green-50 hover:text-green-600 transition active:scale-95 cursor-pointer"
               title="Edit category"
             >
-              <Pencil className="w-4 h-4" />
+              <Pencil className="w-3.5 h-3.5 text-slate-400 group-hover:text-green-500 transition-colors" />
             </button>
             <button
               onClick={(e) => {
                 e.stopPropagation();
                 openDeleteModal(category);
               }}
-              className="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors"
+              className="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 cursor-pointer rounded-md transition-colors"
               title="Delete"
             >
               <Trash2 className="w-4 h-4" />
@@ -473,16 +473,16 @@ export default function CategoryPage() {
       <div className="max-w-full min-h-screen px-4 lg:px-12 py-8 bg-linear-to-br bg-slate-200  md:p-8 selection:bg-blue-500/10 p-8 antialiased">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
-            <h1 className="text-2xl md:text-xl font-bold text-slate-900 tracking-tight">
+            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
               Category Management
             </h1>
-            <p className="text-sm md:text-xs text-slate-500 mt-1">
+            <p className="text-sm text-slate-500 mt-1">
               Organize and structure inventory item classifications.
             </p>
           </div>
           <button
             onClick={() => openModal()}
-            className="inline-flex flex-nowrap items-center justify-center gap-2 md:px-7 px-4 py-2.5 bg-blue-600 text-white font-medium text-sm md:text-xs rounded-xl shadow-sm shadow-blue-500/10 hover:bg-blue-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 whitespace-nowrap"
+            className="inline-flex flex-nowrap bg-slate-600 items-center cursor-pointer justify-center gap-2 md:px-7 px-4 py-2.5 text-white font-medium text-sm rounded-xl shadow-sm shadow-blue-500/10 hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 whitespace-nowrap"
           >
             <Plus className="w-4 h-4 shrink-0" />
             <span>Add Category</span>
@@ -530,15 +530,23 @@ export default function CategoryPage() {
               onClick={closeModal}
             />
 
-            <div className="relative bg-white rounded-2xl shadow-xl border border-slate-100 w-full max-w-md p-6 overflow-hidden transition-all transform animate-in fade-in zoom-in-95 duration-200">
-              <h2 className="text-lg font-bold text-slate-900 mb-5">
-                {editingCategory
-                  ? "Edit Category"
-                  : formData.parentId
-                    ? "New Subcategory"
-                    : "New Parent Category"}
-              </h2>
-
+            <div className="relative bg-white/80 rounded-2xl shadow-xl border border-slate-100 w-full max-w-md p-6 overflow-hidden transition-all transform animate-in fade-in zoom-in-95 duration-200">
+              <div className="flex items-center justify-between mb-5">
+                <h2 className="text-lg font-bold text-slate-900">
+                  {editingCategory
+                    ? "Edit Category"
+                    : formData.parentId
+                      ? "New Subcategory"
+                      : "New Parent Category"}
+                </h2>
+                <button
+                  onClick={closeModal}
+                  className="p-1.5 text-slate-400 cursor-pointer hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+                  disabled={saving}
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
               <form onSubmit={handleSubmit} className="space-y-4">
                 {parentNameInput && (
                   <div>
@@ -627,14 +635,14 @@ export default function CategoryPage() {
                   <button
                     type="button"
                     onClick={closeModal}
-                    className="flex-1 px-4 py-2 border border-slate-200 font-medium text-sm text-slate-600 rounded-xl hover:bg-slate-50 hover:text-slate-800 transition-colors"
+                    className="flex-1 px-4 cursor-pointer py-2 border border-slate-300 font-medium text-sm text-slate-600 rounded-xl hover:bg-slate-50 hover:text-slate-800 transition-colors"
                     disabled={saving}
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="flex-1 px-4 py-2 bg-blue-600 font-medium text-sm text-white rounded-xl hover:bg-blue-700 transition-colors flex items-center justify-center gap-2 shadow-sm shadow-blue-500/10"
+                    className="flex-1 cursor-pointer px-4 py-2 bg-slate-600 font-medium text-sm text-white rounded-xl hover:bg-slate-800 transition-colors flex items-center justify-center gap-2 shadow-sm shadow-blue-500/10"
                     disabled={saving}
                   >
                     {saving && <Loader2 className="w-4 h-4 animate-spin" />}
