@@ -114,7 +114,7 @@ export async function getStockReportByMonth(monthId) {
       const used5 = Number(row.used_qty_5th_week || 0);
 
       const totalUsed = used1 + used2 + used3 + used4 + used5;
-      const closingQty = 0;
+      const closingQty = Number(row.closing_qty || 0);
 
       return {
         id: row.monthly_stock_id,

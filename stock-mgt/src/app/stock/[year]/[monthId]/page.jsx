@@ -20,7 +20,7 @@ export default function MonthStockPage() {
   const year = params.year;
   const monthId = params.monthId;
 
-  const [categories, setCategories] = useState([]);
+  const [setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
