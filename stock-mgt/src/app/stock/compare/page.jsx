@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState, useEffect, Fragment } from "react";
-import { Toaster, toast } from "sonner";
-import { ArrowLeft, Calendar, ChevronDown, ChevronRight } from "lucide-react";
+import { toast } from "sonner";
+import { ArrowLeft, Calendar, ChevronDown, ChevronRight} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { getMonths, getProducts, mapProductFromAPI } from "@/lib/Mockdata";
 
@@ -34,9 +34,13 @@ export default function CompareStockPage() {
   const defaultPrevMonth = defaultPrev.getMonth() + 1;
 
   const [month1Year, setMonth1Year] = useState(String(defaultPrevYear));
-  const [month1Month, setMonth1Month] = useState(String(defaultPrevMonth).padStart(2, "0"));
+  const [month1Month, setMonth1Month] = useState(
+    String(defaultPrevMonth).padStart(2, "0"),
+  );
   const [month2Year, setMonth2Year] = useState(String(currentYear));
-  const [month2Month, setMonth2Month] = useState(String(currentMonth + 1).padStart(2, "0"));
+  const [month2Month, setMonth2Month] = useState(
+    String(currentMonth + 1).padStart(2, "0"),
+  );
 
   const [comparisonData, setComparisonData] = useState([]);
   const [selectedMonths, setSelectedMonths] = useState([]);
@@ -44,6 +48,7 @@ export default function CompareStockPage() {
   const [expandedCategories, setExpandedCategories] = useState(new Set());
 
   useEffect(() => {
+    
     getMonths()
       .then((data) => {
         const yearSet = new Set();
@@ -59,7 +64,11 @@ export default function CompareStockPage() {
     p.purchaseQty1st + p.purchaseQty2nd + p.purchaseQty3rd;
 
   const calculateTotalUsed = (p) =>
-    p.usedQty1stWeek + p.usedQty2ndWeek + p.usedQty3rdWeek + p.usedQty4thWeek + p.usedQty5thWeek;
+    p.usedQty1stWeek +
+    p.usedQty2ndWeek +
+    p.usedQty3rdWeek +
+    p.usedQty4thWeek +
+    p.usedQty5thWeek;
 
   // ✅ Date validation function
   const isValidDateRange = (year1, month1, year2, month2) => {
@@ -71,7 +80,11 @@ export default function CompareStockPage() {
   // ✅ Get months in range between start and end
   const getMonthsInRange = (startYear, startMonth, endYear, endMonth) => {
     const months = [];
-    const startDate = new Date(parseInt(startYear), parseInt(startMonth) - 1, 1);
+    const startDate = new Date(
+      parseInt(startYear),
+      parseInt(startMonth) - 1,
+      1,
+    );
     const endDate = new Date(parseInt(endYear), parseInt(endMonth) - 1, 1);
 
     const current = new Date(startDate);
@@ -88,21 +101,39 @@ export default function CompareStockPage() {
 
   // ✅ Handle Compare - Main function with delay
   const handleCompare = async () => {
-    if (!isValidDateRange(month1Year, month1Month, month2Year, month2Month)) {
-    toast.error(" Invalid date range! End date must be after or equal to start date.");
-    return; 
-  }
+    // Inside your component function:
+if (!isValidDateRange(month1Year, month1Month, month2Year, month2Month)) {
+  toast.error(
+    <span className="flex items-center justify-between w-full gap-4">
+      <span>Invalid date range! End date must be after or equal to start date.</span>
+      <button 
+        onClick={() => toast.dismiss()} 
+      className="w-7 h-7 flex items-center justify-center shrink-0 p-1 transition-colors rounded-full hover:bg-white text-red-600 -translate-y-5"
+    aria-label="Close toast">
+        ✕
+      </button>
+    </span>,
+    { duration: 4000 }
+  );
+  return;
+}
     // Get months in range
-    const months = getMonthsInRange(month1Year, month1Month, month2Year, month2Month);
-
-    
+    const months = getMonthsInRange(
+      month1Year,
+      month1Month,
+      month2Year,
+      month2Month,
+    );
 
     setIsLoading(true);
 
     try {
       // ✅ Fetch data for all months in range
       const monthsDataPromises = months.map(async (month) => {
-        const productsData = await getProducts(parseInt(month.year), parseInt(month.monthId));
+        const productsData = await getProducts(
+          parseInt(month.year),
+          parseInt(month.monthId),
+        );
         return {
           year: month.year,
           monthId: month.monthId,
@@ -123,7 +154,11 @@ export default function CompareStockPage() {
             itemMap.set(key, {
               parentCategory: product.categoryName || "Uncategorized",
               itemDescription: product.itemDescription,
-              months: monthsData.map(() => ({ totalPurchase: 0, totalUsed: 0, price: 0 })),
+              months: monthsData.map(() => ({
+                totalPurchase: 0,
+                totalUsed: 0,
+                price: 0,
+              })),
             });
           }
           const item = itemMap.get(key);
@@ -137,9 +172,10 @@ export default function CompareStockPage() {
 
       setComparisonData(Array.from(itemMap.values()));
 
-      const allCategories = new Set(Array.from(itemMap.keys()).map((key) => key.split("_")[0]));
+      const allCategories = new Set(
+        Array.from(itemMap.keys()).map((key) => key.split("_")[0]),
+      );
       setExpandedCategories(allCategories);
-      
     } catch (err) {
       toast.error(err.message || "Failed to load comparison data");
     } finally {
@@ -153,7 +189,7 @@ export default function CompareStockPage() {
       String(defaultPrevYear),
       String(defaultPrevMonth).padStart(2, "0"),
       String(currentYear),
-      String(currentMonth + 1).padStart(2, "0")
+      String(currentMonth + 1).padStart(2, "0"),
     );
 
     // Auto-load default data
@@ -161,7 +197,10 @@ export default function CompareStockPage() {
       setIsLoading(true);
       try {
         const monthsDataPromises = defaultMonths.map(async (month) => {
-          const productsData = await getProducts(parseInt(month.year), parseInt(month.monthId));
+          const productsData = await getProducts(
+            parseInt(month.year),
+            parseInt(month.monthId),
+          );
           return {
             year: month.year,
             monthId: month.monthId,
@@ -181,7 +220,11 @@ export default function CompareStockPage() {
               itemMap.set(key, {
                 parentCategory: product.categoryName || "Uncategorized",
                 itemDescription: product.itemDescription,
-                months: monthsData.map(() => ({ totalPurchase: 0, totalUsed: 0, price: 0 })),
+                months: monthsData.map(() => ({
+                  totalPurchase: 0,
+                  totalUsed: 0,
+                  price: 0,
+                })),
               });
             }
             const item = itemMap.get(key);
@@ -194,7 +237,9 @@ export default function CompareStockPage() {
         });
 
         setComparisonData(Array.from(itemMap.values()));
-        const allCategories = new Set(Array.from(itemMap.keys()).map((key) => key.split("_")[0]));
+        const allCategories = new Set(
+          Array.from(itemMap.keys()).map((key) => key.split("_")[0]),
+        );
         setExpandedCategories(allCategories);
       } catch (err) {
         toast.error(err.message || "Failed to load comparison data");
@@ -220,12 +265,17 @@ export default function CompareStockPage() {
   };
 
   // ✅ Check if current selection is valid
-  const isValidSelection = isValidDateRange(month1Year, month1Month, month2Year, month2Month);
+  const isValidSelection = isValidDateRange(
+    month1Year,
+    month1Month,
+    month2Year,
+    month2Month,
+  );
 
   return (
     <div className="p-8">
-      {/* ✅ Toaster Component - Toast တွေပြဖို့ */}
-      <Toaster position="top-right" richColors />
+     
+     
 
       <div className="max-w-400 mx-auto">
         <div className="mb-6">
@@ -258,19 +308,19 @@ export default function CompareStockPage() {
                   value={month1Year}
                   onChange={(e) => {
                     setMonth1Year(e.target.value);
-                    if (
-                      !isValidDateRange(
-                        e.target.value,
-                        month1Month,
-                        month2Year,
-                        month2Month
-                      )
-                    ) 
-                    {
-                      toast.error(
-                        "Invalid date range. End date must be after or equal to start date."
-                      );
-                    }
+                    // if (
+                    //   !isValidDateRange(
+                    //     e.target.value,
+                    //     month1Month,
+                    //     month2Year,
+                    //     month2Month
+                    //   )
+                    // )
+                    // {
+                    //   toast.error(
+                    //     "Invalid date range. End date must be after or equal to start date."
+                    //   );
+                    // }
                   }}
                   className="col-span-2 px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all cursor-pointer"
                 >
@@ -284,18 +334,18 @@ export default function CompareStockPage() {
                   value={month1Month}
                   onChange={(e) => {
                     setMonth1Month(e.target.value);
-                    if (
-                      !isValidDateRange(
-                        month1Year,
-                        e.target.value,
-                        month2Year,
-                        month2Month
-                      )
-                    ) {
-                      toast.error(
-                        "Invalid date range. End date must be after or equal to start date."
-                      );
-                    }
+                    // if (
+                    //   !isValidDateRange(
+                    //     month1Year,
+                    //     e.target.value,
+                    //     month2Year,
+                    //     month2Month
+                    //   )
+                    // ) {
+                    //   toast.error(
+                    //     "Invalid date range. End date must be after or equal to start date."
+                    //   );
+                    // }
                   }}
                   className="col-span-3 px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all cursor-pointer"
                 >
@@ -324,7 +374,7 @@ export default function CompareStockPage() {
                     //     e.target.value,
                     //     month2Month
                     //   )
-                    // ) 
+                    // )
                     // {
                     //   toast.error(
                     //     "Invalid date range. End date must be after or equal to start date."
@@ -343,18 +393,18 @@ export default function CompareStockPage() {
                   value={month2Month}
                   onChange={(e) => {
                     setMonth2Month(e.target.value);
-                    if (
-                      !isValidDateRange(
-                        month1Year,
-                        month1Month,
-                        month2Year,
-                        e.target.value
-                      )
-                    ) {
-                      toast.error(
-                        "Invalid date range. End date must be after or equal to start date."
-                      );
-                    }
+                    // if (
+                    //   !isValidDateRange(
+                    //     month1Year,
+                    //     month1Month,
+                    //     month2Year,
+                    //     e.target.value
+                    //   )
+                    // ) {
+                    //   toast.error(
+                    //     "Invalid date range. End date must be after or equal to start date."
+                    //   );
+                    // }
                   }}
                   className="col-span-3 px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all cursor-pointer"
                 >
@@ -370,7 +420,6 @@ export default function CompareStockPage() {
             <div className="w-full lg:w-auto mt-2 lg:mt-0">
               <button
                 onClick={handleCompare}
-               
                 className="w-full lg:w-auto px-6 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 active:scale-[0.98] transition-all font-medium text-sm h-11 "
               >
                 {"Compare"}
@@ -537,13 +586,13 @@ export default function CompareStockPage() {
                                             )}
                                           </td>
                                         </Fragment>
-                                      )
+                                      ),
                                     )}
                                   </tr>
                                 ))}
                             </Fragment>
                           );
-                        }
+                        },
                       )
                     )}
                   </tbody>
