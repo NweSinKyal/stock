@@ -43,10 +43,10 @@ export default function Sidebar() {
 
   const menuItems = [
     { name: "Dashboard", href: "/dashboard/stock", icon: LayoutDashboard },
-    { name: "Stock Mgt", href: "/stock", icon: Package },
+    { name: "Stock Mgt", href: "/stock/current", icon: Package },
     { name: "Category Mgt", href: "/categories", icon: Tag },
     { name: "Purchases", href: "/purchases", icon: ShoppingBag },
-    { name: "Compare Stock", href: "/compare", icon: GitCompare },
+    { name: "Compare Stock", href: "/stock/compare", icon: GitCompare },
     { name: "User Mgt", href: "/users", icon: Users },
   ];
 
