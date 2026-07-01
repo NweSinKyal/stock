@@ -6,7 +6,6 @@ import { Plus, ArrowLeft, Bell, CheckCircle, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { getMonths, getMonthlyStockProducts } from "@/lib/api";
-import ConfirmModal from "@/components/stocks/ConfirmModal";
 import StockTable from "@/components/stocks/StockTable";
 import {
   isMonthEditable,
@@ -20,14 +19,12 @@ export default function MonthStockPage() {
   const year = params.year;
   const monthId = params.monthId;
 
-  const [setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [monthInfo, setMonthInfo] = useState(null);
   const [allMonths, setAllMonths] = useState([]);
   const [collapsedCategories, setCollapsedCategories] = useState(new Set());
-  const [confirmDelete, setConfirmDelete] = useState(null);
   const [showNotification, setShowNotification] = useState(true);
 
   const monthNames = [
@@ -44,43 +41,6 @@ export default function MonthStockPage() {
     "November",
     "December",
   ];
-
-  function buildCategoryTree(flat) {
-    const map = new Map();
-    const roots = [];
-
-    flat.forEach((item) => {
-      const idStr = String(item.id);
-      map.set(idStr, { ...item, children: [] });
-    });
-
-    flat.forEach((item) => {
-      const idStr = String(item.id);
-      const node = map.get(idStr);
-      const parentId = item.parent_id || item.parentId;
-
-      if (parentId && map.has(String(parentId))) {
-        map.get(String(parentId)).children.push(node);
-      } else {
-        roots.push(node);
-      }
-    });
-    return roots;
-  }
-
-  const getAllCategoryIds = (cats) => {
-    const ids = new Set();
-    const traverse = (nodes) => {
-      nodes.forEach((node) => {
-        ids.add(String(node.id));
-        if (node.children && node.children.length > 0) {
-          traverse(node.children);
-        }
-      });
-    };
-    traverse(cats);
-    return ids;
-  };
 
   const loadData = useCallback(async () => {
     if (!monthId || !year) return;
@@ -139,11 +99,6 @@ export default function MonthStockPage() {
             });
           }
         });
-
-        const uniqueCategories = Array.from(categoryMap.values());
-        const tree = buildCategoryTree(uniqueCategories);
-
-        setCategories(tree);
       } else {
         setError(
           `No stock record found for Year: ${year} with Month ID: ${monthId}`,
@@ -154,6 +109,8 @@ export default function MonthStockPage() {
     } finally {
       setLoading(false);
     }
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [year, monthId]);
 
   useEffect(() => {
@@ -161,7 +118,6 @@ export default function MonthStockPage() {
     loadData();
   }, [loadData]);
 
-  // Notification Timer
   useEffect(() => {
     const hideTimer = setTimeout(() => {
       setShowNotification(false);
@@ -236,20 +192,11 @@ export default function MonthStockPage() {
       toast.error(MONTH_READ_ONLY_MESSAGE);
       return;
     }
-    setConfirmDelete(productId);
-  };
-
-  const confirmDeleteProduct = async () => {
-    if (!confirmDelete || !canEdit) return;
     try {
-      setProducts(
-        products.filter((p) => String(p.id) !== String(confirmDelete)),
-      );
+      setProducts(products.filter((p) => String(p.id) !== String(productId)));
       toast.success("Product removed from view");
     } catch (err) {
       toast.error("Failed to delete product");
-    } finally {
-      setConfirmDelete(null);
     }
   };
 
@@ -323,7 +270,7 @@ export default function MonthStockPage() {
   }
 
   return (
-    <div className="p-8 relative min-h-screen bg-linear-to-br bg-slate-200   selection:bg-blue-500/10">
+    <div className="p-8 relative min-h-screen bg-slate-200 selection:bg-blue-500/10">
       <div className="max-w-7xl mx-auto">
         {!canEdit && allMonths.length > 0 && (
           <div className="mb-4 p-4 bg-gray-100 border border-gray-300 rounded-lg text-gray-700 text-sm">
@@ -396,14 +343,6 @@ export default function MonthStockPage() {
           monthId={monthId}
         />
       </div>
-
-      <ConfirmModal
-        isOpen={confirmDelete !== null}
-        onClose={() => setConfirmDelete(null)}
-        onConfirm={confirmDeleteProduct}
-        title="Delete Product"
-        description="Are you sure you want to delete this product? This action cannot be undone."
-      />
     </div>
   );
 }
