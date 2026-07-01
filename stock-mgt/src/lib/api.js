@@ -104,10 +104,6 @@ export async function createMonth(data) {
   });
 }
 
-export async function deleteMonth(id) {
-  return request(`/api/stock/months/${id}`, { method: "DELETE" });
-}
-
 export async function getProducts(year, month) {
   return request(`/api/stock/products?year=${year}&month=${month}`);
 }
@@ -127,10 +123,4 @@ export async function getMonthlyStockProducts(monthId) {
   if (result && Array.isArray(result.products)) return result.products;
 
   return [];
-}
-
-export async function deleteMonthlyStockProductAPI(monthlyStockId) {
-  return request(`/api/stock/monthly/${monthlyStockId}/delete`, {
-    method: "DELETE",
-  });
 }

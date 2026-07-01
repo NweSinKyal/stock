@@ -55,59 +55,10 @@ export async function batchInsertNewMonthStockRepo(records) {
 
   return await executeQuery(query, queryParams);
 }
-/**
- * @param {number|string} monthId
- * @returns {Object|null}
- */
-export async function getMonthStatsRepo(monthId) {
-  const rows = await executeQuery(
-    `
-    SELECT 
-      COALESCE(SUM(m.opening_qty), 0) AS total_opening_qty,
-      COALESCE(SUM(p.total_purchased), 0) AS total_purchase_qty
-    FROM monthly_stock_data m
-    LEFT JOIN (
-      SELECT monthly_stock_id, SUM(quantity) AS total_purchased
-      FROM purchases
-      WHERE deleted_at IS NULL
-      GROUP BY monthly_stock_id
-    ) p ON m.id = p.monthly_stock_id
-    WHERE m.month_id = ? AND m.deleted_at IS NULL
-    `,
-    [monthId],
-  );
-
-  return rows[0] || null;
-}
 
 /**
  * @param {number|string} monthId
  */
-export async function softDeleteMonthDataRepo(monthId) {
-  await executeQuery(
-    "UPDATE month SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?",
-    [monthId],
-  );
-
-  await executeQuery(
-    "UPDATE monthly_stock_data SET deleted_at = CURRENT_TIMESTAMP WHERE month_id = ?",
-    [monthId],
-  );
-  await executeQuery(
-    "UPDATE weekly_stock_check SET deleted_at = CURRENT_TIMESTAMP WHERE month_id = ?",
-    [monthId],
-  );
-
-  await executeQuery(
-    `
-    UPDATE purchases p
-    JOIN monthly_stock_data m ON p.monthly_stock_id = m.id
-    SET p.deleted_at = CURRENT_TIMESTAMP 
-    WHERE m.month_id = ?
-    `,
-    [monthId],
-  );
-}
 export async function getRawStockReportRepo(monthId) {
   const parsedMonthId = Number(monthId);
 
@@ -157,26 +108,4 @@ export async function getRawStockReportRepo(monthId) {
   `;
 
   return await executeQuery(query, [parsedMonthId, parsedMonthId]);
-}
-
-export async function checkProductQuantitiesRepo(monthlyStockId) {
-  const query = `
-    SELECT 
-      m.opening_qty,
-      (SELECT COALESCE(SUM(p.quantity), 0) FROM purchases p WHERE p.monthly_stock_id = m.id AND p.deleted_at IS NULL) AS total_purchase
-    FROM monthly_stock_data m
-    WHERE m.id = ? AND m.deleted_at IS NULL;
-  `;
-
-  const rows = await executeQuery(query, [Number(monthlyStockId)]);
-  return rows[0] || null;
-}
-
-export async function softDeleteMonthlyStockRepo(monthlyStockId) {
-  const query = `
-    UPDATE monthly_stock_data 
-    SET deleted_at = CURRENT_TIMESTAMP 
-    WHERE id = ?;
-  `;
-  return await executeQuery(query, [Number(monthlyStockId)]);
 }

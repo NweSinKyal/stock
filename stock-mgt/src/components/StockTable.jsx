@@ -48,25 +48,25 @@ export default function StockTable({
         <thead>
           <tr className="bg-gray-100 border-b border-gray-300 text-gray-700">
             <th
-              className="px-3 py-3 text-center font-semibold text-xs border-r border-gray-300"
+              className="px-3 py-3 text-center font-semibold text-xs border-r bg-gray-100 border-gray-300"
               rowSpan={2}
             >
               Sr.
             </th>
             <th
-              className="px-3 py-3 text-left font-semibold text-xs border-r border-gray-300"
+              className="px-3 py-3 text-left font-semibold text-xs border-r bg-gray-100 border-gray-300"
               rowSpan={2}
             >
               Item Description
             </th>
             <th
-              className="px-3 py-3 text-center font-semibold text-xs border-r border-gray-300"
+              className="px-3 py-3 text-center font-semibold text-xs border-r bg-gray-100 border-gray-300"
               rowSpan={2}
             >
               Price
             </th>
             <th
-              className="px-3 py-3 text-center font-semibold text-xs border-r border-gray-300"
+              className="px-3 py-3 text-center font-semibold text-xs border-r bg-gray-100 border-gray-300"
               rowSpan={2}
             >
               Opening Qty
@@ -97,37 +97,37 @@ export default function StockTable({
             </th>
           </tr>
           <tr className="bg-gray-50 border-b border-gray-300 text-gray-600">
-            <th className="px-2 py-2 border-r border-gray-300 text-center text-[11px] bg-blue-50">
+            <th className="px-2 py-2 border-r border-gray-300 text-center text-[11px] font-light text-blue-500 bg-blue-50">
               1st time: Purchase Qty
             </th>
-            <th className="px-2 border-r border-gray-300 py-2 text-center text-[11px] bg-blue-50">
+            <th className="px-2 border-r border-gray-300 py-2 text-center text-[11px] font-light text-blue-500 bg-blue-50">
               2nd time: Purchase Qty
             </th>
-            <th className="px-2 border-r border-gray-300 py-2 text-center text-[11px] bg-blue-50">
+            <th className="px-2 border-r border-gray-300 py-2 text-center text-[11px] font-light text-blue-500 bg-blue-50">
               3rd time: Purchase Qty
             </th>
-            <th className="px-3 py-2 text-center font-semibold text-xs bg-yellow-50 border-r border-gray-300">
+            <th className="px-3 py-2 text-center font-semibold text-xs bg-yellow-100 border-r border-gray-300">
               Total Purchase For This Month
             </th>
-            <th className="px-2 py-2 border-r border-gray-300 text-center text-[11px] bg-gray-50">
+            <th className="px-2 py-2 border-r border-gray-300 text-center text-[11px] font-light text-red-500 bg-gray-50">
               Used Qty 1st Week
             </th>
-            <th className="px-2 py-2 border-r border-gray-300 text-center text-[11px] bg-gray-50">
+            <th className="px-2 py-2 border-r border-gray-300 text-center text-[11px] font-light text-red-500 bg-gray-50">
               Used Qty 2nd Week
             </th>
-            <th className="px-2 py-2 border-r border-gray-300 text-center text-[11px] bg-gray-50">
+            <th className="px-2 py-2 border-r border-gray-300 text-center text-[11px] font-light text-red-500 bg-gray-50">
               Used Qty 3rd Week
             </th>
-            <th className="px-2 py-2 border-r border-gray-300 text-center text-[11px] bg-gray-50">
+            <th className="px-2 py-2 border-r border-gray-300 text-center text-[11px] font-light text-red-500 bg-gray-50">
               Used Qty 4th Week
             </th>
-            <th className="px-2 py-2 border-r border-gray-300 text-center text-[11px] bg-gray-50">
+            <th className="px-2 py-2 border-r border-gray-300 text-center text-[11px] font-light text-red-500 bg-gray-50">
               Used Qty 5th Week
             </th>
-            <th className="px-3 py-2 text-center font-semibold text-xs bg-pink-300 border-r border-gray-300">
+            <th className="px-3 py-2 text-center font-semibold text-xs bg-yellow-100 border-r border-gray-300">
               Total Used Qty
             </th>
-            <th className="px-3 py-2 text-center font-semibold text-xs bg-pink-300 border-r border-gray-300">
+            <th className="px-3 py-2 text-center font-semibold text-xs bg-yellow-100 border-r border-gray-300">
               Closing Qty
             </th>
           </tr>
@@ -159,7 +159,7 @@ export default function StockTable({
                           parentProducts[0]?.itemName ||
                           "Unknown Category"}
                       </span>
-                      <span className="text-xs bg-gray-300 px-1.5 py-0.5 rounded-full font-normal text-gray-600 ml-2">
+                      <span className="text-xs bg-green-600 px-1.5 py-0.5 rounded-full font-normal text-white ml-2">
                         {parentProducts.length} items
                       </span>
                     </button>
@@ -244,7 +244,7 @@ export default function StockTable({
                             product.purchaseQty3rd ||
                             0}
                         </td>
-                        <td className="px-3 py-2 text-center border-r border-gray-200 font-semibold bg-yellow-50/30">
+                        <td className="px-3 py-2 text-center border-r border-gray-200 font-semibold text-red-600 bg-yellow-50">
                           {calculateTotalPurchase(product)}
                         </td>
                         <td className="px-3 py-2 text-center border-r border-gray-200">
@@ -272,10 +272,10 @@ export default function StockTable({
                             product.usedQty5thWeek ||
                             0}
                         </td>
-                        <td className="px-3 py-2 text-center border-r border-gray-200 font-semibold bg-yellow-50/30">
+                        <td className="px-3 py-2 text-center border-r border-gray-200 font-semibold text-red-600 bg-yellow-50">
                           {calculateTotalUsed(product)}
                         </td>
-                        <td className="px-3 py-2 text-center border-r border-gray-200 font-bold bg-green-50/30">
+                        <td className="px-3 py-2 text-center border-r border-gray-200 font-bold  text-red-600 bg-yellow-50">
                           {closingQty}
                         </td>
 

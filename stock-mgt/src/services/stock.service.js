@@ -2,11 +2,7 @@ import {
   getMonthsRepo,
   createMonthRepo,
   getMonthByPeriodRepo,
-  getMonthStatsRepo,
-  softDeleteMonthDataRepo,
   getRawStockReportRepo,
-  checkProductQuantitiesRepo,
-  softDeleteMonthlyStockRepo,
   getActiveStockFromMonthRepo,
   batchInsertNewMonthStockRepo,
 } from "@/repositories/stock.repo";
@@ -27,7 +23,6 @@ export async function getAllMonths() {
 /**
  * @param {Object} data - Contains { month, year }
  */
-//
 export async function createMonth(data) {
   const { month, year, createdBy } = data;
 
@@ -94,40 +89,6 @@ export async function createMonth(data) {
     );
   }
 }
-export async function deleteMonth(monthId) {
-  if (!monthId) {
-    throw new AppError("Month ID is required.", 400);
-  }
-
-  const stats = await getMonthStatsRepo(monthId);
-
-  if (!stats) {
-    throw new AppError("Month record not found.", 404);
-  }
-
-  const totalOpening = Number(stats.total_opening_qty);
-  const totalPurchase = Number(stats.total_purchase_qty);
-
-  if (totalOpening > 0 || totalPurchase > 0) {
-    throw new AppError(
-      "Cannot delete this month because some products still have Opening Qty or Purchase Qty greater than 0.",
-      400,
-    );
-  }
-
-  try {
-    await softDeleteMonthDataRepo(monthId);
-
-    return {
-      message: "Month data soft-deleted successfully",
-    };
-  } catch (error) {
-    throw new AppError(
-      error.message || "Failed to delete the month record.",
-      500,
-    );
-  }
-}
 
 export async function getStockReportByMonth(monthId) {
   if (!monthId) {
@@ -154,7 +115,6 @@ export async function getStockReportByMonth(monthId) {
 
       const totalUsed = used1 + used2 + used3 + used4 + used5;
       const closingQty = 0;
-      //const closingQty = openingQty + totalPurchase - totalUsed;
 
       return {
         id: row.monthly_stock_id,
@@ -189,34 +149,8 @@ export async function getStockReportByMonth(monthId) {
   }
 }
 
-export async function deleteMonthlyStockProduct(monthlyStockId) {
-  if (!monthlyStockId) {
-    throw new AppError("Monthly Stock ID is required.", 400);
-  }
-
-  const stockInfo = await checkProductQuantitiesRepo(monthlyStockId);
-
-  if (!stockInfo) {
-    throw new AppError("Product stock record not found.", 404);
-  }
-
-  if (
-    Number(stockInfo.opening_qty) !== 0 ||
-    Number(stockInfo.total_purchase) !== 0
-  ) {
-    throw new AppError(
-      "Cannot delete product. Opening Quantity and Total Purchase must be zero.",
-      400,
-    );
-  }
-
-  return await softDeleteMonthlyStockRepo(monthlyStockId);
-}
-
 export const monthService = {
   getAllMonths,
   createMonth,
-  deleteMonth,
   getStockReportByMonth,
-  deleteMonthlyStockProduct,
 };

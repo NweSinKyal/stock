@@ -1,20 +1,18 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { toast } from "sonner";
-import { Calendar, ChevronRight, Trash2, Loader2 } from "lucide-react";
+import { Calendar, ChevronRight, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { getMonths, deleteMonth } from "@/lib/api";
+import { getMonths } from "@/lib/api";
 import { setStockNavSource } from "@/lib/stock-nav";
-import ConfirmModal from "@/components/ConfirmModal";
 
 export default function StockPage() {
   const [years, setYears] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [confirmDelete, setConfirmDelete] = useState(null);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/immutability
     loadYears();
   }, []);
 
@@ -37,27 +35,6 @@ export default function StockPage() {
       setLoading(false);
     }
   }
-
-  const handleDelete = (year) => {
-    setConfirmDelete(year);
-  };
-
-  const confirmDeleteYear = async () => {
-    if (confirmDelete === null) return;
-    try {
-      const months = await getMonths();
-      const yearMonths = months.filter((m) => m.year === confirmDelete);
-      for (const m of yearMonths) {
-        await deleteMonth(m.id);
-      }
-      toast.success("Year deleted successfully");
-      await loadYears();
-    } catch (err) {
-      toast.error(err.message || "Failed to delete year");
-    } finally {
-      setConfirmDelete(null);
-    }
-  };
 
   if (loading) {
     return (
@@ -96,13 +73,6 @@ export default function StockPage() {
                       </h3>
                     </div>
                   </div>
-                  <button
-                    onClick={() => handleDelete(year.year)}
-                    className="p-2 hover:bg-red-50 rounded-lg text-gray-400 hover:text-red-600 transition-colors"
-                    title="Delete"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
                 </div>
                 <Link
                   href={`/stock/${year.year}`}
@@ -131,15 +101,6 @@ export default function StockPage() {
           </div>
         )}
       </div>
-
-      <ConfirmModal
-        open={confirmDelete !== null}
-        title="Delete Year"
-        message="Are you sure you want to delete this year? All associated months and data will be removed. This action cannot be undone."
-        confirmLabel="Delete"
-        onConfirm={confirmDeleteYear}
-        onCancel={() => setConfirmDelete(null)}
-      />
     </div>
   );
 }

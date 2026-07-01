@@ -26,7 +26,7 @@ export default function MonthStockPage() {
   const [error, setError] = useState("");
   const [monthInfo, setMonthInfo] = useState(null);
   const [allMonths, setAllMonths] = useState([]);
-  const [expandedCategories, setExpandedCategories] = useState(new Set());
+  const [collapsedCategories, setCollapsedCategories] = useState(new Set());
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [showNotification, setShowNotification] = useState(true);
 
@@ -108,7 +108,7 @@ export default function MonthStockPage() {
         const rawProducts = Array.isArray(response)
           ? response
           : response.products || [];
-        console.log("FULL DATABASE PRODUCTS:", rawProducts);
+
         setProducts(rawProducts);
 
         const categoryMap = new Map();
@@ -144,7 +144,6 @@ export default function MonthStockPage() {
         const tree = buildCategoryTree(uniqueCategories);
 
         setCategories(tree);
-        setExpandedCategories(getAllCategoryIds(tree));
       } else {
         setError(
           `No stock record found for Year: ${year} with Month ID: ${monthId}`,
@@ -222,14 +221,14 @@ export default function MonthStockPage() {
   };
 
   const toggleExpand = (categoryId) => {
-    const newExpanded = new Set(expandedCategories);
+    const newCollapsed = new Set(collapsedCategories);
     const idStr = String(categoryId);
-    if (newExpanded.has(idStr)) {
-      newExpanded.delete(idStr);
+    if (newCollapsed.has(idStr)) {
+      newCollapsed.delete(idStr);
     } else {
-      newExpanded.add(idStr);
+      newCollapsed.add(idStr);
     }
-    setExpandedCategories(newExpanded);
+    setCollapsedCategories(newCollapsed);
   };
 
   const handleDelete = (productId) => {
@@ -377,7 +376,13 @@ export default function MonthStockPage() {
 
         <StockTable
           groupedProducts={groupedProducts}
-          expandedCategories={expandedCategories}
+          expandedCategories={
+            new Set(
+              groupedProducts
+                .map((g) => String(g.parent.id))
+                .filter((id) => !collapsedCategories.has(id)),
+            )
+          }
           toggleExpand={toggleExpand}
           canDeleteProduct={canDeleteProduct}
           calculateTotalPurchase={calculateTotalPurchase}

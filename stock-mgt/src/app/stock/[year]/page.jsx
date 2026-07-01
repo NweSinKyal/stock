@@ -1,19 +1,11 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { toast } from "sonner";
-import {
-  Calendar,
-  ChevronRight,
-  Trash2,
-  ArrowLeft,
-  Loader2,
-} from "lucide-react";
+import { Calendar, ChevronRight, ArrowLeft, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { getMonths, deleteMonth } from "@/lib/api";
+import { getMonths } from "@/lib/api";
 import { setStockNavSource } from "@/lib/stock-nav";
-import ConfirmModal from "@/components/ConfirmModal";
 
 const monthNames = [
   "January",
@@ -38,11 +30,11 @@ export default function YearMonthsPage() {
   const [months, setMonths] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [confirmDelete, setConfirmDelete] = useState(null);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/immutability
     loadMonths();
-  }, [year]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [year]);
 
   async function loadMonths() {
     try {
@@ -64,45 +56,6 @@ export default function YearMonthsPage() {
       setLoading(false);
     }
   }
-  const handleDelete = async (id) => {
-    try {
-      await deleteMonthlyStockProductAPI(id);
-
-      alert("Deleted Successful");
-
-      if (typeof loadData === "function") {
-        loadData();
-      } else {
-        window.location.reload();
-      }
-    } catch (error) {
-      alert(error.message);
-    }
-  };
-  const confirmDeleteMonth = async () => {
-    if (!confirmDelete) return;
-    try {
-      await deleteMonth(Number(confirmDelete));
-      toast.success("Month deleted successfully");
-      await loadMonths();
-    } catch (err) {
-      toast.error(err.message || "Failed to delete month");
-    } finally {
-      setConfirmDelete(null);
-    }
-  };
-
-  const isPreviousMonth = (month) => {
-    const currentDate = new Date();
-    const currentYear = currentDate.getFullYear();
-    const currentMonth = currentDate.getMonth() + 1;
-    const monthYear = parseInt(year);
-
-    if (monthYear < currentYear) return true;
-    if (monthYear === currentYear && month.month < currentMonth) return true;
-
-    return false;
-  };
 
   if (loading) {
     return (
@@ -151,15 +104,6 @@ export default function YearMonthsPage() {
                       </p>
                     </div>
                   </div>
-                  {!isPreviousMonth(month) && (
-                    <button
-                      onClick={() => handleDelete(month.id)}
-                      className="p-2 hover:bg-red-50 rounded-lg text-gray-400 hover:text-red-600 transition-colors"
-                      title="Delete"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  )}
                 </div>
                 <Link
                   href={`/stock/${year}/${month.id}`}
@@ -188,14 +132,6 @@ export default function YearMonthsPage() {
             </p>
           </div>
         )}
-
-        <ConfirmModal
-          isOpen={confirmDelete !== null}
-          onClose={() => setConfirmDelete(null)}
-          onConfirm={confirmDeleteMonth}
-          title="Delete Month"
-          description="Are you sure you want to delete this month? All associated stock data will be removed. This action cannot be undone."
-        />
       </div>
     </div>
   );

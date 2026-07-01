@@ -75,8 +75,35 @@ export default function Sidebar() {
       <nav className="flex-1 py-4 space-y-2">
         {menuItems.map((item) => {
           const Icon = item.icon;
-          const isActive = pathname.startsWith(item.href);
 
+          const today = new Date();
+          const currentYearStr = String(today.getFullYear());
+          const currentMonthStr = String(today.getMonth() + 1);
+          let isActive = false;
+
+          const dynamicMatch = pathname.match(/^\/stock\/(\d+)\/(\d+)/);
+          const isYearlyDashboardPath = /^\/stock\/\d+$/.test(pathname);
+
+          if (dynamicMatch) {
+            const [_, routeYear, routeMonthId] = dynamicMatch;
+
+            const isCurrentActiveMonth =
+              routeYear === currentYearStr && routeMonthId === "20";
+
+            if (item.name === "Stock Mgt") {
+              isActive = isCurrentActiveMonth;
+            } else if (item.name === "Dashboard") {
+              isActive = !isCurrentActiveMonth;
+            }
+          } else {
+            if (item.name === "Dashboard") {
+              isActive = pathname === "/stock" || isYearlyDashboardPath;
+            } else if (item.name === "Stock Mgt") {
+              isActive = pathname.startsWith("/stock/current");
+            } else {
+              isActive = pathname.startsWith(item.href);
+            }
+          }
           return (
             <Link
               key={item.name}
