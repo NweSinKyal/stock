@@ -38,6 +38,7 @@ export default function UserListPage() {
   };
   useEffect(() => {
     if (!isLoading && authUser) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       fetchUsers();
     }
   }, [isLoading, authUser]);

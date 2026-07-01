@@ -45,7 +45,7 @@ export default function StockPage() {
   }
 
   return (
-    <div className="p-8">
+    <div className="p-8 relative min-h-screen bg-linear-to-br bg-slate-200 selection:bg-blue-500/10 ">
       <div className="max-w-6xl mx-auto">
         <div className="mb-6">
           <h1 className="text-3xl font-bold text-gray-800">Dashboard</h1>

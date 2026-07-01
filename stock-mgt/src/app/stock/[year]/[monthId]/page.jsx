@@ -6,8 +6,8 @@ import { Plus, ArrowLeft, Bell, CheckCircle, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { getMonths, getMonthlyStockProducts } from "@/lib/api";
-import ConfirmModal from "@/components/ConfirmModal";
-import StockTable from "@/components/StockTable";
+import ConfirmModal from "@/components/stocks/ConfirmModal";
+import StockTable from "@/components/stocks/StockTable";
 import {
   isMonthEditable,
   isMonthAddable,
@@ -323,7 +323,7 @@ export default function MonthStockPage() {
   }
 
   return (
-    <div className="p-8">
+    <div className="p-8 relative min-h-screen bg-linear-to-br bg-slate-200   selection:bg-blue-500/10">
       <div className="max-w-7xl mx-auto">
         {!canEdit && allMonths.length > 0 && (
           <div className="mb-4 p-4 bg-gray-100 border border-gray-300 rounded-lg text-gray-700 text-sm">

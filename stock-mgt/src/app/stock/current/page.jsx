@@ -6,7 +6,7 @@ import { Plus, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { getMonths, createMonth } from "@/lib/api";
 import { setStockNavSource } from "@/lib/stock-nav";
-import CreateMonthModal from "@/components/CreateMonthModal";
+import CreateMonthModal from "@/components/stocks/CreateMonthModal";
 
 const monthNames = [
   "January",
@@ -121,7 +121,7 @@ export default function CurrentStockPage() {
   }
 
   return (
-    <div className="p-8 flex flex-col items-center justify-center min-h-screen  bg-linear-to-br bg-slate-200   selection:bg-blue-500/10 gap-6">
+    <div className="relative p-8 flex flex-col items-center justify-center min-h-screen  bg-linear-to-br bg-slate-200   selection:bg-blue-500/10 gap-6">
       <div className="text-center max-w-md">
         <h1 className="text-2xl font-bold text-gray-800 mb-2">
           Stock Management

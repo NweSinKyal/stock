@@ -17,6 +17,7 @@ import {
   LoaderCircle,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { getStockNavSource } from "@/lib/stock-nav";
 import { useAuth } from "./AuthProvider";
 
 export default function Sidebar() {
@@ -75,34 +76,27 @@ export default function Sidebar() {
       <nav className="flex-1 py-4 space-y-2">
         {menuItems.map((item) => {
           const Icon = item.icon;
-
-          const today = new Date();
-          const currentYearStr = String(today.getFullYear());
-          const currentMonthStr = String(today.getMonth() + 1);
           let isActive = false;
-
+          const navSource = getStockNavSource();
           const dynamicMatch = pathname.match(/^\/stock\/(\d+)\/(\d+)/);
-          const isYearlyDashboardPath = /^\/stock\/\d+$/.test(pathname);
-
-          if (dynamicMatch) {
-            const [_, routeYear, routeMonthId] = dynamicMatch;
-
-            const isCurrentActiveMonth =
-              routeYear === currentYearStr && routeMonthId === "20";
-
-            if (item.name === "Stock Mgt") {
-              isActive = isCurrentActiveMonth;
-            } else if (item.name === "Dashboard") {
-              isActive = !isCurrentActiveMonth;
+          if (item.name === "Dashboard") {
+            if (dynamicMatch) {
+              isActive = navSource === "dashboard";
+            } else {
+              isActive =
+                pathname.startsWith("/stock") &&
+                !pathname.includes("/stock/current");
+            }
+          } else if (item.name === "Stock Mgt") {
+            if (dynamicMatch) {
+              isActive = navSource === "stock-mgt";
+            } else {
+              isActive =
+                pathname === "/stock/current" ||
+                pathname.startsWith("/stock/current/");
             }
           } else {
-            if (item.name === "Dashboard") {
-              isActive = pathname === "/stock" || isYearlyDashboardPath;
-            } else if (item.name === "Stock Mgt") {
-              isActive = pathname.startsWith("/stock/current");
-            } else {
-              isActive = pathname.startsWith(item.href);
-            }
+            isActive = pathname.startsWith(item.href);
           }
           return (
             <Link

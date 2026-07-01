@@ -1,9 +1,5 @@
-//src>app>api>stock>monthly>[monthId]>route.js
 import { NextResponse } from "next/server";
-import {
-  getStockReportByMonth,
-  deleteMonthlyStockProduct,
-} from "@/services/stock.service";
+import { getStockReportByMonth } from "@/services/stock.service";
 import { AppError } from "@/lib/errors";
 
 export async function GET(request, { params }) {

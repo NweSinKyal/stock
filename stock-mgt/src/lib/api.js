@@ -1,26 +1,8 @@
 import { toast } from "sonner";
 
-async function getAuthToken() {
-  if (typeof window === "undefined") {
-    const { cookies } = await import("next/headers");
-    const cookieStore = await cookies();
-    return cookieStore.get("auth-token")?.value || null;
-  } else {
-    return (
-      document.cookie
-        .split("; ")
-        .find((row) => row.startsWith("auth-token="))
-        ?.split("=")[1] || null
-    );
-  }
-}
-
 async function request(url, options = {}) {
-  const token = await getAuthToken();
-
   const headers = {
     "Content-Type": "application/json",
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...options.headers,
   };
 

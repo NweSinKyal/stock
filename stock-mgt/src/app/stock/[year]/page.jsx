@@ -66,7 +66,7 @@ export default function YearMonthsPage() {
   }
 
   return (
-    <div className="p-8">
+    <div className="p-8 relative min-h-screen bg-linear-to-br bg-slate-200   selection:bg-blue-500/10">
       <div className="max-w-6xl mx-auto">
         <div className="mb-6">
           <button
