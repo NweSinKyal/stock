@@ -10,13 +10,12 @@ export function authorizeRequest(request) {
     return null;
   }
 
-  const authHeader = request.headers.get("authorization");
-  let token = authHeader?.startsWith("Bearer ")
-    ? authHeader.split(" ")[1]
-    : null;
-
+  let token = request.cookies.get("auth-token")?.value;
   if (!token) {
-    token = request.cookies.get("auth-token")?.value;
+    const authHeader = request.headers.get("authorization");
+    if (authHeader?.startsWith("Bearer ")) {
+      token = authHeader.split(" ")[1];
+    }
   }
 
   if (!token) {
