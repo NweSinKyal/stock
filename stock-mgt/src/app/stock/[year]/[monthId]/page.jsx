@@ -108,7 +108,7 @@ export default function MonthStockPage() {
         const rawProducts = Array.isArray(response)
           ? response
           : response.products || [];
-        console.log("🎯 FULL DATABASE PRODUCTS:", rawProducts);
+        console.log("FULL DATABASE PRODUCTS:", rawProducts);
         setProducts(rawProducts);
 
         const categoryMap = new Map();
@@ -260,12 +260,8 @@ export default function MonthStockPage() {
     if (!Array.isArray(productsList)) return [];
 
     productsList.forEach((product) => {
-      // 💡 API ကနေ Parent Category Name ပါလာခဲ့ရင် ယူမယ်၊ မပါရင် 'Electronics' လို့ ယာယီသတ်မှတ်မယ်
       const parentName =
-        product.parentName ||
-        product.category_name ||
-        product.categoryName ||
-        "Electronics";
+        product.parentName || product.category_name || product.categoryName;
       const parentId =
         product.parentId || product.parent_category_id || "parent-1";
 
@@ -276,8 +272,6 @@ export default function MonthStockPage() {
         };
       }
 
-      // 💡 Smartphone, Laptop စတဲ့ နာမည်တွေ ပါလာမယ့် Key များကို ရှာဖွေခြင်း
-      // သင့် Database Query ပေါ်မူတည်ပြီး 'product_name' သို့မဟုတ် 'item_description' ဖြစ်နိုင်လို့ အကုန် safe စစ်ထားပါတယ်
       const childName =
         product.productName ||
         product.product_name ||

@@ -6,7 +6,6 @@ import { Plus, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { getMonths, createMonth } from "@/lib/api";
 import { setStockNavSource } from "@/lib/stock-nav";
-import { createMonthSchema } from "@/lib/validations/stock";
 import CreateMonthModal from "@/components/CreateMonthModal";
 
 const monthNames = [
@@ -72,12 +71,6 @@ export default function CurrentStockPage() {
     e.preventDefault();
     if (monthExists) {
       toast.error("This year and month already exists!");
-      return;
-    }
-
-    const result = createMonthSchema.safeParse(formData);
-    if (!result.success) {
-      toast.error(result.error.issues[0].message);
       return;
     }
 

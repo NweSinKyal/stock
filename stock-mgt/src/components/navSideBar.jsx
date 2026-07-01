@@ -42,7 +42,7 @@ export default function Sidebar() {
   };
 
   const menuItems = [
-    { name: "Dashboard", href: "/dashboard/stock", icon: LayoutDashboard },
+    { name: "Dashboard", href: "/stock", icon: LayoutDashboard },
     { name: "Stock Mgt", href: "/stock/current", icon: Package },
     { name: "Category Mgt", href: "/categories", icon: Tag },
     { name: "Purchases", href: "/purchases", icon: ShoppingBag },
