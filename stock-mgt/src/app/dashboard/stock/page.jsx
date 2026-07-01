@@ -13,7 +13,7 @@ export default async function Stock() {
         Select a year to view monthly stock records
       </p>
 
-      <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {errorMessage && (
           <div className="col-span-1 md:col-span-3 p-4 bg-red-50 border border-red-200 text-red-600 rounded-lg text-sm">
             {errorMessage}
@@ -21,8 +21,20 @@ export default async function Stock() {
         )}
 
         {!errorMessage && years.length === 0 ? (
-          <div className="col-span-1 md:col-span-3">
-            Create a month from the Stock Mgt tab to get started.
+          <div className="col-span-1 md:col-span-2 lg:col-span-3 flex flex-col items-center justify-center p-12 bg-white border border-gray-200 rounded-2xl shadow-xs text-center">
+            <div className="p-4 bg-blue-100 text-blue-600 rounded-lg mb-4 shadow-sm">
+              <Calendar className="w-8 h-8" strokeWidth={2} />
+            </div>
+            <h3 className="text-2xl font-bold text-gray-800 mb-3">
+              No years yet
+            </h3>
+            <p className="text-gray-500 text-sm max-w-sm leading-relaxed">
+              Create a month from the{" "}
+              <span className="font-semibold text-lg text-gray-700">
+                Stock Mgt
+              </span>{" "}
+              tab to get started.
+            </p>
           </div>
         ) : (
           years.map((year) => (

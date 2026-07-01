@@ -12,7 +12,6 @@ export const stockService = {
 
   async getMonthlyStockTable(monthId) {
     const monthData = await stockRepository.getMonthDataById(monthId);
-    if (!monthData) throw new Error("Data Not Found");
 
     const { year: targetYear, month: targetMonth } = monthData;
 

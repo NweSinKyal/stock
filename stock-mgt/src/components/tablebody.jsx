@@ -11,8 +11,12 @@ export default function StockTableBody({
   currentMonthId,
 }) {
   const router = useRouter();
-  const [expandedCategories, setExpandedCategories] = useState({
-    1: true,
+  const [expandedCategories, setExpandedCategories] = useState(() => {
+    const initialValues = {};
+    data.forEach((parent) => {
+      initialValues[parent.id] = true;
+    });
+    return initialValues;
   });
 
   const toggleCategory = (id) => {
