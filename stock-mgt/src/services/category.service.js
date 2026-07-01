@@ -6,7 +6,7 @@ import {
   updateCategoryRepo,
   deleteCategoryRepo,
   getSubcategoriesRepo,
-  checkActiveStockRepo,  
+  checkActiveStockRepo,
   checkPurchasesRepo,
 } from "@/repositories/category.repo";
 import { AppError } from "@/lib/errors";
@@ -58,8 +58,8 @@ export async function createCategoryService(data) {
       if (!parentExists) {
         throw new AppError(
           "The selected parent category does not exist",
-          "PARENT_NOT_FOUND",
           404,
+          "PARENT_NOT_FOUND",
         );
       }
 
@@ -105,10 +105,10 @@ export async function updateCategoryService(id, data) {
   try {
     const existingCategory = await getCategoryByIdRepo(id);
     if (!existingCategory) {
-      throw new AppError("Category not found", "CATEGORY_NOT_FOUND", 404);
+      throw new AppError("Category not found", 404, "CATEGORY_NOT_FOUND");
     }
     if (!data.name || data.name.trim() === "") {
-      throw new AppError("Category name is required", "VALIDATION_ERROR", 400);
+      throw new AppError("Category name is required", 400, "VALIDATION_ERROR");
     }
     const name = data.name.trim();
 
@@ -116,8 +116,8 @@ export async function updateCategoryService(id, data) {
     if (duplicateCategory && duplicateCategory.id !== parseInt(id)) {
       throw new AppError(
         "A category with this name already exists",
+        404,
         "DUPLICATE_CATEGORY",
-        409,
       );
     }
 
@@ -166,24 +166,24 @@ export async function deleteCategoryService(id) {
   try {
     const existingCategory = await getCategoryByIdRepo(id);
     if (!existingCategory) {
-      throw new AppError("Category not found", "CATEGORY_NOT_FOUND", 404);
+      throw new AppError("Category not found", 404, "CATEGORY_NOT_FOUND");
     }
 
     const hasStock = await checkActiveStockRepo(id);
     if (hasStock) {
       throw new AppError(
-        "Cannot delete category with existing stock data", 
-        400, 
-        "STOCK_DATA_EXIST"
+        "Cannot delete category with existing stock data",
+        400,
+        "STOCK_DATA_EXIST",
       );
     }
 
     const hasPurchases = await checkPurchasesRepo(id);
     if (hasPurchases) {
       throw new AppError(
-        "Cannot delete category with existing purchases", 
-        400, 
-        "PURCHASES_EXIST"
+        "Cannot delete category with existing purchases",
+        400,
+        "PURCHASES_EXIST",
       );
     }
 
