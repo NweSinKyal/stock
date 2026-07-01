@@ -6,6 +6,8 @@ import {
   updateCategoryRepo,
   deleteCategoryRepo,
   getSubcategoriesRepo,
+  checkActiveStockRepo,  
+  checkPurchasesRepo,
 } from "@/repositories/category.repo";
 import { AppError } from "@/lib/errors";
 
@@ -165,6 +167,24 @@ export async function deleteCategoryService(id) {
     const existingCategory = await getCategoryByIdRepo(id);
     if (!existingCategory) {
       throw new AppError("Category not found", "CATEGORY_NOT_FOUND", 404);
+    }
+
+    const hasStock = await checkActiveStockRepo(id);
+    if (hasStock) {
+      throw new AppError(
+        "Cannot delete category with existing stock data", 
+        400, 
+        "STOCK_DATA_EXIST"
+      );
+    }
+
+    const hasPurchases = await checkPurchasesRepo(id);
+    if (hasPurchases) {
+      throw new AppError(
+        "Cannot delete category with existing purchases", 
+        400, 
+        "PURCHASES_EXIST"
+      );
     }
 
     const subcategories = await getSubcategoriesRepo(id);

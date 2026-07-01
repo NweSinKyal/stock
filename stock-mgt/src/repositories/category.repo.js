@@ -36,6 +36,7 @@ export async function getAllCategoriesRepo() {
   );
   return rows;
 }
+
 export async function updateCategoryRepo(id, data) {
   const { name, minimum_threshold, remark } = data;
 
@@ -70,4 +71,20 @@ export async function getSubcategoriesRepo(parentId) {
   );
 
   return rows;
+}
+
+export async function checkActiveStockRepo(categoryId) {
+  const rows = await executeQuery(
+    "SELECT 1 FROM monthly_stock_data WHERE category_id = ? AND deleted_at IS NULL LIMIT 1",
+    [categoryId],
+  );
+  return rows.length > 0;
+}
+
+export async function checkPurchasesRepo(categoryId) {
+  const rows = await executeQuery(
+    "SELECT 1 FROM purchases WHERE category_id = ? AND deleted_at IS NULL LIMIT 1",
+    [categoryId],
+  );
+  return rows.length > 0;
 }

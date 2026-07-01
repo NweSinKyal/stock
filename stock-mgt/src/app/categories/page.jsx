@@ -18,11 +18,12 @@ import { getCategories, createCategory } from "@/lib/api";
 import { updateCategory, deleteCategory } from "@/lib/api";
 import { useState, useEffect } from "react";
 import { categorySchema } from "@/lib/validations/category";
+import { useAuth } from "@/components/AuthProvider";
 import { formatZodErrors } from "@/lib/validations/validate";
 import { toast } from "sonner";
 export default function CategoryPage() {
   const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [expandedCategories, setExpandedCategories] = useState(new Set());
   const [parentNameInput, setParentNameInput] = useState("");
@@ -33,6 +34,7 @@ export default function CategoryPage() {
     remark: "",
     minQuantity: "",
   });
+  const { authUser, isLoading } = useAuth();
   const [saving, setSaving] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -89,8 +91,8 @@ export default function CategoryPage() {
   }
 
   const loadCategories = async () => {
+    
     try {
-      setLoading(true);
       setError("");
       const response = await getCategories();
       const categories = response.data;
@@ -106,8 +108,12 @@ export default function CategoryPage() {
   };
 
   useEffect(() => {
-    loadCategories();
-  }, []);
+    if(!isLoading && authUser) {
+loadCategories();
+    }
+    
+  }, [isLoading, authUser]);
+
   const getCategoryNameById = (id, cats = categories) => {
     for (const c of cats) {
       if (c.id === id) return c.name;
@@ -158,7 +164,7 @@ export default function CategoryPage() {
     setEditingCategory(null);
     setFormData({ name: "", parentId: "", remark: "", minQuantity: "" });
     setParentNameInput("");
-    setFieldErrors({})
+    setFieldErrors({});
   };
   const openDeleteModal = (category) => {
     setCategoryToDelete(category);
@@ -176,13 +182,23 @@ export default function CategoryPage() {
     try {
       setIsDeleting(true);
       await deleteCategory(categoryToDelete.id);
+
       toast.success("Category deleted successfully");
       closeDeleteModal();
       await loadCategories();
     } catch (err) {
-      const errorMessage = err.message || "Failed to delete category";
+      const errorMessage =
+        err.response?.data?.error?.message ||
+        err.message ||
+        "Failed to delete category";
 
-      if (errorMessage.includes("stock quantity")) {
+      const isRestricted =
+        errorMessage.includes("stock data") ||
+        errorMessage.includes("stock quantity") ||
+        errorMessage.includes("purchases") ||
+        errorMessage.includes("subcategories");
+
+      if (isRestricted) {
         openErrorModal(errorMessage);
         closeDeleteModal();
       } else {
@@ -457,17 +473,6 @@ export default function CategoryPage() {
       </div>
     );
   };
-
-  if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[400px] p-8 space-y-3">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
-        <p className="text-sm text-slate-500 font-medium">
-          Loading categories...
-        </p>
-      </div>
-    );
-  }
 
   return (
     <>
