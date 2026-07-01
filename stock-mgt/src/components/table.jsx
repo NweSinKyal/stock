@@ -1,13 +1,53 @@
-import StockTableBody from "./tablebody";
+"use client";
 
+import StockTableBody from "./tablebody";
+import DeleteStockModal from "./deleteStockModel";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { deleteItem } from "@/lib/api";
 export default function StockTable({
   data,
   canEdit,
   canDelete,
   currentMonthId,
 }) {
+  const router = useRouter();
+
+  const [deleteStock, setDeleteStock] = useState({
+    isOpen: false,
+    id: null,
+    description: "",
+  });
+
+  const openDeleteModal = (productId, itemDescription) => {
+    setDeleteStock({
+      isOpen: true,
+      id: productId,
+      description: itemDescription,
+    });
+  };
+
+  const handleDelete = async () => {
+    const targetId = deleteStock.id;
+    setDeleteStock({ isOpen: false, id: null, description: "" });
+    try {
+      await deleteItem(currentMonthId, targetId);
+      router.refresh();
+    } catch (error) {
+      console.error(error.message);
+    }
+  };
   return (
     <div className="w-full overflow-x-auto bg-white rounded-lg shadow-md">
+      <DeleteStockModal
+        isOpen={deleteStock.isOpen}
+        itemName={deleteStock.description}
+        onClose={() =>
+          setDeleteStock({ isOpen: false, id: null, description: "" })
+        }
+        onConfirm={handleDelete}
+      />
+
       <table className="w-full text-sm border-collapse border border-gray-300">
         <thead className="border-b border-gray-300">
           <tr className="bg-gray-100 border-b border-gray-300 text-gray-700">
@@ -101,6 +141,7 @@ export default function StockTable({
           canEdit={canEdit}
           canDelete={canDelete}
           currentMonthId={currentMonthId}
+          openDeleteModal={openDeleteModal}
         ></StockTableBody>
       </table>
     </div>

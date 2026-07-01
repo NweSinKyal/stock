@@ -1,10 +1,22 @@
 import { Calendar, ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { stockService } from "@/services/stock.service";
-
+import { headers } from "next/headers";
+import { getYears } from "@/lib/api";
 export default async function Stock() {
-  const years = await stockService.getYears();
+  let years = [];
   let errorMessage = "";
+  try {
+    const reqHeaders = await headers();
+    const host = reqHeaders.get("host") || "localhost:3000";
+    const protocol = host.startsWith("localhost") ? "http" : "https";
+    const baseUrl = `${protocol}://${host}`;
+
+    years = await getYears(reqHeaders, baseUrl);
+  } catch (error) {
+    errorMessage =
+      error.message ||
+      "An unexpected error occurred while loading dashboard records.";
+  }
 
   return (
     <div className="w-full px-8 md:px-12 py-8 min-h-screen bg-linear-to-br bg-slate-200  md:p-8 selection:bg-blue-500/10 p-8">

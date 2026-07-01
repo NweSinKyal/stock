@@ -1,14 +1,18 @@
+import { authorizeRequest } from "@/lib/utils/auth";
 import { stockRepository } from "@/repositories/stock.repo";
 
-export const stockService = {
+export class StockService {
+  constructor(request) {
+    this.currentUser = authorizeRequest(request);
+  }
   async getYears() {
     return await stockRepository.getStockYear();
-  },
+  }
 
   async getMonths(year) {
     if (!year) throw new Error("Year parameter is required");
     return await stockRepository.getMonthByYear(year);
-  },
+  }
 
   async getMonthlyStockTable(monthId) {
     const monthData = await stockRepository.getMonthDataById(monthId);
@@ -125,7 +129,7 @@ export const stockService = {
         canEdit: isCurrentMonth || isPreviousMonth,
       },
     };
-  },
+  }
 
   async deleteStock(monthId, categoryId) {
     const success = await stockRepository.delete(monthId, categoryId);
@@ -134,5 +138,5 @@ export const stockService = {
     }
 
     return { message: "Record Deleted" };
-  },
-};
+  }
+}

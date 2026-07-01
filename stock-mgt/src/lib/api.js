@@ -75,3 +75,79 @@ export async function updateUser(id, updateData) {
 export async function searchUsers(searchQuery) {
   return request(`/api/users?search=${encodeURIComponent(searchQuery)}`);
 }
+
+export async function getYears(reqHeaders, baseUrl = "") {
+  const targetUrl = baseUrl ? `${baseUrl}/api/stock/years` : "/api/stock/years";
+
+  const response = await fetch(targetUrl, {
+    method: "GET",
+    cache: "no-store",
+    headers: reqHeaders,
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.error || "Failed");
+  }
+
+  return result;
+}
+
+export async function getMonths(year, reqHeaders, baseUrl = "") {
+  const targetUrl = baseUrl
+    ? `${baseUrl}/api/stock/months?year=${year}`
+    : `/api/stock/months?year=${year}`;
+
+  const response = await fetch(targetUrl, {
+    method: "GET",
+    cache: "no-store",
+    headers: reqHeaders,
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.error || "Failed to fetch months");
+  }
+
+  return result;
+}
+
+export async function getStockTable(monthId, reqHeaders, baseUrl = "") {
+  const response = await fetch(
+    `${baseUrl}/api/stock/table?monthId=${monthId}`,
+    {
+      method: "GET",
+      cache: "no-store",
+      headers: reqHeaders,
+    },
+  );
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.error || "Failed to fetch stock table grid records");
+  }
+
+  return result;
+}
+
+export async function deleteItem(monthId, targetId) {
+  const response = await fetch(`/api/stock/delete`, {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      monthId: monthId,
+      categoryId: targetId,
+    }),
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.error || "Failed");
+  }
+
+  return result;
+}

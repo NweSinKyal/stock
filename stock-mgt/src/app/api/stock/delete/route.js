@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { stockService } from "@/services/stock.service";
-
-export async function PATCH(request) {
+import { StockService } from "@/services/stock.service";
+export async function DELETE(request) {
   try {
+    const stockService = new StockService(request);
     const { monthId, categoryId } = await request.json();
     if (!monthId || !categoryId) {
       return NextResponse.json(

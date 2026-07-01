@@ -1,11 +1,23 @@
 import Link from "next/link";
 import { ArrowLeft, Calendar, ChevronRight } from "lucide-react";
-import { stockService } from "@/services/stock.service";
-
+import { headers } from "next/headers";
+import { getMonths } from "@/lib/api";
 export default async function Year({ params }) {
   const { year } = await params;
-  const months = await stockService.getMonths(year);
+  let months = [];
   let errorMessage = "";
+
+  try {
+    const reqHeaders = await headers();
+    const host = reqHeaders.get("host") || "localhost:3000";
+    const protocol = host.startsWith("localhost") ? "http" : "https";
+    const baseUrl = `${protocol}://${host}`;
+    months = await getMonths(year, reqHeaders, baseUrl);
+  } catch (error) {
+    errorMessage =
+      error.message ||
+      "An unexpected error occurred while loading monthly records.";
+  }
 
   const monthName = {
     1: "January",
@@ -54,7 +66,7 @@ export default async function Year({ params }) {
                   <Calendar className="text-green-600"></Calendar>
                 </div>
                 <div className="flex flex-col ml-3">
-                  <h3 className="text-2xl font-bold text-gray-800">
+                  <h3 className="text-lg font-semibold text-gray-800">
                     {year}_{monthName[month]}
                   </h3>
                   <p className="text-sm text-gray-500">{monthName[month]}</p>

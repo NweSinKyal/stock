@@ -1,13 +1,35 @@
 import Link from "next/link";
 import { ArrowLeft, CircleCheckBig, Plus } from "lucide-react";
 import StockTable from "@/components/table";
-import { stockService } from "@/services/stock.service";
+import { headers } from "next/headers";
+import { getStockTable } from "@/lib/api";
 
 export default async function Month({ params }) {
   const { year, month } = await params;
   const currentMonthId = parseInt(month, 10);
-  const { targetYear, targetMonth, permissions, tableData } =
-    await stockService.getMonthlyStockTable(parseInt(month, 10));
+
+  let targetYear;
+  let targetMonth;
+  let permissions = { canEdit: false, canDelete: false, canAdd: false };
+  let tableData = [];
+  let errorMessage = "";
+
+  try {
+    const reqHeaders = await headers();
+    const host = reqHeaders.get("host") || "localhost:3000";
+    const protocol = host.startsWith("localhost") ? "http" : "https";
+    const baseUrl = `${protocol}://${host}`;
+
+    const data = await getStockTable(currentMonthId, reqHeaders, baseUrl);
+    targetYear = data.targetYear;
+    targetMonth = data.targetMonth;
+    permissions = data.permissions;
+    tableData = data.tableData;
+  } catch (error) {
+    errorMessage =
+      error.message ||
+      "An unexpected error occurred while processing stock records.";
+  }
 
   const monthName = {
     1: "January",
