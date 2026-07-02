@@ -137,16 +137,13 @@ export default function MonthStockPage() {
     Number(p.used_qty_4th_week ?? p.usedQty4thWeek ?? 0) +
     Number(p.used_qty_5th_week ?? p.usedQty5thWeek ?? 0);
 
-  const calculateClosingQty = (p) =>
-    Number(p.opening_qty ?? p.openingQty ?? 0) +
-    calculateTotalPurchase(p) -
-    calculateTotalUsed(p);
+  const calculateClosingQty = (p) => Number(p.closing_qty ?? p.closingQty ?? 0);
 
   const isAtMinimumThreshold = (product) => {
     const threshold =
       product.minimum_threshold ?? product.minimumThreshold ?? 0;
     const currentStock =
-      product.closing_qty ?? product.closingQty ?? calculateClosingQty(product);
+      product.closing_qty ?? product.closingQty ?? product.calculateClosingQty;
     return currentStock <= threshold;
   };
 

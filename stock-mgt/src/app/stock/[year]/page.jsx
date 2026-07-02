@@ -34,6 +34,7 @@ export default function YearMonthsPage() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/immutability
     loadMonths();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [year]);
 
   async function loadMonths() {
