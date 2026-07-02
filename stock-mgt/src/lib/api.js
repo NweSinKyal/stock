@@ -153,10 +153,6 @@ export async function getProducts(year, month) {
   return request(`/api/stock/products?year=${year}&month=${month}`);
 }
 
-export async function getCategories() {
-  return request("/api/stock/categories");
-}
-
 /**
  * @param {string|number} monthId
  */
