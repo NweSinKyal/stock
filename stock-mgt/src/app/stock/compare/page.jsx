@@ -2,245 +2,48 @@
 
 import React, { useState, useEffect, Fragment } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, Calendar, ChevronDown, ChevronRight} from "lucide-react";
+import { ArrowLeft, Calendar, ChevronDown, ChevronRight } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { getMonths, getProducts, mapProductFromAPI } from "@/lib/Mockdata";
-
-const MONTHS = [
-  { id: "01", name: "January" },
-  { id: "02", name: "February" },
-  { id: "03", name: "March" },
-  { id: "04", name: "April" },
-  { id: "05", name: "May" },
-  { id: "06", name: "June" },
-  { id: "07", name: "July" },
-  { id: "08", name: "August" },
-  { id: "09", name: "September" },
-  { id: "10", name: "October" },
-  { id: "11", name: "November" },
-  { id: "12", name: "December" },
-];
-
+import {
+  MONTHS,
+  fetchComparisonData,
+  getInitialComparisonData,
+  validateSelection,
+} from "@/services/compare-stock.service";
 export default function CompareStockPage() {
   const router = useRouter();
-  const currentDate = new Date();
-  const currentYear = currentDate.getFullYear();
-  const currentMonth = currentDate.getMonth();
+  // State
   const [years, setYears] = useState([]);
-
-  // Default: current month and previous month
-  const defaultPrev = new Date(currentYear, currentMonth - 1, 1);
-  const defaultPrevYear = defaultPrev.getFullYear();
-  const defaultPrevMonth = defaultPrev.getMonth() + 1;
-
-  const [month1Year, setMonth1Year] = useState(String(defaultPrevYear));
-  const [month1Month, setMonth1Month] = useState(
-    String(defaultPrevMonth).padStart(2, "0"),
-  );
-  const [month2Year, setMonth2Year] = useState(String(currentYear));
-  const [month2Month, setMonth2Month] = useState(
-    String(currentMonth + 1).padStart(2, "0"),
-  );
-
+  const [month1Year, setMonth1Year] = useState("");
+  const [month1Month, setMonth1Month] = useState("");
+  const [month2Year, setMonth2Year] = useState("");
+  const [month2Month, setMonth2Month] = useState("");
   const [comparisonData, setComparisonData] = useState([]);
   const [selectedMonths, setSelectedMonths] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [expandedCategories, setExpandedCategories] = useState(new Set());
+  const [groupedData, setGroupedData] = useState({});
 
+  // Load initial data on page load
   useEffect(() => {
-    
-    getMonths()
-      .then((data) => {
-        const yearSet = new Set();
-        data.forEach((m) => yearSet.add(m.year));
-        setYears(Array.from(yearSet).sort());
-      })
-      .catch((err) => {
-        toast.error(err.message || "Failed to load available years");
-      });
-  }, []);
-
-  const calculateTotalPurchase = (p) =>
-    p.purchaseQty1st + p.purchaseQty2nd + p.purchaseQty3rd;
-
-  const calculateTotalUsed = (p) =>
-    p.usedQty1stWeek +
-    p.usedQty2ndWeek +
-    p.usedQty3rdWeek +
-    p.usedQty4thWeek +
-    p.usedQty5thWeek;
-
-  // ✅ Date validation function
-  const isValidDateRange = (year1, month1, year2, month2) => {
-    const date1 = new Date(parseInt(year1), parseInt(month1) - 1, 1);
-    const date2 = new Date(parseInt(year2), parseInt(month2) - 1, 1);
-    return date1 <= date2;
-  };
-
-  // ✅ Get months in range between start and end
-  const getMonthsInRange = (startYear, startMonth, endYear, endMonth) => {
-    const months = [];
-    const startDate = new Date(
-      parseInt(startYear),
-      parseInt(startMonth) - 1,
-      1,
-    );
-    const endDate = new Date(parseInt(endYear), parseInt(endMonth) - 1, 1);
-
-    const current = new Date(startDate);
-    while (current <= endDate) {
-      const year = current.getFullYear();
-      const month = String(current.getMonth() + 1).padStart(2, "0");
-      const monthName = MONTHS.find((m) => m.id === month)?.name || "";
-      months.push({ year: String(year), monthId: month, monthName });
-      current.setMonth(current.getMonth() + 1);
-    }
-
-    return months;
-  };
-
-  // ✅ Handle Compare - Main function with delay
-  const handleCompare = async () => {
-    // Inside your component function:
-if (!isValidDateRange(month1Year, month1Month, month2Year, month2Month)) {
-  toast.error(
-    <span className="flex items-center justify-between w-full gap-4">
-      <span>Invalid date range! End date must be after or equal to start date.</span>
-      <button 
-        onClick={() => toast.dismiss()} 
-      className="w-7 h-7 flex items-center justify-center shrink-0 p-1 transition-colors rounded-full hover:bg-white text-red-600 -translate-y-5"
-    aria-label="Close toast">
-        ✕
-      </button>
-    </span>,
-    { duration: 4000 }
-  );
-  return;
-}
-    // Get months in range
-    const months = getMonthsInRange(
-      month1Year,
-      month1Month,
-      month2Year,
-      month2Month,
-    );
-
-    setIsLoading(true);
-
-    try {
-      // ✅ Fetch data for all months in range
-      const monthsDataPromises = months.map(async (month) => {
-        const productsData = await getProducts(
-          parseInt(month.year),
-          parseInt(month.monthId),
-        );
-        return {
-          year: month.year,
-          monthId: month.monthId,
-          monthName: month.monthName,
-          products: productsData.map(mapProductFromAPI),
-        };
-      });
-
-      const monthsData = await Promise.all(monthsDataPromises);
-      setSelectedMonths(monthsData);
-
-      // ✅ Group data by category and item
-      const itemMap = new Map();
-      monthsData.forEach((monthData, monthIndex) => {
-        monthData.products.forEach((product) => {
-          const key = `${product.categoryName}_${product.itemDescription}`;
-          if (!itemMap.has(key)) {
-            itemMap.set(key, {
-              parentCategory: product.categoryName || "Uncategorized",
-              itemDescription: product.itemDescription,
-              months: monthsData.map(() => ({
-                totalPurchase: 0,
-                totalUsed: 0,
-                price: 0,
-              })),
-            });
-          }
-          const item = itemMap.get(key);
-          item.months[monthIndex] = {
-            totalPurchase: calculateTotalPurchase(product),
-            totalUsed: calculateTotalUsed(product),
-            price: product.price,
-          };
-        });
-      });
-
-      setComparisonData(Array.from(itemMap.values()));
-
-      const allCategories = new Set(
-        Array.from(itemMap.keys()).map((key) => key.split("_")[0]),
-      );
-      setExpandedCategories(allCategories);
-    } catch (err) {
-      toast.error(err.message || "Failed to load comparison data");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  // ✅ Auto-load default comparison on page load
-  useEffect(() => {
-    const defaultMonths = getMonthsInRange(
-      String(defaultPrevYear),
-      String(defaultPrevMonth).padStart(2, "0"),
-      String(currentYear),
-      String(currentMonth + 1).padStart(2, "0"),
-    );
-
-    // Auto-load default data
-    const autoLoadData = async () => {
+    const loadInitialData = async () => {
       setIsLoading(true);
       try {
-        const monthsDataPromises = defaultMonths.map(async (month) => {
-          const productsData = await getProducts(
-            parseInt(month.year),
-            parseInt(month.monthId),
-          );
-          return {
-            year: month.year,
-            monthId: month.monthId,
-            monthName: month.monthName,
-            products: productsData.map(mapProductFromAPI),
-          };
-        });
-
-        const monthsData = await Promise.all(monthsDataPromises);
-        setSelectedMonths(monthsData);
-
-        const itemMap = new Map();
-        monthsData.forEach((monthData, monthIndex) => {
-          monthData.products.forEach((product) => {
-            const key = `${product.categoryName}_${product.itemDescription}`;
-            if (!itemMap.has(key)) {
-              itemMap.set(key, {
-                parentCategory: product.categoryName || "Uncategorized",
-                itemDescription: product.itemDescription,
-                months: monthsData.map(() => ({
-                  totalPurchase: 0,
-                  totalUsed: 0,
-                  price: 0,
-                })),
-              });
-            }
-            const item = itemMap.get(key);
-            item.months[monthIndex] = {
-              totalPurchase: calculateTotalPurchase(product),
-              totalUsed: calculateTotalUsed(product),
-              price: product.price,
-            };
-          });
-        });
-
-        setComparisonData(Array.from(itemMap.values()));
-        const allCategories = new Set(
-          Array.from(itemMap.keys()).map((key) => key.split("_")[0]),
-        );
-        setExpandedCategories(allCategories);
+        console.log("🔄 Loading initial data...");
+        const data = await getInitialComparisonData();
+              console.log("✅ Data loaded:", data);
+         if (!data || Object.keys(data).length === 0) {
+        console.warn("⚠️ Data is empty!");
+      }
+        setYears(data.years);
+        setMonth1Year(data.defaultRange.startYear);
+        setMonth1Month(data.defaultRange.startMonth);
+        setMonth2Year(data.defaultRange.endYear);
+        setMonth2Month(data.defaultRange.endMonth);
+        setSelectedMonths(data.selectedMonths);
+        setComparisonData(data.comparisonData);
+        setGroupedData(data.groupedData);
+        setExpandedCategories(data.allCategories);
       } catch (err) {
         toast.error(err.message || "Failed to load comparison data");
       } finally {
@@ -248,40 +51,67 @@ if (!isValidDateRange(month1Year, month1Month, month2Year, month2Month)) {
       }
     };
 
-    autoLoadData();
+    loadInitialData();
   }, []);
+  // ✅ Handle Compare - Main function with delay
+  const handleCompare = async () => {
+    // Validate selection
+    const validation = validateSelection(
+      month1Year,
+      month1Month,
+      month2Year,
+      month2Month,
+    );
+    setIsLoading(true);
 
-  const groupedData = comparisonData.reduce((acc, item) => {
-    if (!acc[item.parentCategory]) acc[item.parentCategory] = [];
-    acc[item.parentCategory].push(item);
-    return acc;
-  }, {});
+    try {
+      const data = await fetchComparisonData(
+        month1Year,
+        month1Month,
+        month2Year,
+        month2Month,
+      );
 
+      setSelectedMonths(data.selectedMonths);
+      setComparisonData(data.comparisonData);
+      setGroupedData(data.groupedData);
+      setExpandedCategories(data.allCategories);
+    } catch (err) {
+      toast.error(
+        <span className="flex items-center justify-between w-full gap-4">
+          <span>{err.message || "Failed to load comparison data"}</span>
+          <button
+            onClick={() => toast.dismiss()}
+            className="w-7 h-7 flex items-center justify-center shrink-0 p-1 transition-colors rounded-full hover:bg-white text-red-600 -translate-y-5"
+            aria-label="Close toast"
+          >
+            ✕
+          </button>
+        </span>,
+        { duration: 4000 },
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
   const toggleCategory = (categoryName) => {
     const newExpanded = new Set(expandedCategories);
-    if (newExpanded.has(categoryName)) newExpanded.delete(categoryName);
-    else newExpanded.add(categoryName);
+    if (newExpanded.has(categoryName)) {
+      newExpanded.delete(categoryName);
+    } else {
+      newExpanded.add(categoryName);
+    }
     setExpandedCategories(newExpanded);
   };
 
-  // ✅ Check if current selection is valid
-  const isValidSelection = isValidDateRange(
-    month1Year,
-    month1Month,
-    month2Year,
-    month2Month,
-  );
-
   return (
     <div className="p-8">
-     
-     
-
       <div className="max-w-400 mx-auto">
+        {/* Header */}
         <div className="mb-6">
           <button
             onClick={() => router.push("/stock/current")}
-            className="flex items-center gap-2 text-gray-600 hover:text-gray-800 mb-2"
+            className="flex items-center gap-2 text-gray-600 hover:text-gray-800 mb-2 transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />
             <span>Back to Stock</span>
@@ -292,6 +122,7 @@ if (!isValidDateRange(month1Year, month1Month, month2Year, month2Month)) {
           </p>
         </div>
 
+        {/* Date Range Selector */}
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 mb-6">
           <h2 className="text-lg font-bold text-gray-800 mb-5 flex items-center gap-2">
             <Calendar className="w-5 h-5 text-blue-500" />
@@ -299,6 +130,7 @@ if (!isValidDateRange(month1Year, month1Month, month2Year, month2Month)) {
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:items-end gap-4">
+            {/* Start Date */}
             <div className="flex-1 max-w-sm">
               <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
                 START DATE
@@ -306,22 +138,7 @@ if (!isValidDateRange(month1Year, month1Month, month2Year, month2Month)) {
               <div className="grid grid-cols-5 gap-2">
                 <select
                   value={month1Year}
-                  onChange={(e) => {
-                    setMonth1Year(e.target.value);
-                    // if (
-                    //   !isValidDateRange(
-                    //     e.target.value,
-                    //     month1Month,
-                    //     month2Year,
-                    //     month2Month
-                    //   )
-                    // )
-                    // {
-                    //   toast.error(
-                    //     "Invalid date range. End date must be after or equal to start date."
-                    //   );
-                    // }
-                  }}
+                  onChange={(e) => setMonth1Year(e.target.value)}
                   className="col-span-2 px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all cursor-pointer"
                 >
                   {years.map((year) => (
@@ -332,21 +149,7 @@ if (!isValidDateRange(month1Year, month1Month, month2Year, month2Month)) {
                 </select>
                 <select
                   value={month1Month}
-                  onChange={(e) => {
-                    setMonth1Month(e.target.value);
-                    // if (
-                    //   !isValidDateRange(
-                    //     month1Year,
-                    //     e.target.value,
-                    //     month2Year,
-                    //     month2Month
-                    //   )
-                    // ) {
-                    //   toast.error(
-                    //     "Invalid date range. End date must be after or equal to start date."
-                    //   );
-                    // }
-                  }}
+                  onChange={(e) => setMonth1Month(e.target.value)}
                   className="col-span-3 px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all cursor-pointer"
                 >
                   {MONTHS.map((month) => (
@@ -358,6 +161,7 @@ if (!isValidDateRange(month1Year, month1Month, month2Year, month2Month)) {
               </div>
             </div>
 
+            {/* End Date */}
             <div className="flex-1 max-w-sm">
               <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
                 END DATE
@@ -365,22 +169,7 @@ if (!isValidDateRange(month1Year, month1Month, month2Year, month2Month)) {
               <div className="grid grid-cols-5 gap-2">
                 <select
                   value={month2Year}
-                  onChange={(e) => {
-                    setMonth2Year(e.target.value);
-                    // if (
-                    //   !isValidDateRange(
-                    //     month1Year,
-                    //     month1Month,
-                    //     e.target.value,
-                    //     month2Month
-                    //   )
-                    // )
-                    // {
-                    //   toast.error(
-                    //     "Invalid date range. End date must be after or equal to start date."
-                    //   );
-                    // }
-                  }}
+                  onChange={(e) => setMonth2Year(e.target.value)}
                   className="col-span-2 px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all cursor-pointer"
                 >
                   {years.map((year) => (
@@ -391,21 +180,7 @@ if (!isValidDateRange(month1Year, month1Month, month2Year, month2Month)) {
                 </select>
                 <select
                   value={month2Month}
-                  onChange={(e) => {
-                    setMonth2Month(e.target.value);
-                    // if (
-                    //   !isValidDateRange(
-                    //     month1Year,
-                    //     month1Month,
-                    //     month2Year,
-                    //     e.target.value
-                    //   )
-                    // ) {
-                    //   toast.error(
-                    //     "Invalid date range. End date must be after or equal to start date."
-                    //   );
-                    // }
-                  }}
+                  onChange={(e) => setMonth2Month(e.target.value)}
                   className="col-span-3 px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all cursor-pointer"
                 >
                   {MONTHS.map((month) => (
@@ -417,17 +192,27 @@ if (!isValidDateRange(month1Year, month1Month, month2Year, month2Month)) {
               </div>
             </div>
 
+            {/* Compare Button */}
             <div className="w-full lg:w-auto mt-2 lg:mt-0">
               <button
                 onClick={handleCompare}
-                className="w-full lg:w-auto px-6 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 active:scale-[0.98] transition-all font-medium text-sm h-11 "
+                disabled={isLoading}
+                className="w-full lg:w-auto lg:min-w-36 px-6 py-2.5 bg-blue-600 text-white rounded-xl active:scale-[0.98] transition-all font-medium text-sm h-11 flex items-center justify-center disabled:bg-gray-400 disabled:text-gray-100 disabled:cursor-not-allowed"
               >
-                {"Compare"}
+                {isLoading ? (
+                  <div className="flex items-center justify-center gap-2">
+                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                    <span>Loading...</span>
+                  </div>
+                ) : (
+                  "Compare"
+                )}
               </button>
             </div>
           </div>
         </div>
 
+        {/* Results Table */}
         {selectedMonths.length > 0 && (
           <div className="bg-white rounded-lg shadow-md overflow-hidden">
             <div className="p-6 border-b border-gray-100 bg-white">
@@ -630,19 +415,6 @@ if (!isValidDateRange(month1Year, month1Month, month2Year, month2Month)) {
                 </div>
               </div>
             )}
-          </div>
-        )}
-
-        {selectedMonths.length === 0 && (
-          <div className="bg-white rounded-lg shadow-md p-12 text-center">
-            <Calendar className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-gray-700 mb-2">
-              No Comparison Yet
-            </h3>
-            <p className="text-gray-500">
-              Select a date range above and click &quot;Compare&quot; to view
-              stock comparison
-            </p>
           </div>
         )}
       </div>
