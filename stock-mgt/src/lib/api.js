@@ -165,3 +165,12 @@ export async function getMonthlyStockProducts(monthId) {
 
   return [];
 }
+
+export async function getPurchases() {
+  const res = await fetch("/api/purchase", { method: "GET", cache: 'no-store' });
+  if (!res.ok) {
+    const errData = await res.json().catch(() => ({}));
+    throw new Error(errData.message || "Failed to load purchases.");
+  }
+  return res.json();
+}

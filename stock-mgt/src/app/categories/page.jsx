@@ -91,7 +91,6 @@ export default function CategoryPage() {
   }
 
   const loadCategories = async () => {
-    
     try {
       setError("");
       const response = await getCategories();
@@ -108,10 +107,9 @@ export default function CategoryPage() {
   };
 
   useEffect(() => {
-    if(!isLoading && authUser) {
-loadCategories();
+    if (!isLoading && authUser) {
+      loadCategories();
     }
-    
   }, [isLoading, authUser]);
 
   const getCategoryNameById = (id, cats = categories) => {
