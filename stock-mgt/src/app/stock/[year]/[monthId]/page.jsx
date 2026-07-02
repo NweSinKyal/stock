@@ -12,6 +12,7 @@ import {
   isMonthAddable,
   MONTH_READ_ONLY_MESSAGE,
 } from "@/lib/stock-utils";
+import { monthNames } from "@/lib/constant";
 
 export default function MonthStockPage() {
   const params = useParams();
@@ -26,21 +27,6 @@ export default function MonthStockPage() {
   const [allMonths, setAllMonths] = useState([]);
   const [collapsedCategories, setCollapsedCategories] = useState(new Set());
   const [showNotification, setShowNotification] = useState(true);
-
-  const monthNames = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-  ];
 
   const loadData = useCallback(async () => {
     if (!monthId || !year) return;
@@ -142,8 +128,7 @@ export default function MonthStockPage() {
   const isAtMinimumThreshold = (product) => {
     const threshold =
       product.minimum_threshold ?? product.minimumThreshold ?? 0;
-    const currentStock =
-      product.closing_qty ?? product.closingQty ?? product.calculateClosingQty;
+    const currentStock = product.closing_qty ?? product.closingQty ?? 0;
     return currentStock <= threshold;
   };
 

@@ -140,8 +140,8 @@ export async function searchUsers(searchQuery) {
   return request(`/api/users?search=${encodeURIComponent(searchQuery)}`);
 }
 
-export async function getMonths() {
-  return request("/api/stock/months");
+export async function getMonths(signal) {
+  return request("/api/stock/months", { signal });
 }
 
 export async function createMonth(data) {
