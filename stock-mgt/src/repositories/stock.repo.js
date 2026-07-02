@@ -109,3 +109,24 @@ export async function getRawStockReportRepo(monthId) {
 
   return await executeQuery(query, [parsedMonthId, parsedMonthId]);
 }
+
+export async function deleteItem(targetId) {
+  const query = `UPDATE monthly_stock_data msd
+      INNER JOIN month m ON msd.month_id = m.id
+      LEFT JOIN weekly_stock_check wsc
+      ON wsc.month_id = msd.month_id
+      AND wsc.category_id = msd.category_id
+      AND wsc.deleted_at IS NULL
+      LEFT JOIN purchases p
+      ON YEAR(p.purchase_date) = m.year
+      AND MONTH(p.purchase_date) = m.month
+      AND p.category_id = msd.category_id
+      AND p.deleted_at IS NULL
+      SET msd.deleted_at = CURRENT_TIMESTAMP,
+          wsc.deleted_at = CURRENT_TIMESTAMP,
+          p.deleted_at = CURRENT_TIMESTAMP
+      WHERE msd.id = ? 
+      AND msd.deleted_at IS NULL`;
+
+  return await executeQuery(query, [targetId]);
+}

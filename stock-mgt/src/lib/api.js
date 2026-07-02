@@ -167,3 +167,21 @@ export async function getMonthlyStockProducts(monthId) {
 
   return [];
 }
+
+export async function deleteItem(targetId) {
+  const response = await fetch(`/api/stock/delete`, {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      categoryId: targetId,
+    }),
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.error || "Failed");
+  }
+
+  return result;
+}

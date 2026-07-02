@@ -311,7 +311,7 @@ export default function MonthStockPage() {
               {canAdd && (
                 <button
                   onClick={() => router.push(`/stock/${year}/${monthId}/add`)}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 bg-slate-600 text-white rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
                 >
                   <Plus className="w-5 h-5" />
                   <span>Add Product</span>
@@ -341,6 +341,7 @@ export default function MonthStockPage() {
           router={router}
           year={year}
           monthId={monthId}
+          loadData={loadData}
         />
       </div>
     </div>
