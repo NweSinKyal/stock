@@ -97,7 +97,6 @@ export async function getStockReportByMonth(monthId) {
 
   try {
     const rawRows = await getRawStockReportRepo(monthId);
-
     const calculatedItems = rawRows.map((row) => {
       const purchaseQty1st = Number(row.purchase_qty_1st || 0);
       const purchaseQty2nd = Number(row.purchase_qty_2nd || 0);
@@ -113,6 +112,11 @@ export async function getStockReportByMonth(monthId) {
       const used4 = Number(row.used_qty_4th_week || 0);
       const used5 = Number(row.used_qty_5th_week || 0);
 
+      const checked_week_1 = Number(row.checked_week_1 || 0);
+      const checked_week_2 = Number(row.checked_week_2 || 0);
+      const checked_week_3 = Number(row.checked_week_3 || 0);
+      const checked_week_4 = Number(row.checked_week_4 || 0);
+      const checked_week_5 = Number(row.checked_week_5 || 0);
       const totalUsed = used1 + used2 + used3 + used4 + used5;
       const closingQty = Number(row.closing_qty || 0);
 
@@ -134,6 +138,11 @@ export async function getStockReportByMonth(monthId) {
         usedQty3rdWeek: used3,
         usedQty4thWeek: used4,
         usedQty5thWeek: used5,
+        checked_week_1,
+        checked_week_2,
+        checked_week_3,
+        checked_week_4,
+        checked_week_5,
         totalUsed,
         closingQty,
         minimumThreshold: row.minimum_threshold,

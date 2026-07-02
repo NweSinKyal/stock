@@ -11,5 +11,5 @@ INSERT INTO users (name, email, password) VALUES
 ('Su Su San', 'sususan@example.com', '$2b$10$hCBUpv3KEi.HFsLhoXqtiOimFqpf.3XMCz96s8ZaHJcb/mpJokT9O');
 
 -- if we want the password you want you can replace the password by running this cmd in your termianl that must be in your project root folder
--- node -e "console.log(require('./node_modules/bcryptjs').hashSync('password', 10))"
+-- node -e ".log(require('./node_modules/bcryptjs').hashSync('password', 10))"
 

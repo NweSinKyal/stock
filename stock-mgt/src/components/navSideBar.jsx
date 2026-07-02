@@ -102,7 +102,7 @@ export default function Sidebar() {
             <Link
               key={item.name}
               href={item.href}
-              className={`flex items-center font-medium text-gray-300 gap-3 mx-4 px-4 py-3 mb-2 rounded-lg
+              className={`relative flex items-center font-medium text-gray-300 gap-3 mx-4 px-4 py-3 mb-2 rounded-lg
                             ${isCollapsed ? "justify-center px-0" : ""}
                             ${isActive ? "bg-blue-600 text-white" : "hover:bg-gray-600"}`}
             >

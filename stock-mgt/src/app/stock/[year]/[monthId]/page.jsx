@@ -64,7 +64,7 @@ export default function MonthStockPage() {
         });
 
         const response = await getMonthlyStockProducts(monthId);
-
+        console.log(response);
         const rawProducts = Array.isArray(response)
           ? response
           : response.products || [];

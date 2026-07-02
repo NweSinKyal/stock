@@ -138,10 +138,6 @@ export async function searchUsers(searchQuery) {
   return request(`/api/users?search=${encodeURIComponent(searchQuery)}`);
 }
 
-export async function getMonths() {
-  return request("/api/stock/months");
-}
-
 export async function createMonth(data) {
   return request("/api/stock/months", {
     method: "POST",
@@ -164,4 +160,21 @@ export async function getMonthlyStockProducts(monthId) {
   if (result && Array.isArray(result.products)) return result.products;
 
   return [];
+}
+
+export async function getMonths() {
+  return request("/api/stock/months");
+}
+
+// stockcheck
+export async function getWeeklyStockCheck(monthId) {
+  return request(`/api/stockcheck?monthId=${monthId}`);
+}
+
+// stockcheck
+export async function upsertWeeklyStockCheck(data) { 
+  return request("/api/stockcheck", {
+    method: "PUT", 
+    body: JSON.stringify(data),
+  });
 }

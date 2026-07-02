@@ -94,7 +94,14 @@ export async function getRawStockReportRepo(monthId) {
       COALESCE(w.used_qty_2nd_week, 0) AS used_qty_2nd_week,
       COALESCE(w.used_qty_3rd_week, 0) AS used_qty_3rd_week,
       COALESCE(w.used_qty_4th_week, 0) AS used_qty_4th_week,
-      COALESCE(w.used_qty_5th_week, 0) AS used_qty_5th_week
+      COALESCE(w.used_qty_5th_week, 0) AS used_qty_5th_week,
+      
+      w.checked_week_1 AS checked_week_1,
+      w.checked_week_2 AS checked_week_2,
+      w.checked_week_3 AS checked_week_3,
+      w.checked_week_4 AS checked_week_4,
+      w.checked_week_5 AS checked_week_5
+
       
     FROM monthly_stock_data m
     LEFT JOIN category c ON m.category_id = c.id AND c.deleted_at IS NULL
@@ -109,4 +116,18 @@ export async function getRawStockReportRepo(monthId) {
   `;
 
   return await executeQuery(query, [parsedMonthId, parsedMonthId]);
+}
+
+
+// opening + purchase qty
+export async function getAvailableStockRepo(monthId,categoryId){
+  const query = `SELECT msd.id AS monthly_stock_id,msd.opening_qty,COALESCE(SUM(p.quantity),0) AS total_purchased FROM monthly_stock_data msd LEFT JOIN purchases p ON msd.id = p.monthly_stock_id AND p.category_id = ? WHERE msd.month_id = ? AND msd.category_id = ? GROUP BY msd.id,msd.opening_qty`;
+  const result = await executeQuery(query, [categoryId,monthId,categoryId]);
+  return result[0] || {monthly_stock_id:null,opening_qty:0,total_purchased:0}
+}
+
+// closing qty
+export async function updateClosingQty(monthlyStockId, closingQty) {
+  const query = `UPDATE monthly_stock_data SET closing_qty = ? WHERE id = ?`;
+  return await executeQuery(query, [closingQty, monthlyStockId]);
 }

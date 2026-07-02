@@ -247,27 +247,46 @@ export default function StockTable({
                         <td className="px-3 py-2 text-center border-r border-gray-200 font-semibold text-red-600 bg-yellow-50">
                           {calculateTotalPurchase(product)}
                         </td>
-                        <td className="px-3 py-2 text-center border-r border-gray-200">
+                        {/* 1st Week */}
+                        <td
+                          className={`px-3 py-2 text-center border-r border-gray-200 ${product.checked_week_1 === 1 ? "bg-green-200" : ""}`}
+                        >
                           {product.used_qty_1st_week ||
                             product.usedQty1stWeek ||
                             0}
                         </td>
-                        <td className="px-3 py-2 text-center border-r border-gray-200">
+
+                        {/* 2nd Week */}
+                        <td
+                          className={`px-3 py-2 text-center border-r border-gray-200 ${product.checked_week_2 === 1 ? "bg-green-200" : ""}`}
+                        >
                           {product.used_qty_2nd_week ||
                             product.usedQty2ndWeek ||
                             0}
                         </td>
-                        <td className="px-3 py-2 text-center border-r border-gray-200">
+
+                        {/* 3rd Week */}
+                        <td
+                          className={`px-3 py-2 text-center border-r border-gray-200 ${product.checked_week_3 === 1 ? "bg-green-200" : ""}`}
+                        >
                           {product.used_qty_3rd_week ||
                             product.usedQty3rdWeek ||
                             0}
                         </td>
-                        <td className="px-3 py-2 text-center border-r border-gray-200">
+
+                        {/* 4th Week */}
+                        <td
+                          className={`px-3 py-2 text-center border-r border-gray-200 ${product.checked_week_4 === 1 ? "bg-green-200" : ""}`}
+                        >
                           {product.used_qty_4th_week ||
                             product.usedQty4thWeek ||
                             0}
                         </td>
-                        <td className="px-3 py-2 text-center border-r border-gray-200">
+
+                        {/* 5th Week */}
+                        <td
+                          className={`px-3 py-2 text-center border-r border-gray-200 ${product.checked_week_5 === 1 ? "bg-green-200" : ""}`}
+                        >
                           {product.used_qty_5th_week ||
                             product.usedQty5thWeek ||
                             0}
