@@ -79,6 +79,7 @@ export async function getRawStockReportRepo(monthId) {
       m.month_id,
       m.category_id,
       m.opening_qty,
+      m.closing_qty,
       c.name AS item_name,     
       c.minimum_threshold,
       c.parent_id,
