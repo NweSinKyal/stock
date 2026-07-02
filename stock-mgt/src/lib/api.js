@@ -1,25 +1,8 @@
 import { toast } from "sonner";
 
-async function getAuthToken() {
-  if (typeof window === "undefined") {
-    const { cookies } = await import("next/headers");
-    const cookieStore = await cookies();
-    return cookieStore.get("auth-token")?.value || null;
-  } else {
-    return (
-      document.cookie
-        .split("; ")
-        .find((row) => row.startsWith("auth-token="))
-        ?.split("=")[1] || null
-    );
-  }
-}
 async function request(url, options = {}) {
-  const token = await getAuthToken();
-
   const headers = {
     "Content-Type": "application/json",
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...options.headers,
   };
 
@@ -37,9 +20,10 @@ async function request(url, options = {}) {
     }
     return new Promise(() => {});
   }
+
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
-    throw new Error(JSON.stringify(data));
+    throw new Error(data.error || data.message || JSON.stringify(data));
   }
 
   return res.json();
@@ -52,16 +36,6 @@ export async function loginUser(data) {
   });
 }
 
-export async function getUsers() {
-  return request("/api/users");
-}
-
-export async function createUser(data) {
-  return request("/api/users", {
-    method: "POST",
-    body: JSON.stringify(data),
-  });
-}
 export async function changePassword(data) {
   return request("/api/auth/change-password", {
     method: "POST",
@@ -136,14 +110,23 @@ export const mapCategoryFromAPI = (item) => ({
   remark: item.remark,
   minQuantity: item.minimum_threshold,
 });
-// delete users
+export async function getUsers() {
+  return request("/api/users");
+}
+
+export async function createUser(data) {
+  return request("/api/users", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
 export async function deleteUser(id) {
   return request(`/api/users/${id}`, {
     method: "DELETE",
   });
 }
 
-//update user
 export async function updateUser(id, updateData) {
   return request(`/api/users/${id}`, {
     method: "PUT",
@@ -151,7 +134,38 @@ export async function updateUser(id, updateData) {
   });
 }
 
-//search user
 export async function searchUsers(searchQuery) {
   return request(`/api/users?search=${encodeURIComponent(searchQuery)}`);
+}
+
+export async function getMonths() {
+  return request("/api/stock/months");
+}
+
+export async function createMonth(data) {
+  return request("/api/stock/months", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function getProducts(year, month) {
+  return request(`/api/stock/products?year=${year}&month=${month}`);
+}
+
+export async function getCategories() {
+  return request("/api/stock/categories");
+}
+
+/**
+ * @param {string|number} monthId
+ */
+export async function getMonthlyStockProducts(monthId) {
+  const result = await request(`/api/stock/monthly/${monthId}`);
+
+  if (Array.isArray(result)) return result;
+  if (result && Array.isArray(result.data)) return result.data;
+  if (result && Array.isArray(result.products)) return result.products;
+
+  return [];
 }
