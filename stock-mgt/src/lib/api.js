@@ -86,7 +86,9 @@ export async function updateCategory(id, categoryData) {
 
   const result = await res.json();
   if (!res.ok) {
-    throw new Error(result.error?.message || result.message || "Failed to update category");
+    throw new Error(
+      result.error?.message || result.message || "Failed to update category",
+    );
   }
   return result;
 }
@@ -138,8 +140,8 @@ export async function searchUsers(searchQuery) {
   return request(`/api/users?search=${encodeURIComponent(searchQuery)}`);
 }
 
-export async function getMonths() {
-  return request("/api/stock/months");
+export async function getMonths(signal) {
+  return request("/api/stock/months", { signal });
 }
 
 export async function createMonth(data) {
@@ -164,4 +166,22 @@ export async function getMonthlyStockProducts(monthId) {
   if (result && Array.isArray(result.products)) return result.products;
 
   return [];
+}
+
+export async function deleteItem(targetId) {
+  const response = await fetch(`/api/stock/delete`, {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      categoryId: targetId,
+    }),
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.error || "Failed");
+  }
+
+  return result;
 }
