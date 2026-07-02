@@ -1,142 +1,156 @@
-import { authorizeRequest } from "@/lib/utils/auth";
-import { stockRepository } from "@/repositories/stock.repo";
+import {
+  getMonthsRepo,
+  createMonthRepo,
+  getMonthByPeriodRepo,
+  getRawStockReportRepo,
+  getActiveStockFromMonthRepo,
+  batchInsertNewMonthStockRepo,
+} from "@/repositories/stock.repo";
+import { AppError } from "@/lib/errors";
 
-export class StockService {
-  constructor(request) {
-    this.currentUser = authorizeRequest(request);
-  }
-  async getYears() {
-    return await stockRepository.getStockYear();
-  }
-
-  async getMonths(year) {
-    if (!year) throw new Error("Year parameter is required");
-    return await stockRepository.getMonthByYear(year);
-  }
-
-  async getMonthlyStockTable(monthId) {
-    const monthData = await stockRepository.getMonthDataById(monthId);
-
-    const { year: targetYear, month: targetMonth } = monthData;
-
-    const today = new Date();
-    const currentYear = today.getFullYear();
-    const currentMonth = today.getMonth() + 1;
-
-    const prevMonth = currentMonth === 1 ? 12 : currentMonth - 1;
-    const prevYear = currentMonth === 1 ? currentYear - 1 : currentYear;
-
-    const isCurrentMonth =
-      targetYear === currentYear && targetMonth === currentMonth;
-    const isPreviousMonth =
-      targetYear === prevYear && targetMonth === prevMonth;
-
-    const categories = await stockRepository.getCategory(monthId);
-    const purchases = await stockRepository.getPurchases(
-      targetYear,
-      targetMonth,
+export async function getAllMonths() {
+  try {
+    const months = await getMonthsRepo();
+    return months;
+  } catch (error) {
+    throw new AppError(
+      error.message || "Failed to retrieve month records",
+      500,
     );
-    const weeklychecks = await stockRepository.getWeeklyUse(monthId);
-    const currentMonthlyData =
-      await stockRepository.getMonthlyStockRecords(monthId);
-    const parentMap = {};
-    const productTracker = {};
-
-    categories.forEach((row) => {
-      if (!parentMap[row.parent_id]) {
-        parentMap[row.parent_id] = {
-          id: row.parent_id,
-          name: row.parent_category,
-          products: [],
-        };
-      }
-
-      const newProduct = {
-        id: row.sub_category_id,
-        itemDescription: row.sub_category,
-        price: 0,
-        openingQty: 0,
-        p1: 0,
-        p2: 0,
-        p3: 0,
-        totalP: 0,
-        w1: 0,
-        w2: 0,
-        w3: 0,
-        w4: 0,
-        w5: 0,
-        totalU: 0,
-        closing: 0,
-        purchaseCount: 0,
-      };
-
-      parentMap[row.parent_id].products.push(newProduct);
-      productTracker[row.sub_category_id] = newProduct;
-    });
-
-    purchases.forEach((purchase) => {
-      const product = productTracker[purchase.category_id];
-      if (product) {
-        product.purchaseCount += 1;
-        const qty = parseFloat(purchase.quantity) || 0;
-
-        if (product.purchaseCount === 1) {
-          product.p1 = qty;
-        } else if (product.purchaseCount === 2) {
-          product.p2 = qty;
-        } else if (product.purchaseCount === 3) {
-          product.p3 = qty;
-        }
-
-        product.price += parseFloat(purchase.purchase_price) || 0;
-        product.totalP += qty;
-      }
-    });
-
-    weeklychecks.forEach((check) => {
-      const product = productTracker[check.sub_category_id];
-
-      if (product) {
-        product.w1 = parseInt(check.used_qty_1st_week, 10) || 0;
-        product.w2 = parseInt(check.used_qty_2nd_week, 10) || 0;
-        product.w3 = parseInt(check.used_qty_3rd_week, 10) || 0;
-        product.w4 = parseInt(check.used_qty_4th_week, 10) || 0;
-        product.w5 = parseInt(check.used_qty_5th_week, 10) || 0;
-        product.totalU =
-          product.w1 + product.w2 + product.w3 + product.w4 + product.w5;
-      }
-    });
-
-    currentMonthlyData.forEach((row) => {
-      const product = productTracker[row.sub_category_id];
-      if (product) {
-        product.openingQty = row.opening_qty || 0;
-        product.closing = row.closing_qty || 0;
-      }
-    });
-
-    Object.values(productTracker).forEach((product) => {
-      delete product.purchaseCount;
-    });
-
-    return {
-      targetYear,
-      targetMonth,
-      tableData: Object.values(parentMap),
-      permissions: {
-        canAdd: isCurrentMonth,
-        canDelete: isCurrentMonth,
-        canEdit: isCurrentMonth || isPreviousMonth,
-      },
-    };
-  }
-
-  async deleteStock(monthId, categoryId) {
-    const success = await stockRepository.delete(monthId, categoryId);
-    if (!success) {
-      throw new Error("No Record to delete");
-    }
-
-    return { message: "Record Deleted" };
   }
 }
+
+/**
+ * @param {Object} data - Contains { month, year }
+ */
+export async function createMonth(data) {
+  const { month, year, createdBy } = data;
+
+  if (!month || !year) {
+    throw new AppError("Month and Year are required fields.", 400);
+  }
+
+  const parsedMonth = Number(month);
+  if (isNaN(parsedMonth) || parsedMonth < 1 || parsedMonth > 12) {
+    throw new AppError(
+      "Invalid month value. Must be between 1 and 12.",
+      400,
+      "month",
+    );
+  }
+
+  const existingMonth = await getMonthByPeriodRepo(parsedMonth, year);
+  if (existingMonth) {
+    throw new AppError("This month and year already exists.", 400, "month");
+  }
+
+  try {
+    const resultId = await createMonthRepo({ month: parsedMonth, year });
+
+    let prevMonth = parsedMonth - 1;
+    let prevYear = Number(year);
+
+    if (prevMonth === 0) {
+      prevMonth = 12;
+      prevYear = prevYear - 1;
+    }
+
+    const previousMonthRecord = await getMonthByPeriodRepo(prevMonth, prevYear);
+
+    if (previousMonthRecord && previousMonthRecord.id) {
+      const previousStocks = await getActiveStockFromMonthRepo(
+        previousMonthRecord.id,
+      );
+
+      if (previousStocks && previousStocks.length > 0) {
+        const carryOverRecords = previousStocks.map((stock) => ({
+          newMonthId: resultId,
+          category_id: stock.category_id,
+          closing_qty: stock.closing_qty,
+          created_by: createdBy || stock.created_by,
+        }));
+
+        await batchInsertNewMonthStockRepo(carryOverRecords);
+      }
+    }
+
+    return {
+      id: resultId,
+      message:
+        "Month created and previous stock balance carried over successfully.",
+    };
+  } catch (error) {
+    if (error.code === "ER_DUP_ENTRY") {
+      throw new AppError("This month and year already exists.", 400, "month");
+    }
+    throw new AppError(
+      error.message || "Failed to create a new month record.",
+      500,
+    );
+  }
+}
+
+export async function getStockReportByMonth(monthId) {
+  if (!monthId) {
+    throw new AppError("Month ID is required.", 400);
+  }
+
+  try {
+    const rawRows = await getRawStockReportRepo(monthId);
+
+    const calculatedItems = rawRows.map((row) => {
+      const purchaseQty1st = Number(row.purchase_qty_1st || 0);
+      const purchaseQty2nd = Number(row.purchase_qty_2nd || 0);
+      const purchaseQty3rd = Number(row.purchase_qty_3rd || 0);
+      const totalPrice = Number(row.total_discount_price || 0);
+
+      const openingQty = Number(row.opening_qty || 0);
+      const totalPurchase = purchaseQty1st + purchaseQty2nd + purchaseQty3rd;
+
+      const used1 = Number(row.used_qty_1st_week || 0);
+      const used2 = Number(row.used_qty_2nd_week || 0);
+      const used3 = Number(row.used_qty_3rd_week || 0);
+      const used4 = Number(row.used_qty_4th_week || 0);
+      const used5 = Number(row.used_qty_5th_week || 0);
+
+      const totalUsed = used1 + used2 + used3 + used4 + used5;
+      const closingQty = Number(row.closing_qty || 0);
+
+      return {
+        id: row.monthly_stock_id,
+        monthlyStockId: row.monthly_stock_id,
+        categoryId: row.category_id,
+        itemName: row.item_name,
+        parentId: row.parent_id,
+        parentName: row.parent_category_name || null,
+        price: totalPrice,
+        openingQty: openingQty,
+        purchaseQty1st,
+        purchaseQty2nd,
+        purchaseQty3rd,
+        totalPurchase,
+        usedQty1stWeek: used1,
+        usedQty2ndWeek: used2,
+        usedQty3rdWeek: used3,
+        usedQty4thWeek: used4,
+        usedQty5thWeek: used5,
+        totalUsed,
+        closingQty,
+        minimumThreshold: row.minimum_threshold,
+      };
+    });
+
+    return calculatedItems;
+  } catch (error) {
+    throw new AppError(
+      error.message || "Failed to process stock report data.",
+      500,
+    );
+  }
+}
+
+export const monthService = {
+  getAllMonths,
+  createMonth,
+  getStockReportByMonth,
+};

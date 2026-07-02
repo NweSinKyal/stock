@@ -38,19 +38,20 @@ export default function UserListPage() {
   };
   useEffect(() => {
     if (!isLoading && authUser) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       fetchUsers();
     }
   }, [isLoading, authUser]);
 
   const handleSearch = async () => {
-    // setLoading(true);
+    //setLoading(true);
     try {
       const data = await searchUsers(searchQuery);
       setUsers(data);
     } catch (err) {
       setError(err.message);
     } finally {
-      // setLoading(false);
+      //setLoading(false);
     }
   };
 
