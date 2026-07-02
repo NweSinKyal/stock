@@ -99,8 +99,7 @@ INSERT INTO monthly_stock_data (month_id, category_id, opening_qty, closing_qty,
 (19, 5,  0, 0, 1),   
 (19, 7,  5, 8, 1),   
 (19, 8,  11, 14, 1), 
-(19, 10, 14, 12, 1), 
-(19, 11, 15, 20, 1); 
+(19, 10, 14, 12, 1);
  
 -- 5. SEED WEEKLY STOCK CHECKS (Used quantities per week)
 INSERT INTO weekly_stock_check (month_id, category_id, used_qty_1st_week, used_qty_2nd_week, used_qty_3rd_week, used_qty_4th_week, used_qty_5th_week, checked_week_1, checked_week_2, checked_week_3, checked_week_4, checked_week_5, created_by) VALUES
@@ -152,8 +151,7 @@ INSERT INTO weekly_stock_check (month_id, category_id, used_qty_1st_week, used_q
 (19, 5,  0, 0, 0, 0, 0, TRUE, FALSE, FALSE, FALSE, FALSE, 1),
 (19, 7,  1, 0, 1, 0, 0, TRUE, TRUE, TRUE, TRUE, FALSE, 1),
 (19, 8,  2, 1, 1, 2, 0, TRUE, TRUE, TRUE, TRUE, FALSE, 1),
-(19, 10, 3, 2, 4, 1, 1, TRUE, TRUE, TRUE, TRUE, TRUE,  1),
-(19, 11, 1, 1, 0, 1, 0, TRUE, TRUE, TRUE, TRUE, FALSE, 1);
+(19, 10, 3, 2, 4, 1, 1, TRUE, TRUE, TRUE, TRUE, TRUE,  1);
  
 -- 6. SEED PURCHASES (Up to 3 purchases per category)
 INSERT INTO purchases (monthly_stock_id, category_id, purchase_date, quantity, purchase_price, discount_price, quantity_per_unit, unit_price, discount_amount, created_by) VALUES
@@ -202,5 +200,4 @@ INSERT INTO purchases (monthly_stock_id, category_id, purchase_date, quantity, p
 (34, 10, '2026-05-06', 12, 180000.00, 0.00, 1, 15000.00, 0.00, 1),
 -- July 2026 purchases (monthly_stock_id: 36-43)
 (40, 7,  '2026-07-10', 4, 22000000.00, 0.00, 1, 5500000.00, 0.00, 1),
-(41, 8,  '2026-07-12', 5, 300000.00, 0.00, 1, 60000.00, 0.00, 1),
-(43, 11, '2026-07-18', 6, 102000.00, 2000.00, 1, 17000.00, 2000.00, 1);
+(41, 8,  '2026-07-12', 5, 300000.00, 0.00, 1, 60000.00, 0.00, 1);

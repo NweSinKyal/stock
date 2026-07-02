@@ -13,8 +13,18 @@ import { useState, useMemo, useEffect } from "react";
 import { getCategories, getAllPurchases } from "@/lib/api";
 
 const MONTH_NAMES = [
-  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
 ];
 
 function getMonthKey(year, month) {
@@ -26,7 +36,7 @@ function getMonthLabel(year, month) {
 }
 
 function parseDate(dateStr) {
-  const parts = dateStr.split('-');
+  const parts = dateStr.split("-");
   return { year: parseInt(parts[0]), month: parseInt(parts[1]) };
 }
 
@@ -68,42 +78,44 @@ export default function PurchasesPage() {
   }, []);
 
   async function loadData() {
-  try {
-    setLoading(true);
-    setError("");
-    
-    const [purchasesEnvelope, categoriesEnvelope] = await Promise.all([
-      getAllPurchases(),
-      getCategories(),
-    ]);
+    try {
+      setLoading(true);
+      setError("");
 
-    const rawPurchases = purchasesEnvelope?.success ? purchasesEnvelope.data : [];
-    const rawCategories = categoriesEnvelope?.success ? categoriesEnvelope.data : [];
+      const [purchasesEnvelope, categoriesEnvelope] = await Promise.all([
+        getAllPurchases(),
+        getCategories(),
+      ]);
 
-    
-    const formattedPurchases = rawPurchases.map((p) => {
-      const raw = p;
-      return {
-        ...p,
-        id: String(p.id),
-        quantity: Number(p.quantity),
-        purchase_price: Number(raw.purchase_price ?? 0),
-        unit_price: Number(p.unit_price),
-        quantity_per_unit: Number(p.quantity_per_unit),
-        discount_amount: Number(p.discount_amount),
-        discount_price: Number(raw.discount_price ?? 0),
-        category_id: Number(p.category_id),
-      };
-    });
-    setPurchases(formattedPurchases);
-    setCategories(rawCategories);
+      const rawPurchases = purchasesEnvelope?.success
+        ? purchasesEnvelope.data
+        : [];
+      const rawCategories = categoriesEnvelope?.success
+        ? categoriesEnvelope.data
+        : [];
 
-  } catch (err) {
-    setError(err.message || "Failed to load data");
-  } finally {
-    setLoading(false);
+      const formattedPurchases = rawPurchases.map((p) => {
+        const raw = p;
+        return {
+          ...p,
+          id: String(p.id),
+          quantity: Number(p.quantity),
+          purchase_price: Number(raw.purchase_price ?? 0),
+          unit_price: Number(p.unit_price),
+          quantity_per_unit: Number(p.quantity_per_unit),
+          discount_amount: Number(p.discount_amount),
+          discount_price: Number(raw.discount_price ?? 0),
+          category_id: Number(p.category_id),
+        };
+      });
+      setPurchases(formattedPurchases);
+      setCategories(rawCategories);
+    } catch (err) {
+      setError(err.message || "Failed to load data");
+    } finally {
+      setLoading(false);
+    }
   }
-}
 
   const categoryTree = useMemo(
     () => buildCategoryTree(categories),
@@ -120,7 +132,9 @@ export default function PurchasesPage() {
 
   const subCategories = useMemo(() => {
     if (!selectedParentCategory) return [];
-    const parent = categoryTree.find((c) => String(c.id) === selectedParentCategory);
+    const parent = categoryTree.find(
+      (c) => String(c.id) === selectedParentCategory,
+    );
     return parent?.children || [];
   }, [categoryTree, selectedParentCategory]);
 
@@ -137,17 +151,14 @@ export default function PurchasesPage() {
         if (!allSubCategoryIds.has(p.category_id)) return true;
         return childIds.includes(p.category_id);
       });
-      console.log("2. After Parent Category Filter:", result.length);
     }
     if (selectedCategory) {
       result = result.filter((p) => p.category_id === Number(selectedCategory));
-      console.log("3. After Sub Category Filter:", result.length);
     }
     const currentMonthKey = getMonthKey(
       new Date().getFullYear(),
       new Date().getMonth() + 1,
     );
-    console.log("Target Current Month Key:", currentMonthKey);
     result = result.filter((p) => {
       const { year, month } = parseDate(p.purchase_date);
       return getMonthKey(year, month) === currentMonthKey;
@@ -173,13 +184,18 @@ export default function PurchasesPage() {
       const { year, month } = parseDate(p.purchase_date);
       monthSet.add(getMonthKey(year, month));
     });
-    return Array.from(monthSet).sort().map((key) => {
-      const [y, m] = key.split("-").map(Number);
-      return { key, year: y, month: m, label: getMonthLabel(y, m) };
-    });
+    return Array.from(monthSet)
+      .sort()
+      .map((key) => {
+        const [y, m] = key.split("-").map(Number);
+        return { key, year: y, month: m, label: getMonthLabel(y, m) };
+      });
   }, [purchases]);
 
-  const currentMonthKey = getMonthKey(new Date().getFullYear(), new Date().getMonth() + 1);
+  const currentMonthKey = getMonthKey(
+    new Date().getFullYear(),
+    new Date().getMonth() + 1,
+  );
 
   const comparisonMonths = useMemo(() => {
     const months = [];
@@ -202,7 +218,9 @@ export default function PurchasesPage() {
     let base = purchases;
     if (selectedParentCategory) {
       const parentNum = Number(selectedParentCategory);
-      const parent = categoryTree.find((c) => String(c.id) === selectedParentCategory);
+      const parent = categoryTree.find(
+        (c) => String(c.id) === selectedParentCategory,
+      );
       const childIds = parent?.children?.map((c) => c.id) || [];
       base = base.filter((p) => {
         if (p.category_id === parentNum) return true;
@@ -235,11 +253,27 @@ export default function PurchasesPage() {
         return {
           label: m.label,
           quantity: monthItems.reduce((s, i) => s + i.quantity, 0),
-          quantity_per_unit: monthItems.reduce((s, i) => s + i.quantity_per_unit, 0),
-          unit_price: monthItems.length > 0
-            ? monthItems.reduce((s, i) => s + calculateUnitPrice(i.quantity, i.quantity_per_unit, i.discount_price), 0) / monthItems.length
-            : 0,
-          discount_amount: monthItems.reduce((s, i) => s + i.discount_amount, 0),
+          quantity_per_unit: monthItems.reduce(
+            (s, i) => s + i.quantity_per_unit,
+            0,
+          ),
+          unit_price:
+            monthItems.length > 0
+              ? monthItems.reduce(
+                  (s, i) =>
+                    s +
+                    calculateUnitPrice(
+                      i.quantity,
+                      i.quantity_per_unit,
+                      i.discount_price,
+                    ),
+                  0,
+                ) / monthItems.length
+              : 0,
+          discount_amount: monthItems.reduce(
+            (s, i) => s + i.discount_amount,
+            0,
+          ),
           total_price: monthItems.reduce((s, i) => s + i.discount_price, 0),
         };
       });
@@ -247,16 +281,40 @@ export default function PurchasesPage() {
     });
 
     return rows.sort((a, b) => a.categoryName.localeCompare(b.categoryName));
-  }, [isComparisonMode, comparisonMonths, purchases, selectedCategory, selectedParentCategory, categoryTree, allSubCategoryIds]);
+  }, [
+    isComparisonMode,
+    comparisonMonths,
+    purchases,
+    selectedCategory,
+    selectedParentCategory,
+    categoryTree,
+    allSubCategoryIds,
+  ]);
 
   const stats = useMemo(() => {
     const visiblePurchases = isComparisonMode ? purchases : flatPurchases;
     const totalPurchases = visiblePurchases.length;
-    const totalValue = visiblePurchases.reduce((sum, p) => sum + p.discount_price, 0);
-    const totalQuantity = visiblePurchases.reduce((sum, p) => sum + p.quantity, 0);
-    const avgPrice = visiblePurchases.length > 0
-      ? visiblePurchases.reduce((sum, p) => sum + calculateUnitPrice(p.quantity, p.quantity_per_unit, p.discount_price), 0) / visiblePurchases.length
-      : 0;
+    const totalValue = visiblePurchases.reduce(
+      (sum, p) => sum + p.discount_price,
+      0,
+    );
+    const totalQuantity = visiblePurchases.reduce(
+      (sum, p) => sum + p.quantity,
+      0,
+    );
+    const avgPrice =
+      visiblePurchases.length > 0
+        ? visiblePurchases.reduce(
+            (sum, p) =>
+              sum +
+              calculateUnitPrice(
+                p.quantity,
+                p.quantity_per_unit,
+                p.discount_price,
+              ),
+            0,
+          ) / visiblePurchases.length
+        : 0;
     return { totalPurchases, totalValue, totalQuantity, avgPrice };
   }, [purchases, flatPurchases, isComparisonMode]);
 
@@ -309,7 +367,7 @@ export default function PurchasesPage() {
               <div>
                 <p className="text-sm text-gray-500">Total Value</p>
                 <p className="text-xl sm:text-2xl font-bold text-gray-900 whitespace-nowrap">
-                  2,500 Kyats
+                  {Math.round(stats.totalValue).toLocaleString()} kyats
                 </p>
               </div>
             </div>
@@ -324,7 +382,7 @@ export default function PurchasesPage() {
               <div>
                 <p className="text-sm text-gray-500">Total Quantity</p>
                 <p className="text-xl sm:text-2xl font-bold text-gray-900">
-                  450
+                  {stats.totalQuantity}
                 </p>
               </div>
             </div>
@@ -366,13 +424,21 @@ export default function PurchasesPage() {
                 Sub Category
               </label>
 
-              <select value={selectedCategory}
+              <select
+                value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
                 className="px-3 py-2 text-sm text-gray-900 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white min-w-[200px]"
-                disabled={!selectedParentCategory}>
-                <option value="">{selectedParentCategory ? "All Sub Categories" : "Select category first"}</option>
+                disabled={!selectedParentCategory}
+              >
+                <option value="">
+                  {selectedParentCategory
+                    ? "All Sub Categories"
+                    : "Select category first"}
+                </option>
                 {subCategories.map((c) => (
-                  <option key={c.id} value={String(c.id)}>{c.name}</option>
+                  <option key={c.id} value={String(c.id)}>
+                    {c.name}
+                  </option>
                 ))}
               </select>
             </div>
@@ -383,13 +449,31 @@ export default function PurchasesPage() {
                 <span>Compare with Current Month</span>
               </div>
 
-              <select className="px-3 cursor-pointer py-2 text-sm text-gray-900 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white min-w-[200px]">
-                <option>Select Month</option>
+              <select
+                value={selectedCompareMonth}
+                onChange={(e) => setSelectedCompareMonth(e.target.value)}
+                className="px-3 cursor-pointer py-2 text-sm text-gray-900 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white min-w-[200px]"
+              >
+                <option value="">Select Month</option>
+                {availableMonths
+                  .filter((m) => m.key !== currentMonthKey)
+                  .map((m) => (
+                    <option key={m.key} value={m.key}>
+                      {m.label}
+                    </option>
+                  ))}
               </select>
             </div>
 
             <div className="flex items-end">
-              <button className="w-full cursor-pointer xl:w-auto px-4 py-2 bg-slate-600 text-white text-sm font-medium shadow-blue-500/10 hover:bg-slate-800 transition-colors focus:outline-none rounded-lg">
+              <button
+                onClick={() => {
+                  setSelectedParentCategory("");
+                  setSelectedCategory("");
+                  setSelectedCompareMonth("");
+                }}
+                className="w-full cursor-pointer xl:w-auto px-4 py-2 bg-slate-600 text-white text-sm font-medium shadow-blue-500/10 hover:bg-slate-800 transition-colors focus:outline-none rounded-lg"
+              >
                 Reset Filters
               </button>
             </div>
@@ -452,13 +536,13 @@ export default function PurchasesPage() {
                           {Math.round(m.quantity_per_unit)}
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-700 text-right whitespace-nowrap">
-                          {m.unit_price.toFixed(2)} kyts
+                          {m.unit_price.toFixed(2)} MMK
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-700 text-right whitespace-nowrap">
-                          {Math.round(m.discount_amount).toLocaleString()} kyts
+                          {Math.round(m.discount_amount).toLocaleString()} MMK
                         </td>
                         <td className="px-4 py-3 text-sm font-semibold text-gray-900 text-right whitespace-nowrap">
-                          {Math.round(m.total_price).toLocaleString()} kyts
+                          {Math.round(m.total_price).toLocaleString()} MMK
                         </td>
                       </tr>
                     )),
@@ -512,38 +596,52 @@ export default function PurchasesPage() {
                 </thead>
 
                 <tbody className="divide-y divide-gray-200">
-                  <tr className="hover:bg-gray-50 transition-colors">
-                    <td className="px-4 sm:px-6 py-4">
-                      <div className="flex items-center gap-2 text-sm text-gray-700 whitespace-nowrap">
-                        <CalendarDays className="w-4 h-4 text-gray-400 flex-shrink-0" />
-                        06/25/2026
-                      </div>
-                    </td>
+                  {flatPurchases.map((purchase) => (
+                    <tr
+                      key={purchase.id}
+                      className="hover:bg-gray-50 transition-colors"
+                    >
+                      <td className="px-4 sm:px-6 py-4">
+                        <div className="flex items-center gap-2 text-sm text-gray-700 whitespace-nowrap">
+                          <CalendarDays className="w-4 h-4 text-gray-400 shrink-0" />
+                          {new Date(
+                            purchase.purchase_date,
+                          ).toLocaleDateString()}
+                        </div>
+                      </td>
 
-                    <td className="px-4 sm:px-6 py-4 text-sm text-gray-700 whitespace-nowrap">
-                      10
-                    </td>
+                      <td className="px-4 sm:px-6 py-4 text-sm text-gray-700 whitespace-nowrap">
+                        {purchase.categoryName}
+                      </td>
 
-                    <td className="px-4 sm:px-6 py-4 text-sm text-gray-700 text-right whitespace-nowrap">
-                      2
-                    </td>
+                      <td className="px-4 sm:px-6 py-4 text-sm text-gray-700 text-right whitespace-nowrap">
+                        {purchase.quantity}
+                      </td>
 
-                    <td className="px-4 sm:px-6 py-4 text-sm text-gray-700 text-right whitespace-nowrap">
-                      500 Kyats
-                    </td>
+                      <td className="px-4 sm:px-6 py-4 text-sm text-gray-700 text-right whitespace-nowrap">
+                        {purchase.quantity_per_unit}
+                      </td>
 
-                    <td className="px-4 sm:px-6 py-4 text-sm text-gray-700 text-right whitespace-nowrap">
-                      5,000 Kyats
-                    </td>
+                      <td className="px-4 sm:px-6 py-4 text-sm text-gray-700 text-right whitespace-nowrap">
+                        {calculateUnitPrice(
+                          purchase.quantity,
+                          purchase.quantity_per_unit,
+                          purchase.discount_price,
+                        ).toFixed(2)}{" "}
+                        MMK
+                      </td>
 
-                    <td className="px-4 sm:px-6 py-4 text-sm text-gray-700 text-right whitespace-nowrap">
-                      500 Kyats
-                    </td>
+                      <td className="px-4 sm:px-6 py-4 text-sm text-gray-700 text-right whitespace-nowrap">
+                        {Math.round(purchase.discount_price).toLocaleString()}{" "}
+                        MMK
+                      </td>
 
-                    <td className="px-4 sm:px-6 py-4 text-sm text-gray-700 text-right whitespace-nowrap">
-                      501 Kyats
-                    </td>
-                  </tr>
+                      <td className="px-4 sm:px-6 py-4 text-sm text-gray-700 text-right whitespace-nowrap">
+                        {Math.round(purchase.discount_amount).toLocaleString()}{" "}
+                        MMK
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
