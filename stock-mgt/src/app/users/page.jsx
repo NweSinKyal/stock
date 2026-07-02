@@ -44,14 +44,14 @@ export default function UserListPage() {
   }, [isLoading, authUser]);
 
   const handleSearch = async () => {
-    // setLoading(true);
+    //setLoading(true);
     try {
       const data = await searchUsers(searchQuery);
       setUsers(data);
     } catch (err) {
       setError(err.message);
     } finally {
-      // setLoading(false);
+      //setLoading(false);
     }
   };
 
