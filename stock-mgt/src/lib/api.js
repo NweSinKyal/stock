@@ -86,7 +86,9 @@ export async function updateCategory(id, categoryData) {
 
   const result = await res.json();
   if (!res.ok) {
-    throw new Error(result.error?.message || result.message || "Failed to update category");
+    throw new Error(
+      result.error?.message || result.message || "Failed to update category",
+    );
   }
   return result;
 }
@@ -166,11 +168,6 @@ export async function getMonthlyStockProducts(monthId) {
   return [];
 }
 
-export async function getPurchases() {
-  const res = await fetch("/api/purchase", { method: "GET", cache: 'no-store' });
-  if (!res.ok) {
-    const errData = await res.json().catch(() => ({}));
-    throw new Error(errData.message || "Failed to load purchases.");
-  }
-  return res.json();
+export async function getAllPurchases() {
+  return request("/api/purchases");
 }

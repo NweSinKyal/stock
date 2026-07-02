@@ -10,7 +10,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { useState, useMemo, useEffect } from "react";
-import { getCategories, getPurchases } from "@/lib/api";
+import { getCategories, getAllPurchases } from "@/lib/api";
 
 const MONTH_NAMES = [
   "Jan", "Feb", "Mar", "Apr", "May", "Jun",
@@ -72,7 +72,7 @@ export default function PurchasesPage() {
       setLoading(true);
       setError("");
       const [purchasesData, categoriesData] = await Promise.all([
-        getPurchases(),
+        getAllPurchases(),
         getCategories(),
       ]);
       setPurchases(
@@ -341,7 +341,7 @@ export default function PurchasesPage() {
                   setSelectedParentCategory(e.target.value);
                   setSelectedCategory("");
                 }}
-                className="px-3 py-2 text-sm text-gray-900 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white min-w-[200px]"
+                className="px-3 cursor-pointer py-2 text-sm text-gray-900 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white min-w-[200px]"
               >
                 <option value="">All Categories</option>
                 {categoryTree.map((c) => (
@@ -357,7 +357,7 @@ export default function PurchasesPage() {
                 Sub Category
               </label>
 
-              <select className="px-3 py-2 text-sm text-gray-900 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white min-w-[200px]">
+              <select className="px-3 cursor-pointer py-2 text-sm text-gray-900 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white min-w-[200px]">
                 <option>All Sub Categories</option>
               </select>
             </div>
@@ -368,7 +368,7 @@ export default function PurchasesPage() {
                 <span>Compare with Current Month</span>
               </div>
 
-              <select className="px-3 py-2 text-sm text-gray-900 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white min-w-[200px]">
+              <select className="px-3 cursor-pointer py-2 text-sm text-gray-900 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white min-w-[200px]">
                 <option>Select Month</option>
               </select>
             </div>
