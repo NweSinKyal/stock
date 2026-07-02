@@ -68,36 +68,42 @@ export default function PurchasesPage() {
   }, []);
 
   async function loadData() {
-    try {
-      setLoading(true);
-      setError("");
-      const [purchasesData, categoriesData] = await Promise.all([
-        getAllPurchases(),
-        getCategories(),
-      ]);
-      setPurchases(
-        purchasesData.map((p) => {
-          const raw = p;
-          return {
-            ...p,
-            id: String(p.id),
-            quantity: Number(p.quantity),
-            purchase_price: Number(raw.purchase_price ?? 0),
-            unit_price: Number(p.unit_price),
-            quantity_per_unit: Number(p.quantity_per_unit),
-            discount_amount: Number(p.discount_amount),
-            discount_price: Number(raw.discount_price ?? 0),
-            category_id: Number(p.category_id),
-          };
-        }),
-      );
-      setCategories(categoriesData);
-    } catch (err) {
-      setError(err.message || "Failed to load data");
-    } finally {
-      setLoading(false);
-    }
+  try {
+    setLoading(true);
+    setError("");
+    
+    const [purchasesEnvelope, categoriesEnvelope] = await Promise.all([
+      getAllPurchases(),
+      getCategories(),
+    ]);
+
+    const rawPurchases = purchasesEnvelope?.success ? purchasesEnvelope.data : [];
+    const rawCategories = categoriesEnvelope?.success ? categoriesEnvelope.data : [];
+
+    
+    const formattedPurchases = rawPurchases.map((p) => {
+      const raw = p;
+      return {
+        ...p,
+        id: String(p.id),
+        quantity: Number(p.quantity),
+        purchase_price: Number(raw.purchase_price ?? 0),
+        unit_price: Number(p.unit_price),
+        quantity_per_unit: Number(p.quantity_per_unit),
+        discount_amount: Number(p.discount_amount),
+        discount_price: Number(raw.discount_price ?? 0),
+        category_id: Number(p.category_id),
+      };
+    });
+    setPurchases(formattedPurchases);
+    setCategories(rawCategories);
+
+  } catch (err) {
+    setError(err.message || "Failed to load data");
+  } finally {
+    setLoading(false);
   }
+}
 
   const categoryTree = useMemo(
     () => buildCategoryTree(categories),
@@ -131,14 +137,17 @@ export default function PurchasesPage() {
         if (!allSubCategoryIds.has(p.category_id)) return true;
         return childIds.includes(p.category_id);
       });
+      console.log("2. After Parent Category Filter:", result.length);
     }
     if (selectedCategory) {
       result = result.filter((p) => p.category_id === Number(selectedCategory));
+      console.log("3. After Sub Category Filter:", result.length);
     }
     const currentMonthKey = getMonthKey(
       new Date().getFullYear(),
       new Date().getMonth() + 1,
     );
+    console.log("Target Current Month Key:", currentMonthKey);
     result = result.filter((p) => {
       const { year, month } = parseDate(p.purchase_date);
       return getMonthKey(year, month) === currentMonthKey;
@@ -357,8 +366,14 @@ export default function PurchasesPage() {
                 Sub Category
               </label>
 
-              <select className="px-3 cursor-pointer py-2 text-sm text-gray-900 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white min-w-[200px]">
-                <option>All Sub Categories</option>
+              <select value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                className="px-3 py-2 text-sm text-gray-900 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white min-w-[200px]"
+                disabled={!selectedParentCategory}>
+                <option value="">{selectedParentCategory ? "All Sub Categories" : "Select category first"}</option>
+                {subCategories.map((c) => (
+                  <option key={c.id} value={String(c.id)}>{c.name}</option>
+                ))}
               </select>
             </div>
 
