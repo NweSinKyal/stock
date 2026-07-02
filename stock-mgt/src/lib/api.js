@@ -47,6 +47,69 @@ export async function logoutUser() {
   return { success: true };
 }
 
+async function handleResponse(response) {
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || "An unexpected network error occurred");
+  }
+  return data;
+}
+
+export async function getCategories() {
+  const res = await fetch("/api/categories", {
+    method: "GET",
+    headers: { "Cache-Control": "no-cache" },
+  });
+  return handleResponse(res);
+}
+
+export async function createCategory(categoryData) {
+  const res = await fetch("/api/categories", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(categoryData),
+  });
+  const result = await res.json();
+  if (!res.ok) {
+    throw new Error(
+      result.error?.message || result.message || "Something went wrong",
+    );
+  }
+  return result;
+}
+export async function updateCategory(id, categoryData) {
+  const res = await fetch(`/api/categories/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(categoryData),
+  });
+
+  const result = await res.json();
+  if (!res.ok) {
+    throw new Error(result.error?.message || result.message || "Failed to update category");
+  }
+  return result;
+}
+export async function deleteCategory(id) {
+  const res = await fetch(`/api/categories/${id}`, {
+    method: "DELETE",
+  });
+
+  const result = await res.json();
+  if (!res.ok) {
+    throw new Error(
+      result.error?.message || result.message || "Failed to delete category",
+    );
+  }
+  return result;
+}
+export const mapCategoryFromAPI = (item) => ({
+  id: item.id,
+  name: item.name,
+  parentId: item.parent_id,
+  remark: item.remark,
+  minQuantity: item.minimum_threshold,
+});
 export async function getUsers() {
   return request("/api/users");
 }
@@ -88,10 +151,6 @@ export async function createMonth(data) {
 
 export async function getProducts(year, month) {
   return request(`/api/stock/products?year=${year}&month=${month}`);
-}
-
-export async function getCategories() {
-  return request("/api/stock/categories");
 }
 
 /**
