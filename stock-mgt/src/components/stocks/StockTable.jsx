@@ -12,14 +12,12 @@ import DeleteStockModal from "../deleteStockModel";
 import { deleteItem } from "@/lib/api";
 import { toast } from "sonner";
 
-import ConfirmModal from "@/components/stocks/ConfirmModal";
 export default function StockTable({
   groupedProducts,
   expandedCategories,
   toggleExpand,
   canEdit,
   canDeleteProduct,
-  handleDelete,
   isAtMinimumThreshold,
   calculateTotalPurchase,
   calculateTotalUsed,
@@ -29,23 +27,6 @@ export default function StockTable({
   monthId,
   loadData,
 }) {
-  const [modalOpen, setModalOpen] = useState(false);
-  const [activeProductId, setActiveProductId] = useState(null);
-
-  const onDeleteClick = (id) => {
-    setActiveProductId(id);
-    setModalOpen(true);
-  };
-
-  const onConfirmDelete = async () => {
-    if (!activeProductId) return;
-
-    await handleDelete(activeProductId);
-
-    setModalOpen(false);
-    setActiveProductId(null);
-  };
-
   const [deleteStock, setDeleteStock] = useState({
     isOpen: false,
     id: null,
@@ -364,20 +345,6 @@ export default function StockTable({
           )}
         </tbody>
       </table>
-
-      <ConfirmModal
-        open={modalOpen}
-        title="Are you sure you want to delete this product?"
-        message="If you delete this product, all related records in the system will be permanently removed."
-        confirmLabel="Delete"
-        cancelLabel="Cancel"
-        variant="danger"
-        onConfirm={onConfirmDelete}
-        onCancel={() => {
-          setModalOpen(false);
-          setActiveProductId(null);
-        }}
-      />
     </div>
   );
 }
