@@ -20,9 +20,10 @@ async function request(url, options = {}) {
     }
     return new Promise(() => {});
   }
+
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
-    throw new Error(JSON.stringify(data));
+    throw new Error(data.error || data.message || JSON.stringify(data));
   }
  
   return res.json();
@@ -30,17 +31,6 @@ async function request(url, options = {}) {
  
 export async function loginUser(data) {
   return request("/api/auth/login", {
-    method: "POST",
-    body: JSON.stringify(data),
-  });
-}
- 
-export async function getUsers() {
-  return request("/api/users");
-}
- 
-export async function createUser(data) {
-  return request("/api/users", {
     method: "POST",
     body: JSON.stringify(data),
   });
@@ -55,7 +45,6 @@ export async function changePassword(data) {
 export async function logoutUser() {
   return { success: true };
 }
- 
 async function handleResponse(response) {
   const data = await response.json();
   if (!response.ok) {
@@ -63,7 +52,6 @@ async function handleResponse(response) {
   }
   return data;
 }
- 
 export async function getCategories() {
   const res = await fetch("/api/categories", {
     method: "GET",
@@ -71,12 +59,11 @@ export async function getCategories() {
   });
   return handleResponse(res);
 }
- 
+
 export async function createCategory(categoryData) {
   const res = await fetch("/api/categories", {
     method: "POST",
-    headers: { "Content-Type": "application/json", 
-    "Accept": "application/json"},
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(categoryData),
   });
   const result = await res.json();
@@ -93,7 +80,6 @@ export async function updateCategory(id, categoryData) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(categoryData),
   });
- 
   const result = await res.json();
   if (!res.ok) {
     throw new Error(result.error?.message || result.message || "Failed to update category");
@@ -104,7 +90,6 @@ export async function deleteCategory(id) {
   const res = await fetch(`/api/categories/${id}`, {
     method: "DELETE",
   });
- 
   const result = await res.json();
   if (!res.ok) {
     throw new Error(
@@ -120,24 +105,57 @@ export const mapCategoryFromAPI = (item) => ({
   remark: item.remark,
   minQuantity: item.minimum_threshold,
 });
-// delete users
+export async function getUsers() {
+  return request("/api/users");
+}
+
+export async function createUser(data) {
+  return request("/api/users", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
 export async function deleteUser(id) {
   return request(`/api/users/${id}`, {
     method: "DELETE",
   });
 }
- 
-//update user
 export async function updateUser(id, updateData) {
   return request(`/api/users/${id}`, {
     method: "PUT",
     body: JSON.stringify(updateData),
   });
 }
- 
-//search user
+
 export async function searchUsers(searchQuery) {
   return request(`/api/users?search=${encodeURIComponent(searchQuery)}`);
 }
- 
- 
+
+export async function getMonths() {
+  return request("/api/stock/months");
+}
+
+export async function createMonth(data) {
+  return request("/api/stock/months", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function getProducts(year, month) {
+  return request(`/api/stock/products?year=${year}&month=${month}`);
+}
+
+/**
+ * @param {string|number} monthId
+ */
+export async function getMonthlyStockProducts(monthId) {
+  const result = await request(`/api/stock/monthly/${monthId}`);
+
+  if (Array.isArray(result)) return result;
+  if (result && Array.isArray(result.data)) return result.data;
+  if (result && Array.isArray(result.products)) return result.products;
+
+  return [];
+}

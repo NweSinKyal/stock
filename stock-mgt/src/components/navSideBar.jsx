@@ -17,6 +17,7 @@ import {
   LoaderCircle,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { getStockNavSource } from "@/lib/stock-nav";
 import { useAuth } from "./AuthProvider";
 
 export default function Sidebar() {
@@ -42,7 +43,7 @@ export default function Sidebar() {
   };
 
   const menuItems = [
-    { name: "Dashboard", href: "/dashboard/stock", icon: LayoutDashboard },
+    { name: "Dashboard", href: "/stock", icon: LayoutDashboard },
     { name: "Stock Mgt", href: "/stock/current", icon: Package },
     { name: "Category Mgt", href: "/categories", icon: Tag },
     { name: "Purchases", href: "/purchases", icon: ShoppingBag },
@@ -75,8 +76,28 @@ export default function Sidebar() {
       <nav className="flex-1 py-4 space-y-2">
         {menuItems.map((item) => {
           const Icon = item.icon;
-          const isActive = pathname.startsWith(item.href);
-
+          let isActive = false;
+          const navSource = getStockNavSource();
+          const dynamicMatch = pathname.match(/^\/stock\/(\d+)\/(\d+)/);
+          if (item.name === "Dashboard") {
+            if (dynamicMatch) {
+              isActive = navSource === "dashboard";
+            } else {
+              isActive =
+                pathname.startsWith("/stock") &&
+                !pathname.includes("/stock/current");
+            }
+          } else if (item.name === "Stock Mgt") {
+            if (dynamicMatch) {
+              isActive = navSource === "stock-mgt";
+            } else {
+              isActive =
+                pathname === "/stock/current" ||
+                pathname.startsWith("/stock/current/");
+            }
+          } else {
+            isActive = pathname.startsWith(item.href);
+          }
           return (
             <Link
               key={item.name}

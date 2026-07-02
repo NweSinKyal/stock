@@ -1,12 +1,11 @@
-import { ZodError } from 'zod';
-
-export function formatZodErrors(error) {
-  const formatted = {};
-  for (const issue of error.issues) {
-    const path = issue.path.join('.');
-    if (!formatted[path]) {
-      formatted[path] = issue.message;
+// src/lib/validate.js
+export function formatZodErrors(zodError) {
+  const errors = {};
+  zodError.errors.forEach((err) => {
+    const path = err.path.join(".");
+    if (path) {
+      errors[path] = err.message;
     }
-  }
-  return formatted;
+  });
+  return errors;
 }
