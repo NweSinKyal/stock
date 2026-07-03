@@ -12,7 +12,6 @@ INSERT INTO users (name, email, password) VALUES
  
 -- if we want the password you want you can replace the password by running this cmd in your termianl that must be in your project root folder
 -- node -e "console.log(require('./node_modules/bcryptjs').hashSync('password', 10))"
- 
 -- 2. SEED CATEGORIES (Parent and Sub-categories for dashboard stock table)
 INSERT INTO category (name, minimum_threshold, remark, parent_id) VALUES
 ('Office Supplies', 10, 'General office consumables', NULL),
@@ -46,7 +45,12 @@ INSERT INTO month (month, year) VALUES
 (3, 2026),
 (4, 2026),
 (5, 2026),
+<<<<<<< HEAD
 (6, 2026);
+=======
+(6, 2026),
+(7, 2026);
+>>>>>>> develop
  
 -- 4. SEED MONTHLY STOCK DATA (Opening and Closing quantities)
 INSERT INTO monthly_stock_data (month_id, category_id, opening_qty, closing_qty, created_by) VALUES
@@ -88,10 +92,25 @@ INSERT INTO monthly_stock_data (month_id, category_id, opening_qty, closing_qty,
 -- June 2026 (month_id=18)
 (18, 2, 28, 20, 1),  
 (18, 4, 15, 10, 1),  
+<<<<<<< HEAD
 (18, 5, 8, 12, 1),  
 (18, 7, 4, 5, 1),  
 (18, 8, 7, 11, 1),  
 (18, 10, 0, 14, 1);
+=======
+(18, 5, 8, 12, 1),   
+(18, 7, 4, 5, 1),   
+(18, 8, 7, 11, 1),   
+(18, 10, 0, 14, 1),
+-- July 2026 (month_id=19)
+(19, 2,  0, 0, 1),   
+(19, 4,  0, 0, 1),   
+(19, 5,  0, 0, 1),   
+(19, 7,  5, 8, 1),   
+(19, 8,  11, 14, 1), 
+(19, 10, 14, 12, 1), 
+(19, 11, 15, 20, 1); 
+>>>>>>> develop
  
 -- 5. SEED WEEKLY STOCK CHECKS (Used quantities per week)
 INSERT INTO weekly_stock_check (month_id, category_id, used_qty_1st_week, used_qty_2nd_week, used_qty_3rd_week, used_qty_4th_week, used_qty_5th_week, checked_week_1, checked_week_2, checked_week_3, checked_week_4, checked_week_5, created_by) VALUES
@@ -136,7 +155,19 @@ INSERT INTO weekly_stock_check (month_id, category_id, used_qty_1st_week, used_q
 (18, 5,  0, 1, 0, 1, 0, TRUE, TRUE, TRUE, TRUE, FALSE, 1),
 (18, 7,  1, 0, 1, 0, 0, TRUE, TRUE, TRUE, TRUE, FALSE, 1),
 (18, 8,  0, 1, 1, 0, 0, TRUE, TRUE, TRUE, TRUE, FALSE, 1),
+<<<<<<< HEAD
 (18, 10, 2, 3, 1, 2, 1, TRUE, TRUE, TRUE, TRUE, TRUE, 1);
+=======
+(18, 10, 2, 3, 1, 2, 1, TRUE, TRUE, TRUE, TRUE, TRUE, 1),
+-- July 2026
+(19, 2,  0, 0, 0, 0, 0, TRUE, FALSE, FALSE, FALSE, FALSE, 1),
+(19, 4,  0, 0, 0, 0, 0, TRUE, FALSE, FALSE, FALSE, FALSE, 1),
+(19, 5,  0, 0, 0, 0, 0, TRUE, FALSE, FALSE, FALSE, FALSE, 1),
+(19, 7,  1, 0, 1, 0, 0, TRUE, TRUE, TRUE, TRUE, FALSE, 1),
+(19, 8,  2, 1, 1, 2, 0, TRUE, TRUE, TRUE, TRUE, FALSE, 1),
+(19, 10, 3, 2, 4, 1, 1, TRUE, TRUE, TRUE, TRUE, TRUE,  1),
+(19, 11, 1, 1, 0, 1, 0, TRUE, TRUE, TRUE, TRUE, FALSE, 1);
+>>>>>>> develop
  
 -- 6. SEED PURCHASES (Up to 3 purchases per category)
 INSERT INTO purchases (monthly_stock_id, category_id, purchase_date, quantity, purchase_price, discount_price, quantity_per_unit, unit_price, discount_amount, created_by) VALUES
@@ -182,7 +213,15 @@ INSERT INTO purchases (monthly_stock_id, category_id, purchase_date, quantity, p
 (31, 5, '2026-05-12', 5, 350000.00, 10000.00, 1, 70000.00, 10000.00, 1),
 (32, 7, '2026-05-08', 3, 16800000.00, 0.00, 1, 5600000.00, 0.00, 1),
 (33, 8, '2026-05-14', 5, 300000.00, 0.00, 1, 60000.00, 0.00, 1),
+<<<<<<< HEAD
 (34, 10, '2026-05-06', 12, 180000.00, 0.00, 1, 15000.00, 0.00, 1);
  
  
  
+=======
+(34, 10, '2026-05-06', 12, 180000.00, 0.00, 1, 15000.00, 0.00, 1),
+-- July 2026 purchases (monthly_stock_id: 36-43)
+(40, 7,  '2026-07-10', 4, 22000000.00, 0.00, 1, 5500000.00, 0.00, 1),
+(41, 8,  '2026-07-12', 5, 300000.00, 0.00, 1, 60000.00, 0.00, 1),
+(43, 11, '2026-07-18', 6, 102000.00, 2000.00, 1, 17000.00, 2000.00, 1);
+>>>>>>> develop

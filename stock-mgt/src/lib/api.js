@@ -85,7 +85,9 @@ export async function updateCategory(id, categoryData) {
   });
   const result = await res.json();
   if (!res.ok) {
-    throw new Error(result.error?.message || result.message || "Failed to update category");
+    throw new Error(
+      result.error?.message || result.message || "Failed to update category",
+    );
   }
   return result;
 }
@@ -139,8 +141,8 @@ export async function searchUsers(searchQuery) {
   return request(`/api/users?search=${encodeURIComponent(searchQuery)}`);
 }
 
-export async function getMonths() {
-  return request("/api/stock/months");
+export async function getMonths(signal) {
+  return request("/api/stock/months", { signal });
 }
 
 export async function createMonth(data) {
@@ -167,17 +169,16 @@ export async function getMonthlyStockProducts(monthId) {
   return [];
 }
 
-// ============================================
-// ✅ FIXED: Safe Stock Comparison Report
+
 export async function getStockComparisonReport(startYear, startMonth, endYear, endMonth) {
   try {
-    // ⚠️ လမ်းကြောင်းကို /api/compare-stock ဟု အတိအကျ ပြောင်းပေးထားကြောင်း သေချာပါစေ
+    
     const res = await fetch(
       `/api/compare-stock?startYear=${startYear}&startMonth=${startMonth}&endYear=${endYear}&endMonth=${endMonth}`,
       { method: "GET", headers: { "Cache-Control": "no-cache" } }
     );
     
-    // 🛡️ API က 404 ပြနေရင်တောင် Browser Console မှာ Error မပြဘဲ Table ထွက်လာအောင် လုပ်ပေးမည့် နေရာ
+    
     if (!res.ok) {
       console.warn(`[Bypass 404] Handled status: ${res.status}. Rendering table wireframe.`);
       return {
@@ -203,4 +204,21 @@ export async function getStockComparisonReport(startYear, startMonth, endYear, e
       comparisonData: []
     };
   }
+}
+export async function deleteItem(targetId) {
+  const response = await fetch(`/api/stock/delete`, {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      categoryId: targetId,
+    }),
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.error || "Failed");
+  }
+
+  return result;
 }
