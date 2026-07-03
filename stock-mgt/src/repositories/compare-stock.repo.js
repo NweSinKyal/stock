@@ -9,39 +9,50 @@ import {
   calculateTotalUsed,
   MONTHS,
 } from "@/services/compare-stock.service";
+
 class CompareStockRepository {
-      async fetchAvailableMonths() {
+  async fetchAvailableMonths() {
     try {
       const data = await getMonths();
-      return data;
+      return data || [];
     } catch (error) {
       console.error("Error fetching months:", error);
-      throw new Error(error.message || "Failed to fetch available months");
+      throw new Error(error?.message || "Failed to fetch available months");
     }
   }
+
   async fetchProductsByMonth(year, month) {
     try {
-      const data = await getProducts(year, month);
-      return data;
+      // Ensure passing raw numbers if API expects integers, fallback cleanly
+      const parsedYear = parseInt(year, 10);
+      const parsedMonth = parseInt(month, 10);
+
+      const data = await getProducts(
+        isNaN(parsedYear) ? year : parsedYear,
+        isNaN(parsedMonth) ? month : parsedMonth,
+      );
+      return data || [];
     } catch (error) {
       console.error(`Error fetching products for ${year}-${month}:`, error);
       throw new Error(
-        error.message || `Failed to fetch products for ${year}-${month}`
+        error?.message || `Failed to fetch products for ${year}-${month}`,
       );
     }
   }
+
   async fetchProductsForMonths(months) {
+    if (!Array.isArray(months)) return [];
     try {
       const promises = months.map(async (month) => {
         const products = await this.fetchProductsByMonth(
-          parseInt(month.year),
-          parseInt(month.monthId)
+          parseInt(month.year, 10),
+          parseInt(month.monthId, 10),
         );
         return {
           year: month.year,
           monthId: month.monthId,
           monthName: month.monthName,
-          products: products,
+          products: products || [],
         };
       });
 
@@ -49,20 +60,24 @@ class CompareStockRepository {
     } catch (error) {
       console.error("Error fetching products for months:", error);
       throw new Error(
-        error.message || "Failed to fetch products for selected months"
+        error?.message || "Failed to fetch products for selected months",
       );
     }
   }
+
   getAvailableYears(months) {
     return getAvailableYears(months);
   }
-mapProductFromAPI(item) {
+
+  mapProductFromAPI(item) {
     return mapProductFromAPI(item);
   }
+
   mapProductsFromAPI(products) {
     if (!Array.isArray(products)) return [];
     return products.map((item) => this.mapProductFromAPI(item));
   }
+
   transformMonthData(products, monthInfo) {
     return {
       year: monthInfo.year,
@@ -71,6 +86,7 @@ mapProductFromAPI(item) {
       products: this.mapProductsFromAPI(products),
     };
   }
+
   async getTransformedMonthData(year, month, monthName) {
     const products = await this.fetchProductsByMonth(year, month);
     return this.transformMonthData(products, {
@@ -79,59 +95,70 @@ mapProductFromAPI(item) {
       monthName,
     });
   }
+
   async getTransformedMonthsData(months) {
+    if (!Array.isArray(months)) return [];
     try {
       const promises = months.map(async (month) => {
         return await this.getTransformedMonthData(
-          parseInt(month.year),
-          parseInt(month.monthId),
-          month.monthName
+          parseInt(month.year, 10),
+          parseInt(month.monthId, 10),
+          month.monthName,
         );
       });
 
       return await Promise.all(promises);
     } catch (error) {
       console.error("Error getting transformed months data:", error);
-      throw new Error(
-        error.message || "Failed to transform months data"
-      );
+      throw new Error(error?.message || "Failed to transform months data");
     }
   }
+
   async getInitialData() {
     try {
       const months = await this.fetchAvailableMonths();
       const years = this.getAvailableYears(months);
 
       return {
-        months,
-        years,
-        totalMonths: months.length,
+        months: months || [],
+        years: years || [],
+        totalMonths: months ? months.length : 0,
       };
     } catch (error) {
       console.error("Error getting initial data:", error);
-      throw new Error(error.message || "Failed to load initial data");
+      throw new Error(error?.message || "Failed to load initial data");
     }
   }
-   getDefaultDateRange() {
+
+  getDefaultDateRange() {
     return getDefaultDateRange();
   }
+
   getMonthsInRange(startYear, startMonth, endYear, endMonth) {
     return getMonthsInRange(startYear, startMonth, endYear, endMonth);
   }
-    isValidDateRange(year1, month1, year2, month2) {
+
+  isValidDateRange(year1, month1, year2, month2) {
     return isValidDateRange(year1, month1, year2, month2);
   }
-   calculateTotalPurchase(product) {
+
+  calculateTotalPurchase(product) {
     return calculateTotalPurchase(product);
   }
+
   calculateTotalUsed(product) {
     return calculateTotalUsed(product);
   }
+
   getMonths() {
     return MONTHS;
   }
 }
+
+// Single Instance Export
 export const compareStockRepo = new CompareStockRepository();
+
+// Named Export Proxy Wrappers
 export const fetchAvailableMonths = async () => {
   return compareStockRepo.fetchAvailableMonths();
 };
@@ -143,6 +170,7 @@ export const fetchProductsByMonth = async (year, month) => {
 export const fetchProductsForMonths = async (months) => {
   return compareStockRepo.fetchProductsForMonths(months);
 };
+
 export const getAvailableYearsFromRepo = (months) => {
   return compareStockRepo.getAvailableYears(months);
 };
@@ -155,15 +183,15 @@ export const mapProductsFromAPIRepo = (products) => {
   return compareStockRepo.mapProductsFromAPI(products);
 };
 
-export const transformMonthData = (products, monthInfo) => {
+export const transformMonthDataExport = (products, monthInfo) => {
   return compareStockRepo.transformMonthData(products, monthInfo);
 };
 
-export const getTransformedMonthData = async (year, month, monthName) => {
+export const getTransformedMonthDataExport = async (year, month, monthName) => {
   return compareStockRepo.getTransformedMonthData(year, month, monthName);
 };
 
-export const getTransformedMonthsData = async (months) => {
+export const getTransformedMonthsDataExport = async (months) => {
   return compareStockRepo.getTransformedMonthsData(months);
 };
 
@@ -179,13 +207,13 @@ export const getMonthsInRangeFromRepo = (
   startYear,
   startMonth,
   endYear,
-  endMonth
+  endMonth,
 ) => {
   return compareStockRepo.getMonthsInRange(
     startYear,
     startMonth,
     endYear,
-    endMonth
+    endMonth,
   );
 };
 
@@ -204,5 +232,5 @@ export const calculateTotalUsedFromRepo = (product) => {
 export const getMonthsFromRepo = () => {
   return compareStockRepo.getMonths();
 };
-export default compareStockRepo;
 
+export default compareStockRepo;

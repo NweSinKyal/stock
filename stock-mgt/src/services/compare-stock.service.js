@@ -1,84 +1,103 @@
-// service/compare-stock.js
-import { getMonths, getProducts, getMonthlyStockProducts } from "@/lib/api";
+
+import { getMonths } from "@/lib/api";
 
 export const MONTHS = [
-  { id: "01", name: "January" },
-  { id: "02", name: "February" },
-  { id: "03", name: "March" },
-  { id: "04", name: "April" },
-  { id: "05", name: "May" },
-  { id: "06", name: "June" },
-  { id: "07", name: "July" },
-  { id: "08", name: "August" },
-  { id: "09", name: "September" },
-  { id: "10", name: "October" },
-  { id: "11", name: "November" },
-  { id: "12", name: "December" },
+  { id: 1, name: "January" },
+  { id: 2, name: "February" },
+  { id: 3, name: "March" },
+  { id: 4, name: "April" },
+  { id: 5, name: "May" },
+  { id: 6, name: "June" },
+  { id: 7, name: "July" },
+  { id: 8, name: "August" },
+  { id: 9, name: "September" },
+  { id: 10, name: "October" },
+  { id: 11, name: "November" },
+  { id: 12, name: "December" }
 ];
 
-// Calculate total purchase quantity from 3 purchases
-export const calculateTotalPurchase = (product) => {
-  return (product.purchaseQty1st || 0) + 
-         (product.purchaseQty2nd || 0) + 
-         (product.purchaseQty3rd || 0);
-};
 
-// Calculate total used quantity from 5 weeks
-export const calculateTotalUsed = (product) => {
-  return (product.usedQty1stWeek || 0) +
-         (product.usedQty2ndWeek || 0) +
-         (product.usedQty3rdWeek || 0) +
-         (product.usedQty4thWeek || 0) +
-         (product.usedQty5thWeek || 0);
-};
+ // Generate all months between start and end dates
+ 
+function generateSelectedMonthsRange(startYear, startMonth, endYear, endMonth) {
+  const monthsRange = [];
+  const start = new Date(parseInt(startYear), parseInt(startMonth) - 1, 1);
+  const end = new Date(parseInt(endYear), parseInt(endMonth) - 1, 1);
 
-// Map product from API format to app format
-export const mapProductFromAPI = (item) => ({
-  id: item.id,
-  categoryName: item.category_name || item.category || "Uncategorized",
-  itemDescription: item.description || item.item_description || "",
-  purchaseQty1st: item.purchase_qty_1st || item.purchaseQty1st || 0,
-  purchaseQty2nd: item.purchase_qty_2nd || item.purchaseQty2nd || 0,
-  purchaseQty3rd: item.purchase_qty_3rd || item.purchaseQty3rd || 0,
-  usedQty1stWeek: item.used_qty_1st_week || item.usedQty1stWeek || 0,
-  usedQty2ndWeek: item.used_qty_2nd_week || item.usedQty2ndWeek || 0,
-  usedQty3rdWeek: item.used_qty_3rd_week || item.usedQty3rdWeek || 0,
-  usedQty4thWeek: item.used_qty_4th_week || item.usedQty4thWeek || 0,
-  usedQty5thWeek: item.used_qty_5th_week || item.usedQty5thWeek || 0,
-  price: item.price || item.unit_price || 0,
-  unit: item.unit || "",
-  remark: item.remark || "",
-});
+  let current = new Date(start);
 
-// Validate date range
-export const isValidDateRange = (year1, month1, year2, month2) => {
-  const date1 = new Date(parseInt(year1), parseInt(month1) - 1, 1);
-  const date2 = new Date(parseInt(year2), parseInt(month2) - 1, 1);
-  return date1 <= date2;
-};
+  while (current <= end) {
+    const monthId = current.getMonth() + 1;
+    const yearStr = String(current.getFullYear());
+    const monthObj = MONTHS.find((m) => m.id === monthId);
 
-// Get months in range between start and end
-export const getMonthsInRange = (startYear, startMonth, endYear, endMonth) => {
-  const months = [];
-  const startDate = new Date(parseInt(startYear), parseInt(startMonth) - 1, 1);
-  const endDate = new Date(parseInt(endYear), parseInt(endMonth) - 1, 1);
+    monthsRange.push({
+      monthNumber: String(monthId).padStart(2, "0"),
+      monthName: monthObj ? monthObj.name : "",
+      year: yearStr,
+    });
 
-  const current = new Date(startDate);
-  while (current <= endDate) {
-    const year = current.getFullYear();
-    const month = String(current.getMonth() + 1).padStart(2, "0");
-    const monthName = MONTHS.find((m) => m.id === month)?.name || "";
-    months.push({ year: String(year), monthId: month, monthName });
     current.setMonth(current.getMonth() + 1);
   }
 
-  return months;
-};
+  return monthsRange;
+}
 
-// Get default date range (current month and previous month)
-export const getDefaultDateRange = () => {
+/**
+ * Normalize API response to match frontend expectations
+ */
+function normalizeReportResponse(response, generatedMonths = []) {
+  let comparisonData = [];
+  let allCategories = new Set();
+
+
+  if (response?.comparisonData && Array.isArray(response.comparisonData)) {
+    comparisonData = response.comparisonData;
+    comparisonData.forEach(item => {
+      if (item.parentCategory) allCategories.add(item.parentCategory);
+    });
+  } else if (response?.groupedData) {
+    Object.entries(response.groupedData).forEach(([category, items]) => {
+      items.forEach(item => {
+        comparisonData.push({
+          parentCategory: category,
+          itemDescription: item.itemDescription,
+          months: item.months || []
+        });
+        allCategories.add(category);
+      });
+    });
+  }
+
+  const finalSelectedMonths = response?.selectedMonths && response.selectedMonths.length > 0
+    ? response.selectedMonths 
+    : generatedMonths;
+
+  return {
+    years: response?.years || [],
+    months: response?.months || [],
+    totalMonths: response?.totalMonths || 0,
+    defaultRange: {
+      startYear: response?.defaultRange?.startYear || "",
+      startMonth: response?.defaultRange?.startMonth || "01",
+      endYear: response?.defaultRange?.endYear || "",
+      endMonth: response?.defaultRange?.endMonth || "02"
+    },
+    selectedMonths: finalSelectedMonths,
+    comparisonData: comparisonData, 
+    groupedData: response?.groupedData || {},
+    allCategories: allCategories,
+    totalCategories: allCategories.size || response?.totalCategories || 0,
+    totalItems: comparisonData.length || response?.totalItems || 0
+  };
+}
+
+
+ //Get default date range
+ 
+function getDefaultDateRange(baseYear) {
   const currentDate = new Date();
-  const currentYear = currentDate.getFullYear();
+  const currentYear = baseYear ? parseInt(baseYear) : currentDate.getFullYear();
   const currentMonth = currentDate.getMonth();
   
   const defaultPrev = new Date(currentYear, currentMonth - 1, 1);
@@ -89,199 +108,137 @@ export const getDefaultDateRange = () => {
     startYear: String(defaultPrevYear),
     startMonth: String(defaultPrevMonth).padStart(2, "0"),
     endYear: String(currentYear),
-    endMonth: String(currentMonth + 1).padStart(2, "0"),
-  };
-};
-
-// Get available years from months data
-export const getAvailableYears = (months) => {
-  const yearSet = new Set();
-  months.forEach((m) => yearSet.add(m.year));
-  return Array.from(yearSet).sort();
-};
-
-// ============================================
-// 🆕 ပြင်ဆင်ထားတဲ့ Function
-// ============================================
-
-/**
- * 🔥 အသစ်: Month ID ကိုရှာတဲ့ function
- * months array ထဲက year နဲ့ month ကိုသုံးပြီး ID ရှာတယ်
- */
-const findMonthId = (months, year, month) => {
-  const found = months.find(
-    (m) => m.year === parseInt(year) && m.month === parseInt(month)
-  );
-  return found?.id || null;
-};
-
-/**
- * 🔥 ပြင်ဆင်ထားတဲ့ Function: Products ကို month ID နဲ့ယူမယ်
- * getProducts() ကို မသုံးတော့ဘူး
- */
-export async function fetchComparisonData(startYear, startMonth, endYear, endMonth) {
-  // Validate date range
-  if (!isValidDateRange(startYear, startMonth, endYear, endMonth)) {
-    throw new Error("Invalid date range! End date must be after or equal to start date.");
-  }
-
-  // Get months in range
-  const months = getMonthsInRange(startYear, startMonth, endYear, endMonth);
-
-  // 🔥 အဆင့် ၁: လတွေအားလုံးကိုယူမယ် (month ID ရဖို့)
-  const allMonths = await getMonths();
-  console.log('📅 All months from API:', allMonths);
-
-  // 🔥 အဆင့် ၂: လတစ်ခုချင်းစီအတွက် monthId ကိုရှာပြီး products ယူမယ်
-  const monthsDataPromises = months.map(async (month) => {
-    // Month ID ကိုရှာတယ်
-    const monthId = findMonthId(allMonths, month.year, month.monthId);
-    
-    if (!monthId) {
-      console.warn(`⚠️ Month ${month.year}-${month.monthId} not found in database`);
-      return {
-        year: month.year,
-        monthId: month.monthId,
-        monthName: month.monthName,
-        products: [],
-      };
-    }
-
-    try {
-      // 🔥 /api/stock/monthly/[monthId] ကိုသုံးပြီး products ယူမယ်
-      const monthData = await getMonthlyStockProducts(monthId);
-      
-      // monthData က products array ဖြစ်မယ်
-      const products = Array.isArray(monthData) ? monthData : 
-                       (monthData?.products || monthData?.data || []);
-      
-      return {
-        year: month.year,
-        monthId: month.monthId,
-        monthName: month.monthName,
-        products: products.map(mapProductFromAPI),
-      };
-    } catch (error) {
-      console.error(`Error fetching products for month ${monthId}:`, error);
-      return {
-        year: month.year,
-        monthId: month.monthId,
-        monthName: month.monthName,
-        products: [],
-      };
-    }
-  });
-
-  const monthsData = await Promise.all(monthsDataPromises);
-  console.log('📦 Months data with products:', monthsData);
-
-  // Group data by category and item
-  const itemMap = new Map();
-  monthsData.forEach((monthData, monthIndex) => {
-    monthData.products.forEach((product) => {
-      const key = `${product.categoryName}_${product.itemDescription}`;
-      if (!itemMap.has(key)) {
-        itemMap.set(key, {
-          parentCategory: product.categoryName || "Uncategorized",
-          itemDescription: product.itemDescription,
-          months: monthsData.map(() => ({
-            totalPurchase: 0,
-            totalUsed: 0,
-            price: 0,
-          })),
-        });
-      }
-      const item = itemMap.get(key);
-      item.months[monthIndex] = {
-        totalPurchase: calculateTotalPurchase(product),
-        totalUsed: calculateTotalUsed(product),
-        price: product.price,
-      };
-    });
-  });
-
-  const comparisonData = Array.from(itemMap.values());
-
-  // Get all categories
-  const allCategories = new Set(
-    Array.from(itemMap.keys()).map((key) => key.split("_")[0])
-  );
-
-  // Group data by category
-  const groupedData = comparisonData.reduce((acc, item) => {
-    if (!acc[item.parentCategory]) acc[item.parentCategory] = [];
-    acc[item.parentCategory].push(item);
-    return acc;
-  }, {});
-
-  return {
-    selectedMonths: monthsData,
-    comparisonData,
-    groupedData,
-    allCategories,
-    totalCategories: Object.keys(groupedData).length,
-    totalItems: comparisonData.length,
+    endMonth: String(currentMonth + 1).padStart(2, "0")
   };
 }
 
-// Get initial data for page load
+/**
+ * Get available years
+ */
+function getAvailableYears(months) {
+  const yearSet = new Set();
+  const currentYear = String(new Date().getFullYear());
+  
+  yearSet.add(currentYear);
+
+  if (Array.isArray(months)) {
+    months.forEach((m) => {
+      if (!m) return;
+      let y = typeof m === 'object' ? (m.year || m.value) : m;
+      if (y && String(y).toLowerCase() !== "year") {
+        yearSet.add(String(y).trim());
+      }
+    });
+  }
+  
+  return Array.from(yearSet).sort((a, b) => parseInt(a) - parseInt(b));
+}
+
+// ============================================
+// GET INITIAL COMPARISON DATA
+
 export async function getInitialComparisonData() {
+  const currentYear = String(new Date().getFullYear());
+  let years = [currentYear];
+  let defaultRange = getDefaultDateRange(currentYear);
+
   try {
-    // Get available months
-    const monthsData = await getMonths();
-    console.log('📅 Initial months data:', monthsData);
+    console.log("🔄 Loading initial layout...");
     
-    const years = getAvailableYears(monthsData);
+    const monthsData = await getMonths().catch(() => []);
+    years = getAvailableYears(monthsData);
 
-    // Get default date range
-    const { startYear, startMonth, endYear, endMonth } = getDefaultDateRange();
+    const baseYear = years.includes(currentYear) ? currentYear : years[0];
+    defaultRange = getDefaultDateRange(baseYear);
 
-    // Fetch comparison data for default range
     const comparisonResult = await fetchComparisonData(
-      startYear,
-      startMonth,
-      endYear,
-      endMonth
+      defaultRange.startYear,
+      defaultRange.startMonth,
+      defaultRange.endYear,
+      defaultRange.endMonth
+    );
+
+    // ✅ FIXED: API က ပေးလိုက်တဲ့ သန့်စင်ပြီးသား normalization object တန်ဖိုးများကို သုံးရန် ပြင်ဆင်ခြင်း
+    return {
+      years: years,
+      defaultRange: defaultRange,
+      selectedMonths: comparisonResult?.selectedMonths || [],
+      comparisonData: comparisonResult?.comparisonData || [],
+      groupedData: comparisonResult?.groupedData || {},
+      allCategories: comparisonResult?.allCategories || new Set(),
+      totalCategories: comparisonResult?.totalCategories || 0,
+      totalItems: comparisonResult?.totalItems || 0
+    };
+
+  } catch (error) {
+    console.error("⚠️ Background API failed:", error);
+    
+    const fallbackMonths = generateSelectedMonthsRange(
+      defaultRange.startYear,
+      defaultRange.startMonth,
+      defaultRange.endYear,
+      defaultRange.endMonth
     );
 
     return {
-      years,
-      defaultRange: {
-        startYear,
-        startMonth,
-        endYear,
-        endMonth,
-      },
-      ...comparisonResult,
-    };
-  } catch (error) {
-    console.error('Error in getInitialComparisonData:', error);
-    // Fallback data
-    return {
-      years: [],
-      defaultRange: {
-        startYear: "2026",
-        startMonth: "01",
-        endYear: "2026",
-        endMonth: "12",
-      },
-      selectedMonths: [],
+      years: years,
+      defaultRange: defaultRange,
+      selectedMonths: fallbackMonths,
       comparisonData: [],
       groupedData: {},
       allCategories: new Set(),
       totalCategories: 0,
-      totalItems: 0,
+      totalItems: 0
     };
   }
 }
 
-// Check if selection is valid and return error message
-export const validateSelection = (startYear, startMonth, endYear, endMonth) => {
-  if (!isValidDateRange(startYear, startMonth, endYear, endMonth)) {
-    return {
-      valid: false,
-      message: "Invalid date range! End date must be after or equal to start date.",
-    };
+// ============================================
+// FETCH COMPARISON DATA
+// ============================================
+export async function fetchComparisonData(startYear, startMonth, endYear, endMonth) {
+  const generatedMonths = generateSelectedMonthsRange(startYear, startMonth, endYear, endMonth);
+
+  try {
+    const sY = String(startYear);
+    const sM = String(startMonth).padStart(2, "0");
+    const eY = String(endYear);
+    const eM = String(endMonth).padStart(2, "0");
+
+    console.log("🔄 Calling API:", { startYear: sY, startMonth: sM, endYear: eY, endMonth: eM });
+    
+    const response = await fetch(`/api/stock/compare-stock?startYear=${sY}&startMonth=${sM}&endYear=${eY}&endMonth=${eM}`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error || "Failed to fetch comparison data");
+    }
+
+    const data = await response.json();
+    return normalizeReportResponse(data, generatedMonths);
+    
+  } catch (error) {
+    console.error("❌ API Fetch Error:", error);
+    return normalizeReportResponse(null, generatedMonths);
   }
-  return { valid: true, message: null };
+}
+
+// ============================================
+// VALIDATE SELECTION
+// ============================================
+export function validateSelection(startYear, startMonth, endYear, endMonth) {
+  if (!startYear || !startMonth || !endYear || !endMonth) {
+    return { isValid: false, message: "Please select all starting and ending dates." };
+  }
+  const startDate = new Date(parseInt(startYear), parseInt(startMonth) - 1, 1);
+  const endDate = new Date(parseInt(endYear), parseInt(endMonth) - 1, 1);
+  if (startDate > endDate) {
+    return { isValid: false, message: "Invalid date range! End date must be after or equal to start date." };
+  }
+  return { isValid: true, message: "" };
 }
