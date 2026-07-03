@@ -92,8 +92,6 @@ export default function MonthStockPage() {
 
         const uniqueCategories = Array.from(categoryMap.values());
         const tree = buildCategoryTree(uniqueCategories);
-
-        // setCategories(tree);
       } else {
         setError(
           `No stock record found for Year: ${year} with Month ID: ${monthId}`,
@@ -264,9 +262,6 @@ export default function MonthStockPage() {
   };
 
   const handleOpenEdit = async (msdId, categoryId) => {
-    console.log("msdId", msdId);
-    console.log("categoryId", categoryId);
-
     try {
       setLoading(true);
       const res = await fetch(
@@ -369,7 +364,6 @@ export default function MonthStockPage() {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         initialData={selectedProduct}
-        // categories={categories}
         onSuccess={loadData}
       />
     </div>

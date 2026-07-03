@@ -34,7 +34,15 @@ export const purchaseItemBackendSchema = z
       "The purchase pirce field is required",
       "The purchase pirce field must be greater than 0",
     ),
-    discount_amount: z.coerce.number().min(0).default(0),
+    discount_amount: z.coerce
+      .number()
+      .min(0, "The discount amount must not be negative value")
+      .default(0),
+    unit_price: z.coerce
+      .number()
+      .min(0, "The unit price must not be negative value")
+      .default(0),
+
     quantity_per_unit: dynamicNumericSchema(
       "The quantity per unit field is required",
       "The quantity per unit field must be greater than 0",

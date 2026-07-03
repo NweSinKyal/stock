@@ -1,4 +1,3 @@
-// src/app/api/products/edit-target/route.js
 import { NextResponse } from "next/server";
 import { pool } from "@/lib/db";
 import { AppError } from "@/lib/errors";
@@ -26,19 +25,9 @@ export async function GET(request) {
     }
     let stockRecord = null;
 
-    // Parse to an actual number base safely
     const parsedMsdId = msdId ? Number(msdId) : 0;
-    const parsedCategoryId = categoryId ? Number(categoryId) : 0;
 
-    console.log("Parsed Parameters Checking:", {
-      parsedMsdId,
-      parsedCategoryId,
-    });
-
-    // 🌟 Check using real numeric values instead of fragile string comparisons
     if (parsedMsdId > 0 && !isNaN(parsedMsdId)) {
-      console.log("Executing SQL query for stock record ID:", parsedMsdId);
-
       const [stockRows] = await pool.execute(
         `
         SELECT 
@@ -56,27 +45,19 @@ export async function GET(request) {
         WHERE msd.id = ? AND msd.deleted_at IS NULL
         LIMIT 1
       `,
-        [parsedMsdId], // 🌟 Pass the pure numeric value here
+        [parsedMsdId],
       );
 
-      console.log("Raw Database Rows Result:", stockRows);
-
       if (stockRows && stockRows.length > 0) {
-        console.log("Successfully matched stock record in DB!");
         stockRecord = stockRows[0];
-      } else {
-        console.log(
-          `Warning: Query ran but zero records found in DB matching msd.id = ${parsedMsdId}`,
-        );
       }
     }
 
-    // If no monthly stock log row exists yet, fallback to pulling raw category details
     if (!stockRecord) {
       const [catRows] = await pool.execute(
         `
         SELECT id AS category_id, parent_id, name AS category_name 
-        FROM category WHERE id = ?
+        FROM category WHERE id = ? AND deleted_at is NULL
       `,
         [categoryId],
       );
@@ -86,7 +67,7 @@ export async function GET(request) {
       }
 
       stockRecord = {
-        id: null, // No monthly stock entry yet
+        id: null,
         category_id: catRows[0].category_id,
         parent_id: catRows[0].parent_id,
         category_name: catRows[0].category_name,
@@ -97,7 +78,6 @@ export async function GET(request) {
       };
     }
 
-    // 2. Fetch all child purchases linked via monthly_stock_id OR category_id fallback
     let purchasesQuery = "";
     let queryArgs = [];
 
@@ -131,7 +111,6 @@ export async function GET(request) {
       },
     });
   } catch (error) {
-    console.error("Edit target fetch failed:", error);
     return NextResponse.json(
       {
         success: false,

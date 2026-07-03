@@ -41,7 +41,6 @@ export default function ProductFormModal({
   const [errors, setErrors] = useState({});
   const [isSaving, setIsSaving] = useState(false);
 
-  // 🌟 FIX 1: Component-scoped states for date boundary inputs
   const [dateBoundaries, setDateBoundaries] = useState({ min: "", max: "" });
 
   useEffect(() => {
@@ -106,7 +105,7 @@ export default function ProductFormModal({
       localMin = `${systemYear}-${String(systemMonth).padStart(2, "0")}-01`;
       localMax = `${systemYear}-${String(systemMonth).padStart(2, "0")}-${String(totalDays).padStart(2, "0")}`;
     }
-
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setDateBoundaries({ min: localMin, max: localMax });
     setParentCategoryId(String(initialData?.parent_id || ""));
     setSubCategoryId(String(initialData?.category_id || ""));
@@ -207,10 +206,17 @@ export default function ProductFormModal({
           ) || 0;
 
         const totalItems = qty * qtyPerUnit;
-        newItem.unit_price =
-          totalItems > 0
-            ? ((price - discount) / totalItems).toFixed(2)
-            : "0.00";
+        const netPrice = price - discount;
+
+        if (totalItems > 0 && netPrice < 0) {
+          newItem.unit_price = netPrice;
+          newItem.discount_error = "Something wrong with discount price";
+        } else {
+          newItem.unit_price =
+            totalItems > 0 ? (netPrice / totalItems).toFixed(2) : "0.00";
+          newItem.discount_error = null;
+        }
+
         return newItem;
       }
       return item;
@@ -262,6 +268,7 @@ export default function ProductFormModal({
           p.discount_amount === "" ? 0 : parseFloat(p.discount_amount),
         quantity_per_unit:
           p.quantity_per_unit === "" ? null : parseInt(p.quantity_per_unit),
+        unit_price: p.unit_price === "" ? 0 : parseInt(p.unit_price),
       })),
     };
 
@@ -432,7 +439,6 @@ export default function ProductFormModal({
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {/* Purchase Qty */}
                     <div>
                       <label className="block text-xs font-semibold text-gray-600 mb-1">
                         Purchase Qty *
@@ -460,7 +466,6 @@ export default function ProductFormModal({
                       )}
                     </div>
 
-                    {/* Price */}
                     <div>
                       <label className="block text-xs font-semibold text-gray-600 mb-1">
                         Price *
@@ -518,12 +523,17 @@ export default function ProductFormModal({
                       <input
                         type="text"
                         value={item.unit_price}
-                        className="w-full px-3 py-2 border border-gray-200 bg-gray-50 rounded-lg text-sm text-gray-500"
+                        className={`w-full px-3 py-2 border rounded-lg text-sm    ${itemErrors.unit_price?._errors ? "border-red-500 bg-red-50/20 outline-none  focus:border-red-500" : "border-gray-300 focus:ring-blue-500"}`}
                         readOnly
                       />
+                      {itemErrors.unit_price?._errors && (
+                        <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
+                          <AlertCircle className="w-3 h-3" />{" "}
+                          {itemErrors.unit_price._errors[0]}
+                        </p>
+                      )}
                     </div>
 
-                    {/* Discount Amount */}
                     <div>
                       <label className="block text-xs font-semibold text-gray-600 mb-1">
                         Discount Amount
@@ -540,11 +550,16 @@ export default function ProductFormModal({
                             e.target.value,
                           )
                         }
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-1 focus:ring-blue-500"
+                        className={`w-full px-3 py-2 border rounded-lg text-sm    ${item.discount_error ? "border-red-500 bg-red-50/20 outline-none  focus:border-red-500" : "border-gray-300 focus:ring-blue-500"}`}
                       />
+                      {item.discount_error && (
+                        <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
+                          <AlertCircle className="w-3 h-3" />{" "}
+                          {item.discount_error}
+                        </p>
+                      )}
                     </div>
 
-                    {/* Purchase Date */}
                     <div>
                       <label className="block text-xs font-semibold text-gray-600 mb-1">
                         Purchase Date *

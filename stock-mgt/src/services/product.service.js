@@ -6,7 +6,88 @@ export class ProductService {
   constructor(request) {
     this.currentUser = authorizeRequest(request);
   }
+  async getStockLedgerContext({ msdId, categoryId }) {
+    if (!categoryId) {
+      throw new AppError(
+        "Category ID is strictly required.",
+        400,
+        "validation",
+      );
+    }
+    if (!msdId) {
+      throw new AppError("Msd ID is strictly required.", 400, "validation");
+    }
 
+    let stockRecord = null;
+    const parsedMsdId = msdId ? Number(msdId) : 0;
+
+    // 1. Fetch from monthly stock data if ID valid
+    if (parsedMsdId > 0 && !isNaN(parsedMsdId)) {
+      stockRecord = await StockRepository.getMonthlyStockById(parsedMsdId);
+    }
+
+    // 2. Fallback structure builder if record wasn't found
+    if (!stockRecord) {
+      const catRecord = await StockRepository.getCategoryById(categoryId);
+      if (!catRecord) {
+        throw new AppError("Target category does not exist.", 404, "not_found");
+      }
+
+      stockRecord = {
+        id: null,
+        category_id: catRecord.category_id,
+        parent_id: catRecord.parent_id,
+        category_name: catRecord.category_name,
+        opening_qty: 0,
+        closing_qty: 0,
+        ledger_month: new Date().getMonth() + 1,
+        ledger_year: new Date().getFullYear(),
+      };
+    }
+
+    // 3. Select conditional execution branch for purchases collection
+    let purchases = [];
+    if (stockRecord.id) {
+      purchases = await StockRepository.getPurchasesByStockId(stockRecord.id);
+    } else {
+      purchases =
+        await StockRepository.getPurchasesByCategoryIdWithoutStock(categoryId);
+    }
+
+    return {
+      ...stockRecord,
+      raw_purchases: purchases,
+    };
+  }
+  async getSingleProductStockLedger(rawStockId) {
+    const stockId = parseInt(rawStockId);
+
+    if (!stockId || isNaN(stockId)) {
+      throw new AppError(
+        "Invalid or missing stock record identifier.",
+        400,
+        "validation",
+      );
+    }
+
+    const stockRecord =
+      await StockRepository.getStockDetailsWithMetadata(stockId);
+
+    if (!stockRecord) {
+      throw new AppError(
+        "Requested product stock record was not found or has been deleted.",
+        404,
+        "not_found",
+      );
+    }
+
+    const purchases = await StockRepository.getPurchasesByStockId(stockId);
+
+    return {
+      ...stockRecord,
+      raw_purchases: purchases,
+    };
+  }
   async processStockBatch(payload) {
     if (payload.is_edit_mode) {
       return await this.handleEditMode(payload);
@@ -16,7 +97,6 @@ export class ProductService {
   }
 
   async handleCreateMode(payload) {
-    console.log("payload", payload);
     const now = new Date();
     const currentYear = now.getFullYear();
     const currentMonth = now.getMonth() + 1;
@@ -78,7 +158,6 @@ export class ProductService {
       currentYear,
       currentMonth,
     );
-    console.log("total used", totalUsed);
 
     const calculatedClosingQty =
       Number(finalOpeningQty || 0) + totalPurchased - totalUsed;
@@ -122,22 +201,15 @@ export class ProductService {
       0,
     );
 
-    console.log("category_id", targetStock.category_id);
-    console.log("year", targetStock.year);
-    console.log("month", targetStock.month);
     const totalUsed = await productRepository.getTotalUsedForMonth(
       targetStock.category_id,
       targetStock.year,
       targetStock.month,
     );
 
-    console.log("Target Stock openqty", targetStock.opening_qty);
     const newClosingQty =
       Number(targetStock.opening_qty || 0) + totalPurchased - totalUsed;
-    console.log("Target Total Purchased", totalPurchased);
-    console.log("total used", totalUsed);
 
-    console.log("Target Stock closing", newClosingQty);
     if (newClosingQty < 0) {
       throw new AppError(
         `Total used quantity cannot exceed opening stock plus purchases.`,
@@ -152,7 +224,6 @@ export class ProductService {
       opening_qty: targetStock.opening_qty,
       closing_qty: newClosingQty,
     };
-    console.log("currentUser", this.currentUser);
     const result = await productRepository.saveStockAndPurchasesTransaction({
       stockData: stockDataToSave,
       purchases: processedPurchases,
@@ -184,7 +255,6 @@ export class ProductService {
       currentMonth,
     );
 
-    console.log("current stock", currentStock);
     if (currentStock) {
       const currentPurchases = await productRepository.getPurchasesByStockId(
         currentStock.id,
@@ -194,14 +264,12 @@ export class ProductService {
         0,
       );
 
-      console.log("total purchased current month", totalPurchasedCurrentMonth);
       const totalUsedCurrentMonth =
         await productRepository.getTotalUsedForMonth(
           categoryId,
           currentYear,
           currentMonth,
         );
-      console.log("total used current month", totalUsedCurrentMonth);
 
       const newCurrentClosing =
         newOpeningQty + totalPurchasedCurrentMonth - totalUsedCurrentMonth;
