@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useState, useEffect, Fragment } from "react";
+
 import { toast } from "sonner";
+
 import {
   ArrowLeft,
   Calendar,
@@ -10,49 +12,70 @@ import {
   X,
   AlertCircle,
 } from "lucide-react";
+
 import { useRouter } from "next/navigation";
+
 import {
   MONTHS,
   fetchComparisonData,
   getInitialComparisonData,
   validateSelection,
+  generateSelectedMonthsRange,
 } from "@/services/compare-stock.service";
 
 export default function CompareStockPage() {
   const router = useRouter();
+
   const [years, setYears] = useState([]);
+
   const [startYear, setStartYear] = useState("");
+
   const [startMonth, setStartMonth] = useState("");
+
   const [endYear, setEndYear] = useState("");
+
   const [endMonth, setEndMonth] = useState("");
+
   const [comparisonData, setComparisonData] = useState([]);
+
   const [selectedMonths, setSelectedMonths] = useState([]);
+
   const [isLoading, setIsLoading] = useState(false);
+
   const [expandedCategories, setExpandedCategories] = useState(new Set());
+
   const [loadingSeconds, setLoadingSeconds] = useState(0);
+
   const [hasSearched, setHasSearched] = useState(false);
 
   // Error modal state
+
   const [errorModal, setErrorModal] = useState({
     isOpen: false,
+
     message: "",
   });
 
-  // 1. Hook for tracking loading seconds
+  // 1. Hook for tracking loading seconds counter
+
   useEffect(() => {
     let interval;
+
     if (isLoading) {
       setLoadingSeconds(0);
+
       interval = setInterval(() => {
         setLoadingSeconds((prev) => prev + 1);
       }, 1000);
     } else {
       clearInterval(interval);
     }
+
     return () => clearInterval(interval);
   }, [isLoading]);
 
   // 2. Hook for auto-closing error modal after 5 seconds
+
   useEffect(() => {
     if (errorModal.isOpen) {
       const timer = setTimeout(() => {
@@ -65,55 +88,34 @@ export default function CompareStockPage() {
 
   const getYearValue = (y) => {
     if (!y) return "";
+
     let cleanYear = "";
+
     if (typeof y === "object") {
       cleanYear = String(y.year || y.value || y.yearNumber || "");
     } else {
       cleanYear = String(y);
     }
+
     return cleanYear.trim().toLowerCase() === "year" ? "" : cleanYear.trim();
   };
 
-  const getMonthsBetween = (startYear, startMonth, endYear, endMonth) => {
-    const months = [];
-    const start = new Date(parseInt(startYear), parseInt(startMonth) - 1, 1);
-    const end = new Date(parseInt(endYear), parseInt(endMonth) - 1, 1);
-
-    let current = new Date(start);
-    while (current <= end) {
-      const monthNum = String(current.getMonth() + 1).padStart(2, "0");
-      const monthName =
-        MONTHS.find((m) => m.id === parseInt(monthNum))?.name || monthNum;
-      months.push({
-        monthName: monthName,
-        year: String(current.getFullYear()),
-        monthNumber: monthNum,
-      });
-      current.setMonth(current.getMonth() + 1);
-    }
-    return months;
-  };
-
-  const getMonthName = (monthNumber) => {
-    const month = MONTHS.find(
-      (m) =>
-        String(m.id).padStart(2, "0") === String(monthNumber).padStart(2, "0"),
-    );
-    return month ? month.name : monthNumber;
-  };
-
   // Open error modal function
+
   const openErrorModal = (message) => {
     setErrorModal({
       isOpen: true,
+
       message: message,
     });
   };
 
   // Close error modal function
+
   const closeErrorModal = () => {
     setErrorModal({
       isOpen: false,
+
       message: "",
     });
   };
@@ -124,7 +126,9 @@ export default function CompareStockPage() {
         const data = await getInitialComparisonData();
 
         const cleanedYears = (data?.years || [])
+
           .map((y) => getYearValue(y))
+
           .filter(Boolean);
 
         setYears(cleanedYears);
@@ -136,34 +140,54 @@ export default function CompareStockPage() {
 
         const defaultStartYear =
           getYearValue(data?.defaultRange?.startYear) || fallbackYear;
+
         const defaultEndYear =
           getYearValue(data?.defaultRange?.endYear) || fallbackYear;
-        const defaultStartMonth = data?.defaultRange?.startMonth || "03";
-        const defaultEndMonth = data?.defaultRange?.endMonth || "07";
+
+        const defaultStartMonth = data?.defaultRange?.startMonth || "01";
+
+        const defaultEndMonth = data?.defaultRange?.endMonth || "02";
 
         setStartYear(defaultStartYear);
+
         setStartMonth(defaultStartMonth);
+
         setEndYear(defaultEndYear);
+
         setEndMonth(defaultEndMonth);
 
-        const allMonths = getMonthsBetween(
+        // Call the service range function directly to avoid duplicated local mapping models
+
+        const allMonths = generateSelectedMonthsRange(
           defaultStartYear,
+
           defaultStartMonth,
+
           defaultEndYear,
+
           defaultEndMonth,
         );
-        setSelectedMonths(allMonths);
+
+        setSelectedMonths(
+          data?.selectedMonths && data.selectedMonths.length > 0
+            ? data.selectedMonths
+            : allMonths,
+        );
 
         const dataToUse = data?.comparisonData || [];
+
         setComparisonData(dataToUse);
 
         if (dataToUse && dataToUse.length > 0) {
           const allCategories = new Set(
             dataToUse.map((item) => item.parentCategory),
           );
+
           setExpandedCategories(allCategories);
         }
       } catch (err) {
+        console.error("UI Initial Load Error:", err);
+
         openErrorModal("Failed to parse initial data layout.");
       }
     };
@@ -174,40 +198,49 @@ export default function CompareStockPage() {
   const handleCompare = async () => {
     const validation = validateSelection(
       startYear,
+
       startMonth,
+
       endYear,
+
       endMonth,
     );
 
     if (!validation.isValid) {
       openErrorModal(validation.message);
+
       return;
     }
 
     setIsLoading(true);
+
     setHasSearched(true);
 
     try {
       const data = await fetchComparisonData(
         startYear,
+
         startMonth,
+
         endYear,
+
         endMonth,
       );
 
-      // Get ALL months in the full range for headers fallback if needed
-      const allMonthsInRange = getMonthsBetween(
+      const allMonthsInRange = generateSelectedMonthsRange(
         startYear,
+
         startMonth,
+
         endYear,
+
         endMonth,
       );
 
-      //  Use the flattened comparisonData directly from your API response
       const dataToUse = data?.comparisonData || [];
+
       setComparisonData(dataToUse);
 
-      //  Prioritize selectedMonths array returned directly by the API
       setSelectedMonths(
         data?.selectedMonths && data.selectedMonths.length > 0
           ? data.selectedMonths
@@ -218,6 +251,7 @@ export default function CompareStockPage() {
         const allCategories = new Set(
           dataToUse.map((item) => item.parentCategory),
         );
+
         setExpandedCategories(allCategories);
       } else {
         toast.info("No data found for the selected range.");
@@ -233,31 +267,36 @@ export default function CompareStockPage() {
 
   const groupedData = (comparisonData || []).reduce((acc, item) => {
     const category = item.parentCategory || "Uncategorized";
+
     if (!acc[category]) acc[category] = [];
+
     acc[category].push(item);
+
     return acc;
   }, {});
 
   const toggleCategory = (categoryName) => {
     const newExpanded = new Set(expandedCategories);
+
     if (newExpanded.has(categoryName)) {
       newExpanded.delete(categoryName);
     } else {
       newExpanded.add(categoryName);
     }
+
     setExpandedCategories(newExpanded);
   };
 
-  //  Helper function to get month data - uses index position since API aligns data
   const getMonthData = (item, monthIndex) => {
-    // The API already aligns the months array to match selectedMonths order
     if (item.months && item.months.length > monthIndex) {
       return item.months[monthIndex];
     }
+
     return null;
   };
 
   // Error Modal Component
+
   const ErrorModal = () => {
     if (!errorModal.isOpen) return null;
 
@@ -292,7 +331,7 @@ export default function CompareStockPage() {
 
   return (
     <div className="p-8">
-      <div className="max-w-400 mx-auto">
+      <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-6">
           <button
@@ -327,7 +366,9 @@ export default function CompareStockPage() {
                   className="col-span-2 px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all cursor-pointer"
                 >
                   {years
+
                     .filter((y) => y !== "")
+
                     .map((year, idx) => (
                       <option key={idx} value={year}>
                         {year}
@@ -362,7 +403,9 @@ export default function CompareStockPage() {
                   className="col-span-2 px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all cursor-pointer"
                 >
                   {years
+
                     .filter((y) => y !== "")
+
                     .map((year, idx) => (
                       <option key={idx} value={year}>
                         {year}
@@ -395,7 +438,7 @@ export default function CompareStockPage() {
                 {isLoading ? (
                   <div className="flex items-center justify-center gap-2">
                     <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                    <span>Loading... {loadingSeconds > 0}</span>
+                    <span>Loading... {loadingSeconds}</span>
                   </div>
                 ) : (
                   "Compare"
@@ -406,6 +449,7 @@ export default function CompareStockPage() {
         </div>
 
         {/* Results Table */}
+
         {selectedMonths?.length > 0 && !isLoading && (
           <div className="bg-white rounded-lg shadow-md overflow-hidden">
             <div className="p-6 border-b border-gray-100 bg-white">
@@ -437,6 +481,7 @@ export default function CompareStockPage() {
                       >
                         Item Description
                       </th>
+
                       {selectedMonths.map((month, index) => (
                         <th
                           key={index}
@@ -486,6 +531,7 @@ export default function CompareStockPage() {
                         ([parentCategory, items]) => {
                           const isExpanded =
                             expandedCategories.has(parentCategory);
+
                           return (
                             <Fragment key={parentCategory}>
                               <tr className="bg-linear-to-r from-blue-100 to-blue-50 border-b-2 border-blue-300 hover:from-blue-200 hover:to-blue-100 transition-colors">
@@ -513,6 +559,7 @@ export default function CompareStockPage() {
                                   className="bg-linear-to-r from-blue-100 to-blue-50"
                                 ></td>
                               </tr>
+
                               {isExpanded &&
                                 items.map((item, itemIndex) => (
                                   <tr
@@ -527,7 +574,7 @@ export default function CompareStockPage() {
                                         {item.itemDescription}
                                       </div>
                                     </td>
-                                    {/* ✅ Use index-based lookup since API aligns data */}
+
                                     {selectedMonths.map((_, mIdx) => {
                                       const monthData = getMonthData(
                                         item,
@@ -625,6 +672,7 @@ export default function CompareStockPage() {
         )}
 
         {/* Show "No Comparison Yet" only when user hasn't searched and not loading */}
+
         {!isLoading && !hasSearched && selectedMonths?.length === 0 && (
           <div className="bg-white rounded-lg shadow-md p-12 text-center">
             <Calendar className="w-16 h-16 text-gray-400 mx-auto mb-4" />
@@ -633,6 +681,20 @@ export default function CompareStockPage() {
             </h3>
           </div>
         )}
+
+        {/* Show "No data available" when user has searched but no data found */}
+
+        {!isLoading &&
+          hasSearched &&
+          selectedMonths?.length > 0 &&
+          Object.keys(groupedData).length === 0 && (
+            <div className="bg-white rounded-lg shadow-md p-12 text-center">
+              <Calendar className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-gray-700 mb-2">
+                No Data Available
+              </h3>
+            </div>
+          )}
       </div>
 
       {/* Error Modal */}

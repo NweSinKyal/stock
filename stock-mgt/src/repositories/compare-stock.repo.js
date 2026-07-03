@@ -1,231 +1,67 @@
-import { getMonths, getProducts } from "@/lib/api";
-import {
-  mapProductFromAPI,
-  getAvailableYears,
-  getDefaultDateRange,
-  getMonthsInRange,
-  isValidDateRange,
-  calculateTotalPurchase,
-  calculateTotalUsed,
-  MONTHS,
-} from "@/services/compare-stock.service";
+// repositories/compare-stock.repo.js
+
+import { executeQuery } from "@/lib/db";
 
 class CompareStockRepository {
+  // ✅ Add this method if missing
+  async getAvailableYears() {
+    try {
+      const query = `SELECT DISTINCT year FROM month ORDER BY year ASC`;
+      const rows = await executeQuery(query);
+      return rows.map((row) => String(row.year));
+    } catch (error) {
+      console.error("Error fetching available years:", error);
+      return [];
+    }
+  }
+
+  async executeStockComparisonQuery(startYear, startMonth, endYear, endMonth) {
+    const query = `
+      SELECT
+        m.id AS monthly_stock_id,
+        mo.year,
+        mo.month AS month_num,
+        p_c.name AS category_name,        
+        c.name AS item_description,    
+        IFNULL(w.used_qty_1st_week, 0) AS used_qty_1st_week,
+        IFNULL(w.used_qty_2nd_week, 0) AS used_qty_2nd_week,
+        IFNULL(w.used_qty_3rd_week, 0) AS used_qty_3rd_week,
+        IFNULL(w.used_qty_4th_week, 0) AS used_qty_4th_week,
+        IFNULL(w.used_qty_5th_week, 0) AS used_qty_5th_week,
+        IFNULL(SUM(p.quantity), 0) AS total_purchase_qty,
+        IFNULL(MAX(p.unit_price), 0) AS unit_price
+      FROM monthly_stock_data m
+      JOIN month mo ON m.month_id = mo.id
+      JOIN category c ON m.category_id = c.id
+      LEFT JOIN category p_c ON c.parent_id = p_c.id 
+      LEFT JOIN weekly_stock_check w ON m.month_id = w.month_id AND m.category_id = w.category_id
+      LEFT JOIN purchases p ON m.id = p.monthly_stock_id AND c.id = p.category_id
+      WHERE
+        STR_TO_DATE(CONCAT(mo.year, '-', mo.month, '-01'), '%Y-%m-%d')
+        BETWEEN STR_TO_DATE(CONCAT(?, '-', ?, '-01'), '%Y-%m-%d')
+          AND STR_TO_DATE(CONCAT(?, '-', ?, '-01'), '%Y-%m-%d')
+      GROUP BY m.id, mo.year, mo.month, c.id, p_c.name 
+      ORDER BY mo.year ASC, mo.month ASC, p_c.name ASC, c.name ASC;
+    `;
+
+    return await executeQuery(query, [
+      startYear,
+      startMonth,
+      endYear,
+      endMonth,
+    ]);
+  }
+
   async fetchAvailableMonths() {
     try {
-      const data = await getMonths();
-      return data || [];
+      const query = `SELECT * FROM month ORDER BY year ASC, month ASC`;
+      const rows = await executeQuery(query);
+      return rows || [];
     } catch (error) {
-      throw new Error(error?.message || "Failed to fetch available months");
+      console.error("Error fetching available months:", error);
+      return [];
     }
-  }
-
-  async fetchProductsByMonth(year, month) {
-    try {
-      // Ensure passing raw numbers if API expects integers, fallback cleanly
-      const parsedYear = parseInt(year, 10);
-      const parsedMonth = parseInt(month, 10);
-
-      const data = await getProducts(
-        isNaN(parsedYear) ? year : parsedYear,
-        isNaN(parsedMonth) ? month : parsedMonth,
-      );
-      return data || [];
-    } catch (error) {
-      throw new Error(
-        error?.message || `Failed to fetch products for ${year}-${month}`,
-      );
-    }
-  }
-
-  async fetchProductsForMonths(months) {
-    if (!Array.isArray(months)) return [];
-    try {
-      const promises = months.map(async (month) => {
-        const products = await this.fetchProductsByMonth(
-          parseInt(month.year, 10),
-          parseInt(month.monthId, 10),
-        );
-        return {
-          year: month.year,
-          monthId: month.monthId,
-          monthName: month.monthName,
-          products: products || [],
-        };
-      });
-
-      return await Promise.all(promises);
-    } catch (error) {
-      throw new Error(
-        error?.message || "Failed to fetch products for selected months",
-      );
-    }
-  }
-
-  getAvailableYears(months) {
-    return getAvailableYears(months);
-  }
-
-  mapProductFromAPI(item) {
-    return mapProductFromAPI(item);
-  }
-
-  mapProductsFromAPI(products) {
-    if (!Array.isArray(products)) return [];
-    return products.map((item) => this.mapProductFromAPI(item));
-  }
-
-  transformMonthData(products, monthInfo) {
-    return {
-      year: monthInfo.year,
-      monthId: monthInfo.monthId,
-      monthName: monthInfo.monthName,
-      products: this.mapProductsFromAPI(products),
-    };
-  }
-
-  async getTransformedMonthData(year, month, monthName) {
-    const products = await this.fetchProductsByMonth(year, month);
-    return this.transformMonthData(products, {
-      year,
-      monthId: month,
-      monthName,
-    });
-  }
-
-  async getTransformedMonthsData(months) {
-    if (!Array.isArray(months)) return [];
-    try {
-      const promises = months.map(async (month) => {
-        return await this.getTransformedMonthData(
-          parseInt(month.year, 10),
-          parseInt(month.monthId, 10),
-          month.monthName,
-        );
-      });
-
-      return await Promise.all(promises);
-    } catch (error) {
-      throw new Error(error?.message || "Failed to transform months data");
-    }
-  }
-
-  async getInitialData() {
-    try {
-      const months = await this.fetchAvailableMonths();
-      const years = this.getAvailableYears(months);
-
-      return {
-        months: months || [],
-        years: years || [],
-        totalMonths: months ? months.length : 0,
-      };
-    } catch (error) {
-      throw new Error(error?.message || "Failed to load initial data");
-    }
-  }
-
-  getDefaultDateRange() {
-    return getDefaultDateRange();
-  }
-
-  getMonthsInRange(startYear, startMonth, endYear, endMonth) {
-    return getMonthsInRange(startYear, startMonth, endYear, endMonth);
-  }
-
-  isValidDateRange(year1, month1, year2, month2) {
-    return isValidDateRange(year1, month1, year2, month2);
-  }
-
-  calculateTotalPurchase(product) {
-    return calculateTotalPurchase(product);
-  }
-
-  calculateTotalUsed(product) {
-    return calculateTotalUsed(product);
-  }
-
-  getMonths() {
-    return MONTHS;
   }
 }
 
-// Single Instance Export
 export const compareStockRepo = new CompareStockRepository();
-
-// Named Export Proxy Wrappers
-export const fetchAvailableMonths = async () => {
-  return compareStockRepo.fetchAvailableMonths();
-};
-
-export const fetchProductsByMonth = async (year, month) => {
-  return compareStockRepo.fetchProductsByMonth(year, month);
-};
-
-export const fetchProductsForMonths = async (months) => {
-  return compareStockRepo.fetchProductsForMonths(months);
-};
-
-export const getAvailableYearsFromRepo = (months) => {
-  return compareStockRepo.getAvailableYears(months);
-};
-
-export const mapProductFromAPIRepo = (item) => {
-  return compareStockRepo.mapProductFromAPI(item);
-};
-
-export const mapProductsFromAPIRepo = (products) => {
-  return compareStockRepo.mapProductsFromAPI(products);
-};
-
-export const transformMonthDataExport = (products, monthInfo) => {
-  return compareStockRepo.transformMonthData(products, monthInfo);
-};
-
-export const getTransformedMonthDataExport = async (year, month, monthName) => {
-  return compareStockRepo.getTransformedMonthData(year, month, monthName);
-};
-
-export const getTransformedMonthsDataExport = async (months) => {
-  return compareStockRepo.getTransformedMonthsData(months);
-};
-
-export const getInitialDataFromRepo = async () => {
-  return compareStockRepo.getInitialData();
-};
-
-export const getDefaultDateRangeFromRepo = () => {
-  return compareStockRepo.getDefaultDateRange();
-};
-
-export const getMonthsInRangeFromRepo = (
-  startYear,
-  startMonth,
-  endYear,
-  endMonth,
-) => {
-  return compareStockRepo.getMonthsInRange(
-    startYear,
-    startMonth,
-    endYear,
-    endMonth,
-  );
-};
-
-export const isValidDateRangeFromRepo = (year1, month1, year2, month2) => {
-  return compareStockRepo.isValidDateRange(year1, month1, year2, month2);
-};
-
-export const calculateTotalPurchaseFromRepo = (product) => {
-  return compareStockRepo.calculateTotalPurchase(product);
-};
-
-export const calculateTotalUsedFromRepo = (product) => {
-  return compareStockRepo.calculateTotalUsed(product);
-};
-
-export const getMonthsFromRepo = () => {
-  return compareStockRepo.getMonths();
-};
-
-export default compareStockRepo;

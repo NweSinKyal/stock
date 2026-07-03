@@ -1,4 +1,4 @@
-import { getMonths } from "@/lib/api";
+// services/compare-stock.service.js
 
 export const MONTHS = [
   { id: 1, name: "January" },
@@ -15,13 +15,15 @@ export const MONTHS = [
   { id: 12, name: "December" },
 ];
 
-// Generate all months between start and end dates
-
-function generateSelectedMonthsRange(startYear, startMonth, endYear, endMonth) {
+export function generateSelectedMonthsRange(
+  startYear,
+  startMonth,
+  endYear,
+  endMonth,
+) {
   const monthsRange = [];
   const start = new Date(parseInt(startYear), parseInt(startMonth) - 1, 1);
   const end = new Date(parseInt(endYear), parseInt(endMonth) - 1, 1);
-
   let current = new Date(start);
 
   while (current <= end) {
@@ -34,16 +36,12 @@ function generateSelectedMonthsRange(startYear, startMonth, endYear, endMonth) {
       monthName: monthObj ? monthObj.name : "",
       year: yearStr,
     });
-
     current.setMonth(current.getMonth() + 1);
   }
-
   return monthsRange;
 }
 
-// Normalize API response to match frontend expectations
-
-function normalizeReportResponse(response, generatedMonths = []) {
+export function normalizeReportResponse(response, generatedMonths = []) {
   let comparisonData = [];
   let allCategories = new Set();
 
@@ -51,17 +49,6 @@ function normalizeReportResponse(response, generatedMonths = []) {
     comparisonData = response.comparisonData;
     comparisonData.forEach((item) => {
       if (item.parentCategory) allCategories.add(item.parentCategory);
-    });
-  } else if (response?.groupedData) {
-    Object.entries(response.groupedData).forEach(([category, items]) => {
-      items.forEach((item) => {
-        comparisonData.push({
-          parentCategory: category,
-          itemDescription: item.itemDescription,
-          months: item.months || [],
-        });
-        allCategories.add(category);
-      });
     });
   }
 
@@ -81,55 +68,40 @@ function normalizeReportResponse(response, generatedMonths = []) {
       endMonth: response?.defaultRange?.endMonth || "02",
     },
     selectedMonths: finalSelectedMonths,
-    comparisonData: comparisonData,
-    groupedData: response?.groupedData || {},
-    allCategories: allCategories,
+    comparisonData,
+    allCategories,
     totalCategories: allCategories.size || response?.totalCategories || 0,
     totalItems: comparisonData.length || response?.totalItems || 0,
   };
 }
 
-//Get default date range
-
-function getDefaultDateRange(baseYear) {
+export function getDefaultDateRange(baseYear) {
   const currentDate = new Date();
   const currentYear = baseYear ? parseInt(baseYear) : currentDate.getFullYear();
   const currentMonth = currentDate.getMonth();
-
   const defaultPrev = new Date(currentYear, currentMonth - 1, 1);
-  const defaultPrevYear = defaultPrev.getFullYear();
-  const defaultPrevMonth = defaultPrev.getMonth() + 1;
-
   return {
-    startYear: String(defaultPrevYear),
-    startMonth: String(defaultPrevMonth).padStart(2, "0"),
+    startYear: String(defaultPrev.getFullYear()),
+    startMonth: String(defaultPrev.getMonth() + 1).padStart(2, "0"),
     endYear: String(currentYear),
     endMonth: String(currentMonth + 1).padStart(2, "0"),
   };
 }
 
-// Get available years
-
-function getAvailableYears(months) {
+export function getAvailableYears(months) {
   const yearSet = new Set();
-  const currentYear = String(new Date().getFullYear());
-
-  yearSet.add(currentYear);
+  yearSet.add(String(new Date().getFullYear()));
 
   if (Array.isArray(months)) {
     months.forEach((m) => {
       if (!m) return;
       let y = typeof m === "object" ? m.year || m.value : m;
-      if (y && String(y).toLowerCase() !== "year") {
+      if (y && String(y).toLowerCase() !== "year")
         yearSet.add(String(y).trim());
-      }
     });
   }
-
   return Array.from(yearSet).sort((a, b) => parseInt(a) - parseInt(b));
 }
-
-// GET INITIAL COMPARISON DATA
 
 export async function getInitialComparisonData() {
   const currentYear = String(new Date().getFullYear());
@@ -137,11 +109,20 @@ export async function getInitialComparisonData() {
   let defaultRange = getDefaultDateRange(currentYear);
 
   try {
-    const monthsData = await getMonths().catch(() => []);
-    years = getAvailableYears(monthsData);
+    //  Call API without parameters - it now returns years and defaultRange
+    const response = await fetch("/api/stock/compare-stock?").catch(() => null);
 
-    const baseYear = years.includes(currentYear) ? currentYear : years[0];
-    defaultRange = getDefaultDateRange(baseYear);
+    if (response && response.ok) {
+      const data = await response.json();
+
+      if (data.years && data.years.length > 0) {
+        years = data.years; //  Now includes 2025!
+      }
+
+      if (data.defaultRange) {
+        defaultRange = data.defaultRange;
+      }
+    }
 
     const comparisonResult = await fetchComparisonData(
       defaultRange.startYear,
@@ -151,36 +132,33 @@ export async function getInitialComparisonData() {
     );
 
     return {
-      years: years,
-      defaultRange: defaultRange,
+      years,
+      defaultRange,
       selectedMonths: comparisonResult?.selectedMonths || [],
       comparisonData: comparisonResult?.comparisonData || [],
-      groupedData: comparisonResult?.groupedData || {},
       allCategories: comparisonResult?.allCategories || new Set(),
       totalCategories: comparisonResult?.totalCategories || 0,
       totalItems: comparisonResult?.totalItems || 0,
     };
   } catch (error) {
+    console.error(" Background logic fallback:", error);
     const fallbackMonths = generateSelectedMonthsRange(
       defaultRange.startYear,
       defaultRange.startMonth,
       defaultRange.endYear,
       defaultRange.endMonth,
     );
-
     return {
-      years: years,
-      defaultRange: defaultRange,
+      years,
+      defaultRange,
       selectedMonths: fallbackMonths,
       comparisonData: [],
-      groupedData: {},
       allCategories: new Set(),
       totalCategories: 0,
       totalItems: 0,
     };
   }
 }
-// FETCH COMPARISON DATA
 
 export async function fetchComparisonData(
   startYear,
@@ -194,36 +172,38 @@ export async function fetchComparisonData(
     endYear,
     endMonth,
   );
-
   try {
-    const sY = String(startYear);
-    const sM = String(startMonth).padStart(2, "0");
-    const eY = String(endYear);
-    const eM = String(endMonth).padStart(2, "0");
-
     const response = await fetch(
-      `/api/stock/compare-stock?startYear=${sY}&startMonth=${sM}&endYear=${eY}&endMonth=${eM}`,
+      `/api/stock/compare-stock?startYear=${startYear}&startMonth=${startMonth}&endYear=${endYear}&endMonth=${endMonth}`,
       {
         method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
       },
     );
 
+    const contentType = response.headers.get("content-type");
+    if (contentType && contentType.includes("text/html")) {
+      const htmlText = await response.text();
+      console.error(" Received HTML instead of JSON:", htmlText.slice(0, 300));
+      throw new Error(`Server returned HTML (Status ${response.status})`);
+    }
+
     if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.error || "Failed to fetch comparison data");
+      const errorData = await response
+        .json()
+        .catch(() => ({ error: "Unknown backend error" }));
+      throw new Error(
+        errorData.error || `Failed to fetch data (Status ${response.status})`,
+      );
     }
 
     const data = await response.json();
     return normalizeReportResponse(data, generatedMonths);
   } catch (error) {
+    console.error(" API Fetch Error:", error.message);
     return normalizeReportResponse(null, generatedMonths);
   }
 }
-
-// VALIDATE SELECTION
 
 export function validateSelection(startYear, startMonth, endYear, endMonth) {
   if (!startYear || !startMonth || !endYear || !endMonth) {
@@ -232,9 +212,10 @@ export function validateSelection(startYear, startMonth, endYear, endMonth) {
       message: "Please select all starting and ending dates.",
     };
   }
-  const startDate = new Date(parseInt(startYear), parseInt(startMonth) - 1, 1);
-  const endDate = new Date(parseInt(endYear), parseInt(endMonth) - 1, 1);
-  if (startDate > endDate) {
+  if (
+    new Date(parseInt(startYear), parseInt(startMonth) - 1, 1) >
+    new Date(parseInt(endYear), parseInt(endMonth) - 1, 1)
+  ) {
     return {
       isValid: false,
       message:

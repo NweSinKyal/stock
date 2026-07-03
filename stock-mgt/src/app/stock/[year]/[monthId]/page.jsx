@@ -4,7 +4,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { toast } from "sonner";
 import { Plus, ArrowLeft, Bell, CheckCircle, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, notFound } from "next/navigation";
 import { getMonths, getMonthlyStockProducts } from "@/lib/api";
 import StockTable from "@/components/stocks/StockTable";
 import {
@@ -27,6 +27,7 @@ export default function MonthStockPage() {
   const [allMonths, setAllMonths] = useState([]);
   const [collapsedCategories, setCollapsedCategories] = useState(new Set());
   const [showNotification, setShowNotification] = useState(true);
+  const [shouldTrigger404, setShouldTrigger404] = useState(false);
 
   const loadData = useCallback(async () => {
     if (!monthId || !year) return;
@@ -34,6 +35,13 @@ export default function MonthStockPage() {
     try {
       setLoading(true);
       setError("");
+
+      const parsedYear = parseInt(year);
+      const parsedMonthId = parseInt(monthId);
+      if (isNaN(parsedYear) || isNaN(parsedMonthId)) {
+        setShouldTrigger404(true);
+        return;
+      }
 
       const monthsData = await getMonths();
       setAllMonths(monthsData);
@@ -86,9 +94,8 @@ export default function MonthStockPage() {
           }
         });
       } else {
-        setError(
-          `No stock record found for Year: ${year} with Month ID: ${monthId}`,
-        );
+        setShouldTrigger404(true);
+        return;
       }
     } catch (err) {
       setError(err.message || "Failed to load real-time stock data");
@@ -219,6 +226,10 @@ export default function MonthStockPage() {
   };
 
   const groupedProducts = groupProducts(products || []);
+
+  if (shouldTrigger404) {
+    notFound();
+  }
 
   if (loading) {
     return (
