@@ -16,11 +16,18 @@ export default function StockPage() {
     loadYears();
   }, []);
 
+  let yearsAbortController = null;
   async function loadYears() {
+    if (yearsAbortController) {
+      yearsAbortController.abort();
+    }
+
+    yearsAbortController = new AbortController();
+    const { signal } = yearsAbortController;
     try {
       setLoading(true);
       setError("");
-      const months = await getMonths();
+      const months = await getMonths(signal);
 
       const yearMap = new Map();
       months.forEach((m) => {
@@ -30,6 +37,9 @@ export default function StockPage() {
       });
       setYears(Array.from(yearMap.values()).sort((a, b) => b.year - a.year));
     } catch (err) {
+      if (err.name === "AbortError" || err.code === "ERR_CANCELED") {
+        return;
+      }
       setError(err.message || "Failed to load years");
     } finally {
       setLoading(false);

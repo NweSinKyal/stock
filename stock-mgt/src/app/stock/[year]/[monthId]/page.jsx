@@ -12,6 +12,7 @@ import {
   isMonthAddable,
   MONTH_READ_ONLY_MESSAGE,
 } from "@/lib/stock-utils";
+import { monthNames } from "@/lib/constant";
 
 export default function MonthStockPage() {
   const params = useParams();
@@ -26,21 +27,6 @@ export default function MonthStockPage() {
   const [allMonths, setAllMonths] = useState([]);
   const [collapsedCategories, setCollapsedCategories] = useState(new Set());
   const [showNotification, setShowNotification] = useState(true);
-
-  const monthNames = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-  ];
 
   const loadData = useCallback(async () => {
     if (!monthId || !year) return;
@@ -142,8 +128,7 @@ export default function MonthStockPage() {
   const isAtMinimumThreshold = (product) => {
     const threshold =
       product.minimum_threshold ?? product.minimumThreshold ?? 0;
-    const currentStock =
-      product.closing_qty ?? product.closingQty ?? product.calculateClosingQty;
+    const currentStock = product.closing_qty ?? product.closingQty ?? 0;
     return currentStock <= threshold;
   };
 
@@ -308,7 +293,7 @@ export default function MonthStockPage() {
               {canAdd && (
                 <button
                   onClick={() => router.push(`/stock/${year}/${monthId}/add`)}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 bg-slate-600 text-white rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
                 >
                   <Plus className="w-5 h-5" />
                   <span>Add Product</span>
@@ -338,6 +323,7 @@ export default function MonthStockPage() {
           router={router}
           year={year}
           monthId={monthId}
+          loadData={loadData}
         />
       </div>
     </div>

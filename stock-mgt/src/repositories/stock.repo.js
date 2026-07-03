@@ -118,16 +118,23 @@ export async function getRawStockReportRepo(monthId) {
   return await executeQuery(query, [parsedMonthId, parsedMonthId]);
 }
 
+export async function deleteItem(targetId) {
+  const query = `UPDATE monthly_stock_data msd
+      INNER JOIN month m ON msd.month_id = m.id
+      LEFT JOIN weekly_stock_check wsc
+      ON wsc.month_id = msd.month_id
+      AND wsc.category_id = msd.category_id
+      AND wsc.deleted_at IS NULL
+      LEFT JOIN purchases p
+      ON YEAR(p.purchase_date) = m.year
+      AND MONTH(p.purchase_date) = m.month
+      AND p.category_id = msd.category_id
+      AND p.deleted_at IS NULL
+      SET msd.deleted_at = CURRENT_TIMESTAMP,
+          wsc.deleted_at = CURRENT_TIMESTAMP,
+          p.deleted_at = CURRENT_TIMESTAMP
+      WHERE msd.id = ? 
+      AND msd.deleted_at IS NULL`;
 
-// opening + purchase qty
-export async function getAvailableStockRepo(monthId,categoryId){
-  const query = `SELECT msd.id AS monthly_stock_id,msd.opening_qty,COALESCE(SUM(p.quantity),0) AS total_purchased FROM monthly_stock_data msd LEFT JOIN purchases p ON msd.id = p.monthly_stock_id AND p.category_id = ? WHERE msd.month_id = ? AND msd.category_id = ? GROUP BY msd.id,msd.opening_qty`;
-  const result = await executeQuery(query, [categoryId,monthId,categoryId]);
-  return result[0] || {monthly_stock_id:null,opening_qty:0,total_purchased:0}
-}
-
-// closing qty
-export async function updateClosingQty(monthlyStockId, closingQty) {
-  const query = `UPDATE monthly_stock_data SET closing_qty = ? WHERE id = ?`;
-  return await executeQuery(query, [closingQty, monthlyStockId]);
+  return await executeQuery(query, [targetId]);
 }

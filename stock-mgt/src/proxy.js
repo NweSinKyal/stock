@@ -16,7 +16,7 @@ export async function proxy(request) {
   }
 
   if (isLoginPage && hasValidSession) {
-    return NextResponse.redirect(new URL("/dashboard/stock", request.url));
+    return NextResponse.redirect(new URL("/stock/current", request.url));
   }
 
   return NextResponse.next();
