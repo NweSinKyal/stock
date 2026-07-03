@@ -12,9 +12,10 @@ export async function getAllPurchasesService() {
       monthly_stock_id: p.monthly_stock_id ? String(p.monthly_stock_id) : null,
       category_id: Number(p.category_id),
       categoryName: p.categoryName || "Unknown Category",
-      purchase_date: p.purchase_date instanceof Date 
-        ? p.purchase_date.toISOString().split("T")[0] 
-        : String(p.purchase_date),
+      purchase_date:
+        p.purchase_date instanceof Date
+          ? p.purchase_date.toISOString().split("T")[0]
+          : String(p.purchase_date),
       quantity: Number(p.quantity),
       purchase_price: Number(p.purchase_price),
       discount_price: Number(p.discount_price),
@@ -44,18 +45,25 @@ export async function getPurchaseByIdService(id) {
   try {
     const purchase = await getPurchaseByIdRepo(id);
     if (!purchase) {
-      throw new AppError("Purchase record not found", 404, "PURCHASE_NOT_FOUND");
+      throw new AppError(
+        "Purchase record not found",
+        404,
+        "PURCHASE_NOT_FOUND",
+      );
     }
 
     return {
       success: true,
       data: {
         id: String(purchase.id),
-        monthly_stock_id: purchase.monthly_stock_id ? String(purchase.monthly_stock_id) : null,
+        monthly_stock_id: purchase.monthly_stock_id
+          ? String(purchase.monthly_stock_id)
+          : null,
         category_id: Number(purchase.category_id),
-        purchase_date: purchase.purchase_date instanceof Date 
-          ? purchase.purchase_date.toISOString().split("T")[0] 
-          : String(purchase.purchase_date),
+        purchase_date:
+          purchase.purchase_date instanceof Date
+            ? purchase.purchase_date.toISOString().split("T")[0]
+            : String(purchase.purchase_date),
         quantity: Number(purchase.quantity),
         purchase_price: Number(purchase.purchase_price),
         discount_price: Number(purchase.discount_price),
@@ -67,7 +75,10 @@ export async function getPurchaseByIdService(id) {
     };
   } catch (error) {
     if (error instanceof AppError) {
-      return { success: false, error: { code: error.code, message: error.message } };
+      return {
+        success: false,
+        error: { code: error.code, message: error.message },
+      };
     }
     return {
       success: false,

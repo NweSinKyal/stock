@@ -292,7 +292,32 @@ export default function PurchasesPage() {
   ]);
 
   const stats = useMemo(() => {
-    const visiblePurchases = isComparisonMode ? purchases : flatPurchases;
+    let visiblePurchases = flatPurchases;
+    
+    if (isComparisonMode) {
+      const monthKeys = comparisonMonths.map((m) => m.key);
+      
+      let base = purchases;
+      if (selectedParentCategory) {
+        const parentNum = Number(selectedParentCategory);
+        const parent = categoryTree.find((c) => String(c.id) === selectedParentCategory);
+        const childIds = parent?.children?.map((c) => c.id) || [];
+        base = base.filter((p) => {
+          if (p.category_id === parentNum) return true;
+          if (!allSubCategoryIds.has(p.category_id)) return true;
+          return childIds.includes(p.category_id);
+        });
+      }
+      if (selectedCategory) {
+        base = base.filter((p) => p.category_id === Number(selectedCategory));
+      }
+      
+      visiblePurchases = base.filter((p) => {
+        const { year, month } = parseDate(p.purchase_date);
+        return monthKeys.includes(getMonthKey(year, month));
+      });
+    }
+
     const totalPurchases = visiblePurchases.length;
     const totalValue = visiblePurchases.reduce(
       (sum, p) => sum + p.discount_price,
@@ -316,7 +341,16 @@ export default function PurchasesPage() {
           ) / visiblePurchases.length
         : 0;
     return { totalPurchases, totalValue, totalQuantity, avgPrice };
-  }, [purchases, flatPurchases, isComparisonMode]);
+  }, [
+    purchases, 
+    flatPurchases, 
+    isComparisonMode, 
+    comparisonMonths, 
+    selectedCategory, 
+    selectedParentCategory, 
+    categoryTree, 
+    allSubCategoryIds
+  ]);
 
   if (loading) {
     return (
@@ -367,7 +401,7 @@ export default function PurchasesPage() {
               <div>
                 <p className="text-sm text-gray-500">Total Value</p>
                 <p className="text-xl sm:text-2xl font-bold text-gray-900 whitespace-nowrap">
-                  {Math.round(stats.totalValue).toLocaleString()} kyats
+                  {Math.round(stats.totalValue).toLocaleString()} MMK
                 </p>
               </div>
             </div>
@@ -408,7 +442,7 @@ export default function PurchasesPage() {
                   setSelectedParentCategory(e.target.value);
                   setSelectedCategory("");
                 }}
-                className="px-3 cursor-pointer py-2 text-sm text-gray-900 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white min-w-[200px]"
+                className="px-3 cursor-pointer py-2 text-sm text-gray-900 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white min-w-50"
               >
                 <option value="">All Categories</option>
                 {categoryTree.map((c) => (
@@ -427,7 +461,7 @@ export default function PurchasesPage() {
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="px-3 py-2 text-sm text-gray-900 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white min-w-[200px]"
+                className="px-3 py-2 text-sm text-gray-900 cursor-pointer border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white min-w-50"
                 disabled={!selectedParentCategory}
               >
                 <option value="">
@@ -452,7 +486,7 @@ export default function PurchasesPage() {
               <select
                 value={selectedCompareMonth}
                 onChange={(e) => setSelectedCompareMonth(e.target.value)}
-                className="px-3 cursor-pointer py-2 text-sm text-gray-900 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white min-w-[200px]"
+                className="px-3 cursor-pointer py-2 text-sm text-gray-900 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white min-w-50"
               >
                 <option value="">Select Month</option>
                 {availableMonths

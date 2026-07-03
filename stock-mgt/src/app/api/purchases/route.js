@@ -1,7 +1,5 @@
 import { NextResponse } from "next/server";
-import {
-  getAllPurchasesService,
-} from "@/services/purchase.service";
+import { getAllPurchasesService } from "@/services/purchase.service";
 
 export async function GET() {
   try {

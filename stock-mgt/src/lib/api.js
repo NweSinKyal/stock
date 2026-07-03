@@ -171,6 +171,7 @@ export async function getMonthlyStockProducts(monthId) {
 export async function getAllPurchases() {
   return request("/api/purchases");
 }
+
 export async function deleteItem(targetId) {
   const response = await fetch(`/api/stock/delete`, {
     method: "DELETE",
