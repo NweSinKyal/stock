@@ -25,7 +25,7 @@ export default function RootLayout({ children }) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-gray-100 box-border">
+      <body className="min-h-full flex flex-col box-border bg-linear-to-br bg-slate-200 selection:bg-blue-500/10 ">
         <AuthProvider>
           <div className="flex w-full">
             <Sidebar />
