@@ -330,7 +330,7 @@ export default function StockTable({
                                   openDeleteModal(product.id, product.itemName)
                                 }
                                 disabled={!isDeletable}
-                                className="p-1 text-red-600 hover:text-red-800 disabled:opacity-30 disabled:cursor-not-allowed"
+                                className="p-1 text-red-600 hover:text-red-800 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
