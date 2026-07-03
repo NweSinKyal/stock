@@ -219,3 +219,11 @@ export async function addProduct(data) {
   }
   return resData;
 }
+
+// get purchase for edit
+export async function getProductEditTarget(msdId, categoryId) {
+  const url = `/api/products/edit-target?msdId=${msdId || ""}&categoryId=${categoryId || ""}`;
+
+  const result = await request(url, { method: "GET" });
+  return result.product;
+}

@@ -5,7 +5,11 @@ import { toast } from "sonner";
 import { Plus, ArrowLeft, Bell, CheckCircle, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { getMonths, getMonthlyStockProducts } from "@/lib/api";
+import {
+  getMonths,
+  getMonthlyStockProducts,
+  getProductEditTarget,
+} from "@/lib/api";
 import StockTable from "@/components/stocks/StockTable";
 import {
   isMonthEditable,
@@ -264,22 +268,17 @@ export default function MonthStockPage() {
   const handleOpenEdit = async (msdId, categoryId) => {
     try {
       setLoading(true);
-      const res = await fetch(
-        `/api/products/edit-target?msdId=${msdId || ""}&categoryId=${categoryId}`,
-      );
-      const result = await res.json();
 
-      if (result.success) {
-        setSelectedProduct(result.product);
-        setLoading(false);
-        setIsModalOpen(true);
-      } else {
-        toast.error(result.message || "Failed to locate item details.");
-        setLoading(false);
-      }
+      const productData = await getProductEditTarget(msdId, categoryId);
+
+      setSelectedProduct(productData);
+      setIsModalOpen(true);
     } catch (err) {
       console.error("Error running edit setup handler:", err);
-      toast.error("Network interface error updating form records.");
+      toast.error(
+        err.message || "Network interface error updating form records.",
+      );
+    } finally {
       setLoading(false);
     }
   };

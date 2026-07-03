@@ -14,6 +14,7 @@ export class ProductService {
         "validation",
       );
     }
+
     if (!msdId) {
       throw new AppError("Msd ID is strictly required.", 400, "validation");
     }
@@ -21,67 +22,39 @@ export class ProductService {
     let stockRecord = null;
     const parsedMsdId = msdId ? Number(msdId) : 0;
 
-    // 1. Fetch from monthly stock data if ID valid
     if (parsedMsdId > 0 && !isNaN(parsedMsdId)) {
-      stockRecord = await StockRepository.getMonthlyStockById(parsedMsdId);
+      stockRecord = await productRepository.findMonthlyStockById(parsedMsdId);
     }
 
-    // 2. Fallback structure builder if record wasn't found
     if (!stockRecord) {
-      const catRecord = await StockRepository.getCategoryById(categoryId);
-      if (!catRecord) {
+      const categoryData = await productRepository.findCategoryById(categoryId);
+
+      if (!categoryData) {
         throw new AppError("Target category does not exist.", 404, "not_found");
       }
 
       stockRecord = {
         id: null,
-        category_id: catRecord.category_id,
-        parent_id: catRecord.parent_id,
-        category_name: catRecord.category_name,
+        category_id: categoryData.category_id,
+        parent_id: categoryData.parent_id,
+        category_name: categoryData.category_name,
         opening_qty: 0,
         closing_qty: 0,
         ledger_month: new Date().getMonth() + 1,
         ledger_year: new Date().getFullYear(),
       };
     }
-
-    // 3. Select conditional execution branch for purchases collection
     let purchases = [];
     if (stockRecord.id) {
-      purchases = await StockRepository.getPurchasesByStockId(stockRecord.id);
+      purchases = await productRepository.findPurchasesByStockId(
+        stockRecord.id,
+      );
     } else {
       purchases =
-        await StockRepository.getPurchasesByCategoryIdWithoutStock(categoryId);
+        await productRepository.findPurchasesByCategoryIdWithoutStock(
+          categoryId,
+        );
     }
-
-    return {
-      ...stockRecord,
-      raw_purchases: purchases,
-    };
-  }
-  async getSingleProductStockLedger(rawStockId) {
-    const stockId = parseInt(rawStockId);
-
-    if (!stockId || isNaN(stockId)) {
-      throw new AppError(
-        "Invalid or missing stock record identifier.",
-        400,
-        "validation",
-      );
-    }
-
-    const stockRecord =
-      await StockRepository.getStockDetailsWithMetadata(stockId);
-
-    if (!stockRecord) {
-      throw new AppError(
-        "Requested product stock record was not found or has been deleted.",
-        404,
-        "not_found",
-      );
-    }
-
-    const purchases = await StockRepository.getPurchasesByStockId(stockId);
 
     return {
       ...stockRecord,
