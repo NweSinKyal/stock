@@ -12,6 +12,8 @@ import {
   isMonthAddable,
   MONTH_READ_ONLY_MESSAGE,
 } from "@/lib/stock-utils";
+import { monthNames } from "@/lib/constant";
+import ProductFormModal from "@/components/products/ProductForm";
 
 export default function MonthStockPage() {
   const params = useParams();
@@ -27,20 +29,8 @@ export default function MonthStockPage() {
   const [collapsedCategories, setCollapsedCategories] = useState(new Set());
   const [showNotification, setShowNotification] = useState(true);
 
-  const monthNames = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-  ];
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState(null);
 
   const loadData = useCallback(async () => {
     if (!monthId || !year) return;
@@ -99,6 +89,11 @@ export default function MonthStockPage() {
             });
           }
         });
+
+        const uniqueCategories = Array.from(categoryMap.values());
+        const tree = buildCategoryTree(uniqueCategories);
+
+        // setCategories(tree);
       } else {
         setError(
           `No stock record found for Year: ${year} with Month ID: ${monthId}`,
@@ -109,8 +104,6 @@ export default function MonthStockPage() {
     } finally {
       setLoading(false);
     }
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [year, monthId]);
 
   useEffect(() => {
@@ -142,8 +135,7 @@ export default function MonthStockPage() {
   const isAtMinimumThreshold = (product) => {
     const threshold =
       product.minimum_threshold ?? product.minimumThreshold ?? 0;
-    const currentStock =
-      product.closing_qty ?? product.closingQty ?? product.calculateClosingQty;
+    const currentStock = product.closing_qty ?? product.closingQty ?? 0;
     return currentStock <= threshold;
   };
 
@@ -266,6 +258,36 @@ export default function MonthStockPage() {
     );
   }
 
+  const handleOpenCreate = () => {
+    setSelectedProduct(null);
+    setIsModalOpen(true);
+  };
+
+  const handleOpenEdit = async (msdId, categoryId) => {
+    console.log("msdId", msdId);
+    console.log("categoryId", categoryId);
+
+    try {
+      setLoading(true);
+      const res = await fetch(
+        `/api/products/edit-target?msdId=${msdId || ""}&categoryId=${categoryId}`,
+      );
+      const result = await res.json();
+
+      if (result.success) {
+        setSelectedProduct(result.product);
+        setLoading(false);
+        setIsModalOpen(true);
+      } else {
+        toast.error(result.message || "Failed to locate item details.");
+        setLoading(false);
+      }
+    } catch (err) {
+      console.error("Error running edit setup handler:", err);
+      toast.error("Network interface error updating form records.");
+      setLoading(false);
+    }
+  };
   return (
     <div className="p-8 relative min-h-screen bg-slate-200 selection:bg-blue-500/10">
       <div className="max-w-7xl mx-auto">
@@ -307,8 +329,8 @@ export default function MonthStockPage() {
               </Link>
               {canAdd && (
                 <button
-                  onClick={() => router.push(`/stock/${year}/${monthId}/add`)}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                  onClick={handleOpenCreate}
+                  className="flex items-center gap-2 px-4 py-2 bg-slate-600 text-white rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
                 >
                   <Plus className="w-5 h-5" />
                   <span>Add Product</span>
@@ -338,8 +360,18 @@ export default function MonthStockPage() {
           router={router}
           year={year}
           monthId={monthId}
+          loadData={loadData}
+          onEdit={handleOpenEdit}
         />
       </div>
+
+      <ProductFormModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        initialData={selectedProduct}
+        // categories={categories}
+        onSuccess={loadData}
+      />
     </div>
   );
 }

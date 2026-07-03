@@ -5,6 +5,7 @@ import {
   getRawStockReportRepo,
   getActiveStockFromMonthRepo,
   batchInsertNewMonthStockRepo,
+  deleteItem,
 } from "@/repositories/stock.repo";
 import { AppError } from "@/lib/errors";
 
@@ -158,8 +159,18 @@ export async function getStockReportByMonth(monthId) {
   }
 }
 
+export async function deleteStock(categoryId) {
+  const success = await deleteItem(categoryId);
+  if (!success) {
+    throw new Error("No Record to delete");
+  }
+
+  return { message: "Record Deleted" };
+}
+
 export const monthService = {
   getAllMonths,
   createMonth,
   getStockReportByMonth,
+  deleteStock,
 };

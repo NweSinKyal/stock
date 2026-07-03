@@ -1,16 +1,19 @@
 import { toast } from "sonner";
-
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 async function request(url, options = {}) {
+  const MINIMUM_LOADING_TIME = 500;
   const headers = {
     "Content-Type": "application/json",
     ...options.headers,
   };
 
-  const res = await fetch(url, {
+  const fetchPromise = await fetch(url, {
     ...options,
     headers,
   });
 
+  const delayPromise = delay(MINIMUM_LOADING_TIME);
+  const [res] = await Promise.all([fetchPromise, delayPromise]);
   if (res.status === 401 && url !== "/api/auth/login") {
     if (typeof window !== "undefined") {
       toast.error("Session expired. Please login again.");
@@ -86,7 +89,9 @@ export async function updateCategory(id, categoryData) {
 
   const result = await res.json();
   if (!res.ok) {
-    throw new Error(result.error?.message || result.message || "Failed to update category");
+    throw new Error(
+      result.error?.message || result.message || "Failed to update category",
+    );
   }
   return result;
 }
@@ -101,6 +106,7 @@ export async function deleteCategory(id) {
       result.error?.message || result.message || "Failed to delete category",
     );
   }
+
   return result;
 }
 export const mapCategoryFromAPI = (item) => ({
@@ -138,6 +144,10 @@ export async function searchUsers(searchQuery) {
   return request(`/api/users?search=${encodeURIComponent(searchQuery)}`);
 }
 
+export async function getMonths(signal) {
+  return request("/api/stock/months", { signal });
+}
+
 export async function createMonth(data) {
   return request("/api/stock/months", {
     method: "POST",
@@ -162,8 +172,22 @@ export async function getMonthlyStockProducts(monthId) {
   return [];
 }
 
-export async function getMonths() {
-  return request("/api/stock/months");
+export async function deleteItem(targetId) {
+  const response = await fetch(`/api/stock/delete`, {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      categoryId: targetId,
+    }),
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.error || "Failed");
+  }
+
+  return result;
 }
 
 // stockcheck
@@ -172,9 +196,26 @@ export async function getWeeklyStockCheck(monthId) {
 }
 
 // stockcheck
-export async function upsertWeeklyStockCheck(data) { 
+export async function upsertWeeklyStockCheck(data) {
   return request("/api/stockcheck", {
-    method: "PUT", 
+    method: "PUT",
     body: JSON.stringify(data),
   });
+}
+
+// add products
+export async function addProduct(data) {
+  const res = await fetch("/api/products", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  const resData = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const errorInstance = new Error(resData.message || "Operation failed");
+    errorInstance.status = res.status;
+    errorInstance.errors = resData.errors || null;
+    throw errorInstance;
+  }
+  return resData;
 }
