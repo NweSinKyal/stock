@@ -1,6 +1,9 @@
 export const MONTH_READ_ONLY_MESSAGE =
   "This month's data is read-only. You can only edit the current or previous month.";
 
+  export const STOCK_CHECK_ERROR_MESSAGE =
+  "Some products have a negative closing quantity. Please verify the stock data!"
+
 export function isMonthEditable(
   currentYear,
   currentMonth,

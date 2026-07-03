@@ -230,7 +230,7 @@ export default function StockTable({
                       return (
                         <tr
                           key={safeProductKey}
-                          className="border-b border-gray-200 hover:bg-blue-50/20 bg-white text-gray-600"
+                          className={`border-b border-gray-200 hover:bg-blue-50/20 bg-white text-gray-600`}
                         >
                           <td className="px-3 py-2 text-center border-r border-gray-200 text-xs text-gray-400">
                             {index + 1}

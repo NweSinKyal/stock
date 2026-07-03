@@ -174,12 +174,21 @@ export async function getWeeklyStockCheck(monthId) {
 }
 
 // stockcheck
-export async function upsertWeeklyStockCheck(data) { 
-  return request("/api/stockcheck", {
-    method: "PUT", 
-    body: JSON.stringify(data),
+export async function upsertWeeklyStockCheck(payload) { 
+ const res = await fetch('/api/stockcheck', {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+    headers: { 'Content-Type': 'application/json' },
   });
+
+  const data = await res.json();
+  
+  if (!res.ok) {
+    throw new Error(data.error || JSON.stringify(data.errors));
+  } 
+  return data;
 }
+
 export async function deleteItem(targetId) {
   const response = await fetch(`/api/stock/delete`, {
     method: "DELETE",

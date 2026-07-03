@@ -28,8 +28,13 @@ export async function PUT(request) {
     const validatedData = weeklyCheckFormSchema.parse(data); 
     validatedData.currentUserId = data.currentUserId;
     
-    const result = await upsertWeeklyStockCheckService(validatedData);
-    return NextResponse.json({ success: true, result }, { status: 200 });
+    const response = await upsertWeeklyStockCheckService(validatedData);
+    
+    return NextResponse.json({ 
+        success: true, 
+        result: response.result,
+        warning: response.warning || null // warning ရှိရင်ပို့၊ မရှိရင် null
+    }, { status: 200 });
 
   } catch (error) {
     if (error.name === 'ZodError') {

@@ -86,13 +86,18 @@ function StockCheckContent() {
         checked_week_4: updatedData.checked_week_4 ?? false,
         checked_week_5: updatedData.checked_week_5 ?? false,
       };
-      await upsertWeeklyStockCheck(payload);
+      const response = await upsertWeeklyStockCheck(payload);
 
-      toast.success("Stock checked successfully!");
+      if (response.warning) {
+        toast.warning(response.warning);
+      } else {
+        toast.success("Stock checked successfully!");
+      }
+
       const result = await getWeeklyStockCheck(monthId);
-      console.log(result);
       setCategories(result.data);
       setIsModalOpen(false);
+      return true;
     } catch (error) {
       let errorMessage = "Failed to check stock.";
       try {

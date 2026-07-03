@@ -110,25 +110,33 @@ export async function upsertWeeklyStockCheckService(data) {
   const nextMonthInfo = await executeQuery(
     `SELECT id FROM month 
      WHERE (year > ? OR (year = ? AND month > ?)) 
-     ORDER BY year ASC, month ASC LIMIT 1`, 
-    [targetYear, targetYear, targetMonth]
+     ORDER BY year ASC, month ASC LIMIT 1`,
+    [targetYear, targetYear, targetMonth],
   );
-
+  var forSAME = 0;
   if (nextMonthInfo.length > 0) {
     const nextMonthId = nextMonthInfo[0].id;
-    
-    const nextMonthStock = await executeQuery(
-      "SELECT id FROM monthly_stock_data WHERE month_id = ? AND category_id = ?",
-      [nextMonthId, data.category_id]
-    );
 
+    const nextMonthStock = await executeQuery(
+      "SELECT id,closing_qty,opening_qty FROM monthly_stock_data WHERE month_id = ? AND category_id = ?",
+      [nextMonthId, data.category_id],
+    );
     if (nextMonthStock.length > 0) {
+      const differ =
+        nextMonthStock[0].opening_qty - nextMonthStock[0].closing_qty;
+      forSAME = closingQty - differ;
       await executeQuery(
-        "UPDATE monthly_stock_data SET opening_qty = ? WHERE id = ?",
-        [closingQty, nextMonthStock[0].id]
+        "UPDATE monthly_stock_data SET opening_qty = ? , closing_qty=? WHERE month_id = ? and category_id=?",
+        [closingQty, forSAME, nextMonthId, data.category_id],
       );
     }
   }
-
+  if (forSAME < 0) {
+    return {
+      success: true,
+      warning: "Negative stock detected in next month!",
+      result: result,
+    };
+  }
   return result;
 }
