@@ -12,7 +12,6 @@ export async function GET(request){
         }
 
         const stockCheckData = await getWeeklyStockCheckService(monthId);
-
         return NextResponse.json(stockCheckData);
     }catch(error){
         return NextResponse.json(
@@ -27,11 +26,22 @@ export async function PUT(request) {
     const data = await request.json();
     
     const validatedData = weeklyCheckFormSchema.parse(data); 
-    validatedData.currentUserId=data.currentUserId;
+    validatedData.currentUserId = data.currentUserId;
+    
     const result = await upsertWeeklyStockCheckService(validatedData);
     return NextResponse.json({ success: true, result }, { status: 200 });
 
   } catch (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error.name === 'ZodError') {
+      return NextResponse.json({ errors: error.format() }, { status: 400 });
+    }
+     if (error instanceof AppError) {
+      return NextResponse.json({ error: error.message }, { status: error.statusCode });
+    }
+
+    return NextResponse.json(
+      { error: error.message || "Internal Server Error" }, 
+      { status: 500 }
+    );
   }
 }

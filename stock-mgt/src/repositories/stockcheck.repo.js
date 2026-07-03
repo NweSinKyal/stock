@@ -1,14 +1,35 @@
 import { executeQuery } from "@/lib/db";
 
 // weeklystockcheck
-export async function getWeeklyStockCheckRepo(monthId){
-  const query = `SELECT c.*, w.id AS stock_id, 
-         w.used_qty_1st_week, w.used_qty_2nd_week, w.used_qty_3rd_week, w.used_qty_4th_week, w.used_qty_5th_week,
-         w.checked_week_1, w.checked_week_2, w.checked_week_3, w.checked_week_4, w.checked_week_5 
-  FROM category c 
-  LEFT JOIN weekly_stock_check w ON c.id = w.category_id AND w.month_id = ? 
-  WHERE c.deleted_at IS NULL`;
-  return await executeQuery(query,[monthId]);
+export async function getWeeklyStockCheckRepo(monthId) {
+  const query = `
+    SELECT DISTINCT
+      c.*, 
+      w.id AS stock_id, 
+      w.used_qty_1st_week, 
+      w.used_qty_2nd_week, 
+      w.used_qty_3rd_week, 
+      w.used_qty_4th_week, 
+      w.used_qty_5th_week,
+      w.checked_week_1, 
+      w.checked_week_2, 
+      w.checked_week_3, 
+      w.checked_week_4, 
+      w.checked_week_5 
+    FROM category c
+    LEFT JOIN weekly_stock_check w ON c.id = w.category_id 
+      AND w.month_id = ? 
+      AND w.deleted_at IS NULL
+    INNER JOIN monthly_stock_data m ON (
+       c.id = m.category_id OR c.id = (SELECT parent_id FROM category WHERE id = m.category_id)
+    )
+    WHERE c.deleted_at IS NULL
+      AND m.month_id = ? 
+      AND m.deleted_at IS NULL
+    ORDER BY c.parent_id, c.id
+  `;
+
+  return await executeQuery(query, [monthId, monthId]);
 }
 
 export async function upsertWeeklyStockCheckRepo(data) {

@@ -17,7 +17,7 @@ export default function StockModal({
   const currentUserId = authUser?.id;
 
   useEffect(() => {
-    if (selectedItem) {
+    if (isOpen && selectedItem) {
       setFormData({
         ...selectedItem,
         checked_week_1: selectedItem.checked_week_1 ?? 0,
@@ -26,8 +26,10 @@ export default function StockModal({
         checked_week_4: selectedItem.checked_week_4 ?? 0,
         checked_week_5: selectedItem.checked_week_5 ?? 0,
       });
+    } else {
+      setFormData({});
     }
-  }, [selectedItem]);
+  }, [isOpen, selectedItem]);
 
   const handleClose = () => {
     toast.dismiss();

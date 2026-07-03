@@ -53,6 +53,7 @@ CREATE TABLE IF NOT EXISTS monthly_stock_data (
     FOREIGN KEY (month_id) REFERENCES month(id) ON DELETE RESTRICT,
     FOREIGN KEY (category_id) REFERENCES category(id) ON DELETE RESTRICT
 );
+
 CREATE TABLE IF NOT EXISTS weekly_stock_check (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     month_id BIGINT NOT NULL,

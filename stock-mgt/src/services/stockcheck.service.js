@@ -1,12 +1,10 @@
 import { AppError } from "@/lib/errors";
 import {
+  getAvailableStockRepo,
   getWeeklyStockCheckRepo,
+  updateClosingQty,
   upsertWeeklyStockCheckRepo,
 } from "@/repositories/stockcheck.repo";
-import {
-  getAvailableStockRepo,
-  updateClosingQty,
-} from "@/repositories/stock.repo";
 import { isMonthEditable } from "@/lib/stock-utils";
 import { executeQuery } from "@/lib/db";
 
@@ -80,11 +78,11 @@ export async function upsertWeeklyStockCheckService(data) {
     used_qty_4th_week: Number(data.used_qty_4th_week ?? 0),
     used_qty_5th_week: Number(data.used_qty_5th_week ?? 0),
 
-    checkedWeek1: !!data.checkedWeek1,
-    checkedWeek2: !!data.checkedWeek2,
-    checkedWeek3: !!data.checkedWeek3,
-    checkedWeek4: !!data.checkedWeek4,
-    checkedWeek5: !!data.checkedWeek5,
+    checked_week_1: !!data.checkedWeek1,
+    checked_week_2: !!data.checkedWeek2,
+    checked_week_3: !!data.checkedWeek3,
+    checked_week_4: !!data.checkedWeek4,
+    checked_week_5: !!data.checkedWeek5,
   };
 
   const totalUsed =
