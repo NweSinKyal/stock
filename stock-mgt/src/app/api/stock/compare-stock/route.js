@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { executeQuery } from "@/lib/db"; // 
+import { executeQuery } from "@/lib/db"; //
 
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
@@ -44,7 +44,7 @@ GROUP BY m.id, mo.year, mo.month, c.id, p_c.name
 ORDER BY mo.year ASC, mo.month ASC, p_c.name ASC, c.name ASC;
     `;
 
-    // ✅ Execute query using executeQuery
+    //  Execute query using executeQuery
     const rows = await executeQuery(query, [
       startYear,
       startMonth,
@@ -147,7 +147,6 @@ ORDER BY mo.year ASC, mo.month ASC, p_c.name ASC, c.name ASC;
       totalItems: comparisonData.length,
     });
   } catch (error) {
-    console.error("Database Engine Error:", error);
     return NextResponse.json(
       { error: error?.message || "Database Query Failed" },
       { status: 500 },

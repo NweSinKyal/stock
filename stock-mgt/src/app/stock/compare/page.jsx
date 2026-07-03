@@ -2,7 +2,14 @@
 
 import React, { useState, useEffect, Fragment } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, Calendar, ChevronDown, ChevronRight, X, AlertCircle } from "lucide-react";
+import {
+  ArrowLeft,
+  Calendar,
+  ChevronDown,
+  ChevronRight,
+  X,
+  AlertCircle,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
   MONTHS,
@@ -13,7 +20,6 @@ import {
 
 export default function CompareStockPage() {
   const router = useRouter();
-
   const [years, setYears] = useState([]);
   const [startYear, setStartYear] = useState("");
   const [startMonth, setStartMonth] = useState("");
@@ -25,14 +31,14 @@ export default function CompareStockPage() {
   const [expandedCategories, setExpandedCategories] = useState(new Set());
   const [loadingSeconds, setLoadingSeconds] = useState(0);
   const [hasSearched, setHasSearched] = useState(false);
-  
+
   // Error modal state
   const [errorModal, setErrorModal] = useState({
     isOpen: false,
     message: "",
   });
 
-  // 1. Hook for tracking loading seconds counter
+  // 1. Hook for tracking loading seconds
   useEffect(() => {
     let interval;
     if (isLoading) {
@@ -115,7 +121,6 @@ export default function CompareStockPage() {
   useEffect(() => {
     const loadInitialData = async () => {
       try {
-        console.log("🔄 Loading initial data into UI...");
         const data = await getInitialComparisonData();
 
         const cleanedYears = (data?.years || [])
@@ -159,7 +164,6 @@ export default function CompareStockPage() {
           setExpandedCategories(allCategories);
         }
       } catch (err) {
-        console.error("UI Initial Load Error:", err);
         openErrorModal("Failed to parse initial data layout.");
       }
     };
@@ -167,63 +171,65 @@ export default function CompareStockPage() {
     loadInitialData();
   }, []);
 
- 
-const handleCompare = async () => {
-  const validation = validateSelection(
-    startYear,
-    startMonth,
-    endYear,
-    endMonth,
-  );
-
-  if (!validation.isValid) {
-    openErrorModal(validation.message);
-    return;
-  }
-
-  setIsLoading(true);
-  setHasSearched(true);
-
-  try {
-    const data = await fetchComparisonData(
+  const handleCompare = async () => {
+    const validation = validateSelection(
       startYear,
       startMonth,
       endYear,
       endMonth,
     );
 
-    // Get ALL months in the full range for headers fallback if needed
-    const allMonthsInRange = getMonthsBetween(
-      startYear,
-      startMonth,
-      endYear,
-      endMonth,
-    );
-    
-    // ✅ Use the flattened comparisonData directly from your API response
-    const dataToUse = data?.comparisonData || [];
-    setComparisonData(dataToUse);
-    
-    // ✅ Prioritize selectedMonths array returned directly by the API
-    setSelectedMonths(data?.selectedMonths && data.selectedMonths.length > 0 ? data.selectedMonths : allMonthsInRange);
-
-    if (dataToUse && dataToUse.length > 0) {
-      const allCategories = new Set(
-        dataToUse.map((item) => item.parentCategory),
-      );
-      setExpandedCategories(allCategories);
-    } else {
-      toast.info("No data found for the selected range.");
+    if (!validation.isValid) {
+      openErrorModal(validation.message);
+      return;
     }
-  } catch (err) {
-    openErrorModal(err.message || "Failed to load comparison data");
-  } finally {
-    setTimeout(() => {
-      setIsLoading(false);
-    }, 1000);
-  }
-};
 
+    setIsLoading(true);
+    setHasSearched(true);
+
+    try {
+      const data = await fetchComparisonData(
+        startYear,
+        startMonth,
+        endYear,
+        endMonth,
+      );
+
+      // Get ALL months in the full range for headers fallback if needed
+      const allMonthsInRange = getMonthsBetween(
+        startYear,
+        startMonth,
+        endYear,
+        endMonth,
+      );
+
+      //  Use the flattened comparisonData directly from your API response
+      const dataToUse = data?.comparisonData || [];
+      setComparisonData(dataToUse);
+
+      //  Prioritize selectedMonths array returned directly by the API
+      setSelectedMonths(
+        data?.selectedMonths && data.selectedMonths.length > 0
+          ? data.selectedMonths
+          : allMonthsInRange,
+      );
+
+      if (dataToUse && dataToUse.length > 0) {
+        const allCategories = new Set(
+          dataToUse.map((item) => item.parentCategory),
+        );
+        setExpandedCategories(allCategories);
+      } else {
+        toast.info("No data found for the selected range.");
+      }
+    } catch (err) {
+      openErrorModal(err.message || "Failed to load comparison data");
+    } finally {
+      setTimeout(() => {
+        setIsLoading(false);
+      }, 1000);
+    }
+  };
 
   const groupedData = (comparisonData || []).reduce((acc, item) => {
     const category = item.parentCategory || "Uncategorized";
@@ -242,7 +248,7 @@ const handleCompare = async () => {
     setExpandedCategories(newExpanded);
   };
 
-  // ✅ Helper function to get month data - uses index position since API aligns data
+  //  Helper function to get month data - uses index position since API aligns data
   const getMonthData = (item, monthIndex) => {
     // The API already aligns the months array to match selectedMonths order
     if (item.months && item.months.length > monthIndex) {
@@ -523,35 +529,51 @@ const handleCompare = async () => {
                                     </td>
                                     {/* ✅ Use index-based lookup since API aligns data */}
                                     {selectedMonths.map((_, mIdx) => {
-                                      const monthData = getMonthData(item, mIdx);
-                                      
+                                      const monthData = getMonthData(
+                                        item,
+                                        mIdx,
+                                      );
+
                                       return (
                                         <Fragment key={mIdx}>
                                           <td className="px-3 py-3 text-center border-r border-gray-300 bg-white">
-                                            {monthData && monthData.totalUsed !== undefined && monthData.totalUsed > 0 ? (
+                                            {monthData &&
+                                            monthData.totalUsed !== undefined &&
+                                            monthData.totalUsed > 0 ? (
                                               <span className="font-semibold text-red-700">
                                                 {monthData.totalUsed}
                                               </span>
                                             ) : (
-                                              <span className="text-gray-400">-</span>
+                                              <span className="text-gray-400">
+                                                -
+                                              </span>
                                             )}
                                           </td>
                                           <td className="px-3 py-3 text-center border-r border-gray-300 bg-white">
-                                            {monthData && monthData.totalPurchase !== undefined && monthData.totalPurchase > 0 ? (
+                                            {monthData &&
+                                            monthData.totalPurchase !==
+                                              undefined &&
+                                            monthData.totalPurchase > 0 ? (
                                               <span className="font-semibold text-blue-700">
                                                 {monthData.totalPurchase}
                                               </span>
                                             ) : (
-                                              <span className="text-gray-400">-</span>
+                                              <span className="text-gray-400">
+                                                -
+                                              </span>
                                             )}
                                           </td>
                                           <td className="px-3 py-3 text-center border-r-2 border-gray-400 bg-white">
-                                            {monthData && monthData.price !== undefined && monthData.price > 0 ? (
+                                            {monthData &&
+                                            monthData.price !== undefined &&
+                                            monthData.price > 0 ? (
                                               <span className="font-semibold text-green-700">
                                                 {monthData.price.toLocaleString()}
                                               </span>
                                             ) : (
-                                              <span className="text-gray-400">-</span>
+                                              <span className="text-gray-400">
+                                                -
+                                              </span>
                                             )}
                                           </td>
                                         </Fragment>
@@ -609,18 +631,6 @@ const handleCompare = async () => {
             <h3 className="text-xl font-semibold text-gray-700 mb-2">
               No Comparison Yet
             </h3>
-          
-          </div>
-        )}
-
-        {/* Show "No data available" when user has searched but no data found */}
-        {!isLoading && hasSearched && selectedMonths?.length > 0 && Object.keys(groupedData).length === 0 && (
-          <div className="bg-white rounded-lg shadow-md p-12 text-center">
-            <Calendar className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-gray-700 mb-2">
-              No Data Available
-            </h3>
-           
           </div>
         )}
       </div>

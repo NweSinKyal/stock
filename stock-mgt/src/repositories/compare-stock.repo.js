@@ -16,7 +16,6 @@ class CompareStockRepository {
       const data = await getMonths();
       return data || [];
     } catch (error) {
-      console.error("Error fetching months:", error);
       throw new Error(error?.message || "Failed to fetch available months");
     }
   }
@@ -33,7 +32,6 @@ class CompareStockRepository {
       );
       return data || [];
     } catch (error) {
-      console.error(`Error fetching products for ${year}-${month}:`, error);
       throw new Error(
         error?.message || `Failed to fetch products for ${year}-${month}`,
       );
@@ -58,7 +56,6 @@ class CompareStockRepository {
 
       return await Promise.all(promises);
     } catch (error) {
-      console.error("Error fetching products for months:", error);
       throw new Error(
         error?.message || "Failed to fetch products for selected months",
       );
@@ -109,7 +106,6 @@ class CompareStockRepository {
 
       return await Promise.all(promises);
     } catch (error) {
-      console.error("Error getting transformed months data:", error);
       throw new Error(error?.message || "Failed to transform months data");
     }
   }
@@ -125,7 +121,6 @@ class CompareStockRepository {
         totalMonths: months ? months.length : 0,
       };
     } catch (error) {
-      console.error("Error getting initial data:", error);
       throw new Error(error?.message || "Failed to load initial data");
     }
   }
