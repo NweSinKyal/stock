@@ -293,14 +293,16 @@ export default function PurchasesPage() {
 
   const stats = useMemo(() => {
     let visiblePurchases = flatPurchases;
-    
+
     if (isComparisonMode) {
       const monthKeys = comparisonMonths.map((m) => m.key);
-      
+
       let base = purchases;
       if (selectedParentCategory) {
         const parentNum = Number(selectedParentCategory);
-        const parent = categoryTree.find((c) => String(c.id) === selectedParentCategory);
+        const parent = categoryTree.find(
+          (c) => String(c.id) === selectedParentCategory,
+        );
         const childIds = parent?.children?.map((c) => c.id) || [];
         base = base.filter((p) => {
           if (p.category_id === parentNum) return true;
@@ -311,7 +313,7 @@ export default function PurchasesPage() {
       if (selectedCategory) {
         base = base.filter((p) => p.category_id === Number(selectedCategory));
       }
-      
+
       visiblePurchases = base.filter((p) => {
         const { year, month } = parseDate(p.purchase_date);
         return monthKeys.includes(getMonthKey(year, month));
@@ -342,14 +344,14 @@ export default function PurchasesPage() {
         : 0;
     return { totalPurchases, totalValue, totalQuantity, avgPrice };
   }, [
-    purchases, 
-    flatPurchases, 
-    isComparisonMode, 
-    comparisonMonths, 
-    selectedCategory, 
-    selectedParentCategory, 
-    categoryTree, 
-    allSubCategoryIds
+    purchases,
+    flatPurchases,
+    isComparisonMode,
+    comparisonMonths,
+    selectedCategory,
+    selectedParentCategory,
+    categoryTree,
+    allSubCategoryIds,
   ]);
 
   if (loading) {
