@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { toast } from "sonner";
 import { Plus, ArrowLeft, Bell, CheckCircle, Loader2 } from "lucide-react";
 import Link from "next/link";
@@ -51,61 +51,32 @@ export default function MonthStockPage() {
           String(m.id) === String(monthId) && String(m.year) === String(year),
       );
 
-      if (currentMonthInfo) {
-        setMonthInfo({
-          month: currentMonthInfo.month,
-          name: `${year}_${monthNames[currentMonthInfo.month - 1]}`,
-        });
-
-        const response = await getMonthlyStockProducts(monthId);
-        console.log(response);
-        const rawProducts = Array.isArray(response)
-          ? response
-          : response.products || [];
-
-        setProducts(rawProducts);
-
-        const categoryMap = new Map();
-
-        rawProducts.forEach((p) => {
-          const pId = p.parent_category_id || p.parentCategoryId || p.parentId;
-          const pName =
-            p.category_name ||
-            p.categoryName ||
-            p.parentName ||
-            "Main Category";
-          const cId = p.category_id || p.categoryId;
-          const cName = p.item_description || p.itemDescription || p.itemName;
-
-          if (pId && !categoryMap.has(String(pId))) {
-            categoryMap.set(String(pId), {
-              id: pId,
-              name: pName,
-              parent_id: null,
-            });
-          }
-
-          if (cId && !categoryMap.has(String(cId))) {
-            categoryMap.set(String(cId), {
-              id: cId,
-              name: cName,
-              parent_id: pId || null,
-            });
-          }
-        });
-
-        const uniqueCategories = Array.from(categoryMap.values());
-        const tree = buildCategoryTree(uniqueCategories);
-      } else {
+      if (!currentMonthInfo) {
         setError(
           `No stock record found for Year: ${year} with Month ID: ${monthId}`,
         );
+        return;
       }
+
+      setMonthInfo({
+        month: currentMonthInfo.month,
+        name: `${year}_${monthNames[currentMonthInfo.month - 1]}`,
+      });
+
+      const response = await getMonthlyStockProducts(monthId);
+
+      const rawProducts = Array.isArray(response)
+        ? response
+        : response.products || [];
+
+      setProducts(rawProducts);
     } catch (err) {
       setError(err.message || "Failed to load real-time stock data");
     } finally {
       setLoading(false);
     }
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [year, monthId]);
 
   useEffect(() => {
@@ -191,12 +162,12 @@ export default function MonthStockPage() {
     }
   };
 
-  const groupProducts = (productsList) => {
+  const groupedProducts = useMemo(() => {
     const groups = {};
 
-    if (!Array.isArray(productsList)) return [];
+    if (!Array.isArray(products)) return [];
 
-    productsList.forEach((product) => {
+    products.forEach((product) => {
       const parentName =
         product.parentName || product.category_name || product.categoryName;
       const parentId =
@@ -225,9 +196,7 @@ export default function MonthStockPage() {
     });
 
     return Object.values(groups);
-  };
-
-  const groupedProducts = groupProducts(products || []);
+  }, [products]);
 
   if (loading) {
     return (
