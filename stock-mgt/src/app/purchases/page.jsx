@@ -433,7 +433,7 @@ export default function PurchasesPage() {
             <span className="font-medium">Filters</span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[repeat(4,max-content)] gap-5 items-end">
             <div>
               <label className="block text-sm text-gray-500 mb-1">
                 Category
