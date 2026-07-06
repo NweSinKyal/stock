@@ -23,15 +23,21 @@ export async function getWeeklyStockCheckRepo(monthId) {
       AND w.month_id = ? 
       AND w.deleted_at IS NULL
 
-    LEFT JOIN monthly_stock_data m ON (c.id = m.category_id OR parent.id = m.category_id)
-    
+    LEFT JOIN monthly_stock_data m ON c.id = m.category_id
+      AND m.month_id = ?
+      AND m.deleted_at IS NULL
+
+    LEFT JOIN category child ON c.id = child.parent_id AND child.deleted_at IS NULL
+    LEFT JOIN monthly_stock_data m2 ON child.id = m2.category_id
+      AND m2.month_id = ?
+      AND m2.deleted_at IS NULL
+
     WHERE c.deleted_at IS NULL
-      AND (m.month_id = ? OR m.month_id IS NULL)
-      AND (m.deleted_at IS NULL OR m.deleted_at IS NULL)
+      AND (m.id IS NOT NULL OR m2.id IS NOT NULL)
     ORDER BY c.parent_id, c.id
   `;
 
-  return await executeQuery(query, [monthId, monthId]);
+  return await executeQuery(query, [monthId, monthId, monthId]);
 }
 
 export async function upsertWeeklyStockCheckRepo(data) {
