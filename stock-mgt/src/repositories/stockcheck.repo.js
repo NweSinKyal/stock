@@ -17,15 +17,17 @@ export async function getWeeklyStockCheckRepo(monthId) {
       w.checked_week_4, 
       w.checked_week_5 
     FROM category c
+    LEFT JOIN category parent ON c.parent_id = parent.id
+    
     LEFT JOIN weekly_stock_check w ON c.id = w.category_id 
       AND w.month_id = ? 
       AND w.deleted_at IS NULL
-    INNER JOIN monthly_stock_data m ON (
-       c.id = m.category_id OR c.id = (SELECT parent_id FROM category WHERE id = m.category_id)
-    )
+
+    LEFT JOIN monthly_stock_data m ON (c.id = m.category_id OR parent.id = m.category_id)
+    
     WHERE c.deleted_at IS NULL
-      AND m.month_id = ? 
-      AND m.deleted_at IS NULL
+      AND (m.month_id = ? OR m.month_id IS NULL)
+      AND (m.deleted_at IS NULL OR m.deleted_at IS NULL)
     ORDER BY c.parent_id, c.id
   `;
 
@@ -75,8 +77,8 @@ export async function upsertWeeklyStockCheckRepo(data) {
 
 // opening + purchase qty
 export async function getAvailableStockRepo(monthId,categoryId){
-  const query = `SELECT msd.id AS monthly_stock_id,msd.opening_qty,COALESCE(SUM(p.quantity),0) AS total_purchased FROM monthly_stock_data msd LEFT JOIN purchases p ON msd.id = p.monthly_stock_id AND p.category_id = ? WHERE msd.month_id = ? AND msd.category_id = ? GROUP BY msd.id,msd.opening_qty`;
-  const result = await executeQuery(query, [categoryId,monthId,categoryId]);
+  const query = `SELECT msd.id AS monthly_stock_id,MAX(msd.opening_qty) AS opening_qty,COALESCE(SUM(p.quantity),0) AS total_purchased FROM monthly_stock_data msd LEFT JOIN purchases p ON msd.id = p.monthly_stock_id WHERE msd.month_id = ? AND msd.category_id = ? GROUP BY msd.id,msd.opening_qty`;
+  const result = await executeQuery(query, [monthId,categoryId]);
   return result[0] || {monthly_stock_id:null,opening_qty:0,total_purchased:0}
 }
 

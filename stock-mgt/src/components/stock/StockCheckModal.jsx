@@ -48,6 +48,19 @@ export default function StockModal({
     try {
       const payload = {
         ...formData,
+
+        used_qty_1st_week: Number(formData.used_qty_1st_week || 0),
+        used_qty_2nd_week: Number(formData.used_qty_2nd_week || 0),
+        used_qty_3rd_week: Number(formData.used_qty_3rd_week || 0),
+        used_qty_4th_week: Number(formData.used_qty_4th_week || 0),
+        used_qty_5th_week: Number(formData.used_qty_5th_week || 0),
+
+        checked_week_1: formData.checked_week_1 ? 1 : 0,
+        checked_week_2: formData.checked_week_2 ? 1 : 0,
+        checked_week_3: formData.checked_week_3 ? 1 : 0,
+        checked_week_4: formData.checked_week_4 ? 1 : 0,
+        checked_week_5: formData.checked_week_5 ? 1 : 0,
+
         stock_id: selectedItem.stock_id,
         category_id: selectedItem.id,
         month_id: parseInt(monthId),

@@ -27,6 +27,22 @@ export function isMonthEditable(
   return isPrevMonthSameYear || isDecemberPrevYear;
 }
 
+export function validateMonth(targetYear, targetMonth) {
+  const now = new Date();
+  const isEditable = isMonthEditable(
+    now.getFullYear(),
+    now.getMonth() + 1,
+    targetYear,
+    targetMonth
+  );
+
+  if (!isEditable) {
+    throw new Error(MONTH_READ_ONLY_MESSAGE);
+  }
+  
+  return true;
+}
+
 export function isMonthAddable(
   currentYear,
   currentMonth,

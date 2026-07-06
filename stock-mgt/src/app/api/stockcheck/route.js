@@ -6,14 +6,20 @@ import { weeklyCheckFormSchema } from "@/lib/validations/stockcheck";
 export async function GET(request){
     try{
         const {searchParams} = new URL(request.url);
-        const monthId = searchParams.get("monthId");
-        if(!monthId){
+        const monthIdParam = searchParams.get("monthId");
+console.log("Fetching for monthId:", monthIdParam);
+
+        const monthId = parseInt(monthIdParam, 10);
+        if(!monthId || isNaN(monthId)){
             throw new AppError("Month ID is required!" ,400 );
         }
 
         const stockCheckData = await getWeeklyStockCheckService(monthId);
         return NextResponse.json(stockCheckData);
     }catch(error){
+      // Error အပြည့်အစုံကို log ထုတ်ပေးပါ
+        console.error("--- FULL ERROR LOG ---");
+        console.error(error);
         return NextResponse.json(
       { error: error.message || "Internal Server Error.Failed to fetch categories." },
       { status: 500 },
@@ -33,7 +39,7 @@ export async function PUT(request) {
     return NextResponse.json({ 
         success: true, 
         result: response.result,
-        warning: response.warning || null // warning ရှိရင်ပို့၊ မရှိရင် null
+        warning: response.warning || null 
     }, { status: 200 });
 
   } catch (error) {

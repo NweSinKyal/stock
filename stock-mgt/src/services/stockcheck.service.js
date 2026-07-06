@@ -8,7 +8,6 @@ import {
 import { isMonthEditable } from "@/lib/stock-utils";
 import { executeQuery } from "@/lib/db";
 
-//weeklystockcheck
 export async function getWeeklyStockCheckService(monthId) {
   const monthInfo = await executeQuery(
     "SELECT month, year FROM month WHERE id = ?",
@@ -18,7 +17,6 @@ export async function getWeeklyStockCheckService(monthId) {
 
   const { month: targetMonth, year: targetYear } = monthInfo[0];
   const now = new Date();
-
   const isEditable = isMonthEditable(
     now.getFullYear(),
     now.getMonth() + 1,
@@ -41,7 +39,7 @@ export async function getWeeklyStockCheckService(monthId) {
       roots.push(map[category.id]);
     }
   });
-
+console.log("MONTH",)
   return {
     isEditable,
     month: targetMonth,
@@ -55,8 +53,13 @@ export async function upsertWeeklyStockCheckService(data) {
     "SELECT month,year FROM month WHERE id = ?",
     [data.month_id],
   );
-  if (monthInfo.length === 0) throw new Error("Invalid Month ID");
 
+  console.log("Upserting for month_id:", data.month_id);
+  if (monthInfo.length === 0) {
+    console.error("Month ID not found in DB:", data.month_id);
+    throw new Error("Invalid Month ID");
+  }
+ 
   const { month: targetMonth, year: targetYear } = monthInfo[0];
   const now = new Date();
   if (
@@ -69,51 +72,37 @@ export async function upsertWeeklyStockCheckService(data) {
   ) {
     throw new Error("This month's data is read-only!");
   }
-
-  const sanitizedData = {
-    ...data,
-    used_qty_1st_week: Number(data.used_qty_1st_week ?? 0),
-    used_qty_2nd_week: Number(data.used_qty_2nd_week ?? 0),
-    used_qty_3rd_week: Number(data.used_qty_3rd_week ?? 0),
-    used_qty_4th_week: Number(data.used_qty_4th_week ?? 0),
-    used_qty_5th_week: Number(data.used_qty_5th_week ?? 0),
-
-    checked_week_1: !!data.checkedWeek1,
-    checked_week_2: !!data.checkedWeek2,
-    checked_week_3: !!data.checkedWeek3,
-    checked_week_4: !!data.checkedWeek4,
-    checked_week_5: !!data.checkedWeek5,
-  };
-
+ 
   const totalUsed =
-    sanitizedData.used_qty_1st_week +
-    sanitizedData.used_qty_2nd_week +
-    sanitizedData.used_qty_3rd_week +
-    sanitizedData.used_qty_4th_week +
-    sanitizedData.used_qty_5th_week;
-
+    Number(data.used_qty_1st_week || 0) +
+    Number(data.used_qty_2nd_week || 0) +
+    Number(data.used_qty_3rd_week || 0) +
+    Number(data.used_qty_4th_week || 0) +
+    Number(data.used_qty_5th_week || 0);
+ 
   const summary = await getAvailableStockRepo(data.month_id, data.category_id);
   const availableStock =
     Number(summary.opening_qty) + Number(summary.total_purchased);
   const closingQty = availableStock - totalUsed;
-
+ 
   if (totalUsed > availableStock) {
     throw new AppError(
       `Insufficient Stock! Available Stock: ${availableStock}`,
     );
   }
-
-  const result = await upsertWeeklyStockCheckRepo(sanitizedData);
-
+ 
+  const result = await upsertWeeklyStockCheckRepo(data);
+ 
   await updateClosingQty(summary.monthly_stock_id, closingQty);
-
+ 
   const nextMonthInfo = await executeQuery(
-    `SELECT id FROM month 
-     WHERE (year > ? OR (year = ? AND month > ?)) 
+    `SELECT id FROM month
+     WHERE (year > ? OR (year = ? AND month > ?))
      ORDER BY year ASC, month ASC LIMIT 1`,
     [targetYear, targetYear, targetMonth],
   );
-  var forSAME = 0;
+ 
+   var forSAME = 0;
   if (nextMonthInfo.length > 0) {
     const nextMonthId = nextMonthInfo[0].id;
 
@@ -140,3 +129,6 @@ export async function upsertWeeklyStockCheckService(data) {
   }
   return result;
 }
+
+
+ 

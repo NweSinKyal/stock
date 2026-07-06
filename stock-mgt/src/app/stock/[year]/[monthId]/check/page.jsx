@@ -1,18 +1,18 @@
 "use client";
 
-import React, { useEffect, useState, Suspense } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { getWeeklyStockCheck, upsertWeeklyStockCheck } from "@/lib/api";
-import { Pencil, ArrowLeft } from "lucide-react";
+import { Pencil, ArrowLeft, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { useParams } from "next/navigation";
 import StockCheckModal from "@/components/stock/StockCheckModal";
 import { useRouter } from "next/navigation";
 import { monthNames } from "@/lib/constant";
 
-function StockCheckContent() {
+export default function StockCheckPage() {
   const router = useRouter();
   const params = useParams();
-  const monthId = params.monthId;
+  const monthId = parseInt(params.monthId, 10);
 
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -34,57 +34,58 @@ function StockCheckContent() {
   const [canEdit, setCanEdit] = useState(false);
   const [monthTitle, setMonthTitle] = useState("");
 
-  useEffect(() => {
-    const fetchData = async () => {
-      if (!monthId) return;
+  const fetchData = useCallback(async () => {
+    if (!monthId) return;
+    try {
+      setLoading(true);
+      const result = await getWeeklyStockCheck(monthId);
+      console.log("result", result);
+      console.log("monthNames[result.month - 1]", monthNames[result.month - 1]);
+      setCategories(result.data);
+      setCanEdit(result.isEditable);
+      setMonthTitle(`${monthNames[result.month - 1]}_${result.year}`);
 
-      try {
-        setLoading(true);
-        const result = await getWeeklyStockCheck(monthId);
-        setCategories(result.data);
-        setCanEdit(result.isEditable);
-        setMonthTitle(`${monthNames[result.month - 1]} ${result.year}`);
-
-        const initialOpen = {};
-        result.data.forEach((parent) => {
-          initialOpen[parent.id] = true;
-        });
-        setOpenCategories(initialOpen);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
+      const allCategoryIds = {};
+      result.data.forEach((cat) => {
+        allCategoryIds[cat.id] = true;
+      });
+      setOpenCategories(allCategoryIds);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   }, [monthId]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
 
   if (loading) {
     return <div className="p-8 text-center">Loading Stock Data...</div>;
   }
 
   if (error) {
-    return <div className="p-8 text-center text-red-600">Error: {error}</div>;
+    return (
+      <div className="p-8 text-center flex flex-col items-center justify-center min-h-100">
+        <p className="text-red-600 mb-4 font-semibold">Error: {error}</p>
+        <button
+          onClick={fetchData}
+          className="px-6 py-2 bg-slate-800 text-white rounded-lg hover:bg-slate-700 transition-all flex items-center gap-2"
+        >
+          <RotateCcw className="w-4 h-4" />
+          Retry
+        </button>
+      </div>
+    );
   }
 
   const handleSave = async (updatedData) => {
     try {
       const payload = {
         ...updatedData,
-        month_id: parseInt(monthId),
+        month_id: monthId,
         category_id: updatedData.category_id,
-        stock_id: updatedData.stock_id,
-        used_qty_1st_week: Number(updatedData.used_qty_1st_week || 0),
-        used_qty_2nd_week: Number(updatedData.used_qty_2nd_week || 0),
-        used_qty_3rd_week: Number(updatedData.used_qty_3rd_week || 0),
-        used_qty_4th_week: Number(updatedData.used_qty_4th_week || 0),
-        used_qty_5th_week: Number(updatedData.used_qty_5th_week || 0),
-
-        checked_week_1: updatedData.checked_week_1 ?? false,
-        checked_week_2: updatedData.checked_week_2 ?? false,
-        checked_week_3: updatedData.checked_week_3 ?? false,
-        checked_week_4: updatedData.checked_week_4 ?? false,
-        checked_week_5: updatedData.checked_week_5 ?? false,
       };
       const response = await upsertWeeklyStockCheck(payload);
 
@@ -114,6 +115,7 @@ function StockCheckContent() {
       return false;
     }
   };
+
   return (
     <div className="p-8 min-h-screen bg-slate-200">
       <div className="max-w-10xl mx-auto">
@@ -123,11 +125,11 @@ function StockCheckContent() {
               onClick={() => router.back()}
               className="flex items-center gap-2 text-gray-600 hover:text-gray-800 mb-2"
             >
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft className="w-5 h-5 cursor-pointer" />
               <span>Back to Stock Management</span>
             </button>
             <h1 className="text-3xl font-bold text-gray-800">
-              Stock Check: {monthTitle || "Loading..."}
+              Stock Check- {monthTitle || "Loading..."}
             </h1>
             <p className="text-gray-600 mt-1 text-sm">
               Review and update weekly usage / checking information
@@ -192,27 +194,27 @@ function StockCheckContent() {
                             {child.name}
                           </td>
                           <td
-                            className={`px-3 py-2 text-center border-r border-gray-200 text-gray-700 ${child.checked_week_1 === 1 ? "bg-green-200" : ""}`}
+                            className={`px-3 py-2 text-center border-r border-gray-200 text-gray-700 ${Number(child.checked_week_1) === 1 ? "bg-green-200" : ""}`}
                           >
                             {child.used_qty_1st_week ?? 0}
                           </td>
                           <td
-                            className={`px-3 py-2 text-center border-r border-gray-200 text-gray-700 ${child.checked_week_2 === 1 ? "bg-green-200" : ""}`}
+                            className={`px-3 py-2 text-center border-r border-gray-200 text-gray-700 ${Number(child.checked_week_2) === 1 ? "bg-green-200" : ""}`}
                           >
                             {child.used_qty_2nd_week ?? 0}
                           </td>
                           <td
-                            className={`px-3 py-2 text-center border-r border-gray-200 text-gray-700 ${child.checked_week_3 === 1 ? "bg-green-200" : ""}`}
+                            className={`px-3 py-2 text-center border-r border-gray-200 text-gray-700 ${Number(child.checked_week_3) === 1 ? "bg-green-200" : ""}`}
                           >
                             {child.used_qty_3rd_week ?? 0}
                           </td>
                           <td
-                            className={`px-3 py-2 text-center border-r border-gray-200 text-gray-700 ${child.checked_week_4 === 1 ? "bg-green-200" : ""}`}
+                            className={`px-3 py-2 text-center border-r border-gray-200 text-gray-700 ${Number(child.checked_week_4) === 1 ? "bg-green-200" : ""}`}
                           >
                             {child.used_qty_4th_week ?? 0}
                           </td>
                           <td
-                            className={`px-3 py-2 text-center border-r border-gray-200 text-gray-700 ${child.checked_week_5 === 1 ? "bg-green-200" : ""}`}
+                            className={`px-3 py-2 text-center border-r border-gray-200 text-gray-700 ${Number(child.checked_week_5) === 1 ? "bg-green-200" : ""}`}
                           >
                             {child.used_qty_5th_week ?? 0}
                           </td>
@@ -220,7 +222,7 @@ function StockCheckContent() {
                             <button
                               disabled={!canEdit}
                               onClick={() => openCheckModal(child)}
-                              className="p-1 hover:bg-gray-200 disabled:cursor-not-allowed rounded text-gray-500 hover:text-green-600"
+                              className="p-1 hover:bg-gray-200 disabled:cursor-not-allowed cursor-pointer rounded text-gray-500 hover:text-green-600"
                               title="Edit Check"
                             >
                               <Pencil className="w-3.5 h-3.5" />
@@ -253,13 +255,5 @@ function StockCheckContent() {
         </div>
       </div>
     </div>
-  );
-}
-
-export default function StockCheckPage() {
-  return (
-    <Suspense fallback={<div className="p-8 text-center">Loading...</div>}>
-      <StockCheckContent />
-    </Suspense>
   );
 }
