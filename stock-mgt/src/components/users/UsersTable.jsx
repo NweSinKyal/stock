@@ -10,7 +10,6 @@ export default function UserList({
   onDelete,
   isDeletingId,
   onEdit,
-  loading,
 }) {
   return (
     <div

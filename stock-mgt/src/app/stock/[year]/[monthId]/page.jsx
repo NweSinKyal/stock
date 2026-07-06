@@ -1,11 +1,15 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { toast } from "sonner";
 import { Plus, ArrowLeft, Bell, CheckCircle, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { useParams, useRouter, notFound } from "next/navigation";
-import { getMonths, getMonthlyStockProducts } from "@/lib/api";
+import { useParams, useRouter } from "next/navigation";
+import {
+  getMonths,
+  getMonthlyStockProducts,
+  getProductEditTarget,
+} from "@/lib/api";
 import StockTable from "@/components/stocks/StockTable";
 import {
   isMonthEditable,
@@ -13,6 +17,7 @@ import {
   MONTH_READ_ONLY_MESSAGE,
 } from "@/lib/stock-utils";
 import { monthNames } from "@/lib/constant";
+import ProductFormModal from "@/components/products/ProductForm";
 
 export default function MonthStockPage() {
   const params = useParams();
@@ -27,7 +32,9 @@ export default function MonthStockPage() {
   const [allMonths, setAllMonths] = useState([]);
   const [collapsedCategories, setCollapsedCategories] = useState(new Set());
   const [showNotification, setShowNotification] = useState(true);
-  const [shouldTrigger404, setShouldTrigger404] = useState(false);
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState(null);
 
   const loadData = useCallback(async () => {
     if (!monthId || !year) return;
@@ -35,13 +42,6 @@ export default function MonthStockPage() {
     try {
       setLoading(true);
       setError("");
-
-      const parsedYear = parseInt(year);
-      const parsedMonthId = parseInt(monthId);
-      if (isNaN(parsedYear) || isNaN(parsedMonthId)) {
-        setShouldTrigger404(true);
-        return;
-      }
 
       const monthsData = await getMonths();
       setAllMonths(monthsData);
@@ -51,59 +51,30 @@ export default function MonthStockPage() {
           String(m.id) === String(monthId) && String(m.year) === String(year),
       );
 
-      if (currentMonthInfo) {
-        setMonthInfo({
-          month: currentMonthInfo.month,
-          name: `${year}_${monthNames[currentMonthInfo.month - 1]}`,
-        });
-
-        const response = await getMonthlyStockProducts(monthId);
-
-        const rawProducts = Array.isArray(response)
-          ? response
-          : response.products || [];
-
-        setProducts(rawProducts);
-
-        const categoryMap = new Map();
-
-        rawProducts.forEach((p) => {
-          const pId = p.parent_category_id || p.parentCategoryId || p.parentId;
-          const pName =
-            p.category_name ||
-            p.categoryName ||
-            p.parentName ||
-            "Main Category";
-          const cId = p.category_id || p.categoryId;
-          const cName = p.item_description || p.itemDescription || p.itemName;
-
-          if (pId && !categoryMap.has(String(pId))) {
-            categoryMap.set(String(pId), {
-              id: pId,
-              name: pName,
-              parent_id: null,
-            });
-          }
-
-          if (cId && !categoryMap.has(String(cId))) {
-            categoryMap.set(String(cId), {
-              id: cId,
-              name: cName,
-              parent_id: pId || null,
-            });
-          }
-        });
-      } else {
-        setShouldTrigger404(true);
+      if (!currentMonthInfo) {
+        setError(
+          `No stock record found for Year: ${year} with Month ID: ${monthId}`,
+        );
         return;
       }
+
+      setMonthInfo({
+        month: currentMonthInfo.month,
+        name: `${year}_${monthNames[currentMonthInfo.month - 1]}`,
+      });
+
+      const response = await getMonthlyStockProducts(monthId);
+
+      const rawProducts = Array.isArray(response)
+        ? response
+        : response.products || [];
+
+      setProducts(rawProducts);
     } catch (err) {
       setError(err.message || "Failed to load real-time stock data");
     } finally {
       setLoading(false);
     }
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [year, monthId]);
 
   useEffect(() => {
@@ -189,12 +160,12 @@ export default function MonthStockPage() {
     }
   };
 
-  const groupProducts = (productsList) => {
+  const groupedProducts = useMemo(() => {
     const groups = {};
 
-    if (!Array.isArray(productsList)) return [];
+    if (!Array.isArray(products)) return [];
 
-    productsList.forEach((product) => {
+    products.forEach((product) => {
       const parentName =
         product.parentName || product.category_name || product.categoryName;
       const parentId =
@@ -223,13 +194,7 @@ export default function MonthStockPage() {
     });
 
     return Object.values(groups);
-  };
-
-  const groupedProducts = groupProducts(products || []);
-
-  if (shouldTrigger404) {
-    notFound();
-  }
+  }, [products]);
 
   if (loading) {
     return (
@@ -262,6 +227,28 @@ export default function MonthStockPage() {
     );
   }
 
+  const handleOpenCreate = () => {
+    setSelectedProduct(null);
+    setIsModalOpen(true);
+  };
+
+  const handleOpenEdit = async (msdId, categoryId) => {
+    try {
+      setLoading(true);
+
+      const productData = await getProductEditTarget(msdId, categoryId);
+
+      setSelectedProduct(productData);
+      setIsModalOpen(true);
+    } catch (err) {
+      console.error("Error running edit setup handler:", err);
+      toast.error(
+        err.message || "Network interface error updating form records.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
   return (
     <div className="p-8 relative min-h-screen bg-slate-200 selection:bg-blue-500/10">
       <div className="max-w-7xl mx-auto">
@@ -303,7 +290,7 @@ export default function MonthStockPage() {
               </Link>
               {canAdd && (
                 <button
-                  onClick={() => router.push(`/stock/${year}/${monthId}/add`)}
+                  onClick={handleOpenCreate}
                   className="flex items-center gap-2 px-4 py-2 bg-slate-600 text-white rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
                 >
                   <Plus className="w-5 h-5" />
@@ -335,8 +322,16 @@ export default function MonthStockPage() {
           year={year}
           monthId={monthId}
           loadData={loadData}
+          onEdit={handleOpenEdit}
         />
       </div>
+
+      <ProductFormModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        initialData={selectedProduct}
+        onSuccess={loadData}
+      />
     </div>
   );
 }
