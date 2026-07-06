@@ -23,9 +23,8 @@ export default function StockTable({
   calculateTotalUsed,
   calculateClosingQty,
   router,
-  year,
-  monthId,
   loadData,
+  onEdit,
 }) {
   const [deleteStock, setDeleteStock] = useState({
     isOpen: false,
@@ -279,27 +278,46 @@ export default function StockTable({
                           <td className="px-3 py-2 text-center border-r border-gray-200 font-semibold text-red-600 bg-yellow-50">
                             {calculateTotalPurchase(product)}
                           </td>
-                          <td className="px-3 py-2 text-center border-r border-gray-200">
+                          {/* 1st Week */}
+                          <td
+                            className={`px-3 py-2 text-center border-r border-gray-200 ${product.checked_week_1 === 1 ? "bg-green-200" : ""}`}
+                          >
                             {product.used_qty_1st_week ||
                               product.usedQty1stWeek ||
                               0}
                           </td>
-                          <td className="px-3 py-2 text-center border-r border-gray-200">
+
+                          {/* 2nd Week */}
+                          <td
+                            className={`px-3 py-2 text-center border-r border-gray-200 ${product.checked_week_2 === 1 ? "bg-green-200" : ""}`}
+                          >
                             {product.used_qty_2nd_week ||
                               product.usedQty2ndWeek ||
                               0}
                           </td>
-                          <td className="px-3 py-2 text-center border-r border-gray-200">
+
+                          {/* 3rd Week */}
+                          <td
+                            className={`px-3 py-2 text-center border-r border-gray-200 ${product.checked_week_3 === 1 ? "bg-green-200" : ""}`}
+                          >
                             {product.used_qty_3rd_week ||
                               product.usedQty3rdWeek ||
                               0}
                           </td>
-                          <td className="px-3 py-2 text-center border-r border-gray-200">
+
+                          {/* 4th Week */}
+                          <td
+                            className={`px-3 py-2 text-center border-r border-gray-200 ${product.checked_week_4 === 1 ? "bg-green-200" : ""}`}
+                          >
                             {product.used_qty_4th_week ||
                               product.usedQty4thWeek ||
                               0}
                           </td>
-                          <td className="px-3 py-2 text-center border-r border-gray-200">
+
+                          {/* 5th Week */}
+                          <td
+                            className={`px-3 py-2 text-center border-r border-gray-200 ${product.checked_week_5 === 1 ? "bg-green-200" : ""}`}
+                          >
                             {product.used_qty_5th_week ||
                               product.usedQty5thWeek ||
                               0}
@@ -315,12 +333,13 @@ export default function StockTable({
                             <div className="flex items-center justify-center gap-1.5">
                               <button
                                 onClick={() =>
-                                  router.push(
-                                    `/stock/${year}/${monthId}/edit/${product.id}`,
+                                  onEdit(
+                                    product.monthlyStockId,
+                                    product.categoryId,
                                   )
                                 }
                                 disabled={!canEdit}
-                                className="p-1 text-blue-600 hover:text-blue-800 disabled:opacity-40"
+                                className="p-1 text-blue-600 cursor-pointer hover:text-blue-800 disabled:opacity-40"
                               >
                                 <Pencil className="w-3.5 h-3.5" />
                               </button>
@@ -330,7 +349,7 @@ export default function StockTable({
                                   openDeleteModal(product.id, product.itemName)
                                 }
                                 disabled={!isDeletable}
-                                className="p-1 text-red-600 hover:text-red-800 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+                                className="p-1 text-red-600 cursor-pointer hover:text-red-800 disabled:opacity-30 disabled:cursor-not-allowed"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>

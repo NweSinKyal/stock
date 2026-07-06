@@ -22,7 +22,7 @@ export default function LoginPage() {
     setIsLoading(true);
     try {
       await loginUser({ email, password });
-      router.push("/stock/current");
+      router.push("/stock");
       router.refresh();
       setFieldErrors({});
       setGeneralError("");

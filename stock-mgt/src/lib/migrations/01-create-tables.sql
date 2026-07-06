@@ -49,10 +49,16 @@ CREATE TABLE IF NOT EXISTS monthly_stock_data (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NULL ON UPDATE CURRENT_TIMESTAMP,
     deleted_at TIMESTAMP NULL,
-    UNIQUE unique_monthly_category (month_id, category_id),
     FOREIGN KEY (month_id) REFERENCES month(id) ON DELETE RESTRICT,
     FOREIGN KEY (category_id) REFERENCES category(id) ON DELETE RESTRICT
 );
+
+-- Smart Index for monthly_stock_data
+CREATE UNIQUE INDEX unique_active_monthly_category 
+ON monthly_stock_data (month_id, category_id, (CASE WHEN deleted_at IS NULL THEN 1 ELSE NULL END));
+
+
+-- 2. Modified Table: Removed inner UNIQUE constraint
 CREATE TABLE IF NOT EXISTS weekly_stock_check (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     month_id BIGINT NOT NULL,
@@ -72,11 +78,12 @@ CREATE TABLE IF NOT EXISTS weekly_stock_check (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NULL ON UPDATE CURRENT_TIMESTAMP,
     deleted_at TIMESTAMP NULL,
-    UNIQUE unique_weekly_category (month_id, category_id),
     FOREIGN KEY (month_id) REFERENCES month(id) ON DELETE RESTRICT,
     FOREIGN KEY (category_id) REFERENCES category(id) ON DELETE RESTRICT
 );
  
+CREATE UNIQUE INDEX unique_active_weekly_category 
+ON weekly_stock_check (month_id, category_id, (CASE WHEN deleted_at IS NULL THEN 1 ELSE NULL END));
 CREATE TABLE IF NOT EXISTS purchases (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     monthly_stock_id BIGINT NULL,

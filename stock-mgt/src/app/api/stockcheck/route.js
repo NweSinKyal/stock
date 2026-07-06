@@ -1,0 +1,37 @@
+import { NextResponse } from "next/server";
+import { getWeeklyStockCheckService,upsertWeeklyStockCheckService } from "@/services/stockcheck.service.js";
+import { AppError } from "@/lib/errors";
+import { weeklyCheckFormSchema } from "@/lib/validations/stockcheck";
+
+export async function GET(request){
+    try{
+        const {searchParams} = new URL(request.url);
+        const monthId = searchParams.get("monthId");
+        if(!monthId){
+            throw new AppError("Month ID is required!" ,400 );
+        }
+
+        const stockCheckData = await getWeeklyStockCheckService(monthId);
+
+        return NextResponse.json(stockCheckData);
+    }catch(error){
+        return NextResponse.json(
+      { error: error.message || "Internal Server Error.Failed to fetch categories." },
+      { status: 500 },
+    );
+    }
+}
+
+export async function PUT(request) {
+  try {
+    const data = await request.json();
+    
+    const validatedData = weeklyCheckFormSchema.parse(data); 
+    validatedData.currentUserId=data.currentUserId;
+    const result = await upsertWeeklyStockCheckService(validatedData);
+    return NextResponse.json({ success: true, result }, { status: 200 });
+
+  } catch (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+}
