@@ -1,7 +1,6 @@
-// app/api/stock/compare-stock/route.js
-
 import { NextResponse } from "next/server";
 import { compareStockRepo } from "@/repositories/compare-stock.repo";
+import { monthNames } from "@/lib/constant";
 
 async function getStockComparisonReport(
   startYear,
@@ -16,22 +15,6 @@ async function getStockComparisonReport(
     endMonth,
   );
 
-  const MONTH_NAMES = [
-    "",
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-  ];
-
   const selectedMonths = [];
   let current = new Date(parseInt(startYear), parseInt(startMonth) - 1, 1);
   const end = new Date(parseInt(endYear), parseInt(endMonth) - 1, 1);
@@ -39,7 +22,7 @@ async function getStockComparisonReport(
   while (current <= end) {
     const mNum = String(current.getMonth() + 1).padStart(2, "0");
     selectedMonths.push({
-      monthName: MONTH_NAMES[current.getMonth() + 1],
+      monthName: monthNames[current.getMonth()],
       year: String(current.getFullYear()),
       monthNumber: mNum,
     });
@@ -65,6 +48,7 @@ async function getStockComparisonReport(
     }
 
     const totalUsed =
+      // Fixed: Safe fallback evaluation sequence for week calculations
       Number(row.used_qty_1st_week || 0) +
       Number(row.used_qty_2nd_week || 0) +
       Number(row.used_qty_3rd_week || 0) +
@@ -99,6 +83,7 @@ async function getStockComparisonReport(
   });
 
   return {
+    success: true, // Let frontend know this data collection ran successfully
     years: [startYear, endYear],
     selectedMonths,
     comparisonData,
@@ -116,19 +101,18 @@ export async function GET(request) {
   const endMonth = searchParams.get("endMonth");
 
   try {
-    // ✅ If parameters are missing, return initial data with ALL years
+    // Check if initial parameters are missing
     if (!startYear || !startMonth || !endYear || !endMonth) {
-      // ✅ Get ALL available years from database
       const allYears = await compareStockRepo.getAvailableYears();
 
-      // Get default date range
       const currentDate = new Date();
       const currentYear = currentDate.getFullYear();
       const currentMonth = currentDate.getMonth();
       const defaultPrev = new Date(currentYear, currentMonth - 1, 1);
 
       return NextResponse.json({
-        years: allYears, // ✅ This will include 2025!
+        success: false, // Informs UI that no generated report exists yet
+        years: allYears,
         defaultRange: {
           startYear: String(defaultPrev.getFullYear()),
           startMonth: String(defaultPrev.getMonth() + 1).padStart(2, "0"),
@@ -151,7 +135,8 @@ export async function GET(request) {
     );
     return NextResponse.json(reportData);
   } catch (error) {
-    console.error(" Critical Route Handler Crash:", error);
+    console.error("Critical Route Handler Crash:", error);
+
     return NextResponse.json(
       { error: error.message || "Internal Server Error" },
       { status: 500 },

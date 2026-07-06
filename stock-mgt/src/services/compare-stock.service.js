@@ -1,19 +1,9 @@
-// services/compare-stock.service.js
+import { monthNames } from "@/lib/constant";
 
-export const MONTHS = [
-  { id: 1, name: "January" },
-  { id: 2, name: "February" },
-  { id: 3, name: "March" },
-  { id: 4, name: "April" },
-  { id: 5, name: "May" },
-  { id: 6, name: "June" },
-  { id: 7, name: "July" },
-  { id: 8, name: "August" },
-  { id: 9, name: "September" },
-  { id: 10, name: "October" },
-  { id: 11, name: "November" },
-  { id: 12, name: "December" },
-];
+export const MONTHS = monthNames.map((name, index) => ({
+  id: index + 1,
+  name: name,
+}));
 
 export function generateSelectedMonthsRange(
   startYear,
@@ -36,6 +26,7 @@ export function generateSelectedMonthsRange(
       monthName: monthObj ? monthObj.name : "",
       year: yearStr,
     });
+
     current.setMonth(current.getMonth() + 1);
   }
   return monthsRange;
@@ -48,7 +39,9 @@ export function normalizeReportResponse(response, generatedMonths = []) {
   if (response?.comparisonData && Array.isArray(response.comparisonData)) {
     comparisonData = response.comparisonData;
     comparisonData.forEach((item) => {
-      if (item.parentCategory) allCategories.add(item.parentCategory);
+      if (item.parentCategory) {
+        allCategories.add(item.parentCategory);
+      }
     });
   }
 
@@ -109,27 +102,25 @@ export async function getInitialComparisonData() {
   let defaultRange = getDefaultDateRange(currentYear);
 
   try {
-    //  Call API without parameters - it now returns years and defaultRange
-    const response = await fetch("/api/stock/compare-stock?").catch(() => null);
+    const [metaResponse, comparisonResult] = await Promise.all([
+      fetch("/api/stock/compare-stock?").catch(() => null),
+      fetchComparisonData(
+        defaultRange.startYear,
+        defaultRange.startMonth,
+        defaultRange.endYear,
+        defaultRange.endMonth,
+      ).catch(() => null), // Initial load error fallback
+    ]);
 
-    if (response && response.ok) {
-      const data = await response.json();
-
+    if (metaResponse && metaResponse.ok) {
+      const data = await metaResponse.json();
       if (data.years && data.years.length > 0) {
-        years = data.years; //  Now includes 2025!
+        years = data.years;
       }
-
       if (data.defaultRange) {
         defaultRange = data.defaultRange;
       }
     }
-
-    const comparisonResult = await fetchComparisonData(
-      defaultRange.startYear,
-      defaultRange.startMonth,
-      defaultRange.endYear,
-      defaultRange.endMonth,
-    );
 
     return {
       years,
@@ -172,6 +163,7 @@ export async function fetchComparisonData(
     endYear,
     endMonth,
   );
+
   try {
     const response = await fetch(
       `/api/stock/compare-stock?startYear=${startYear}&startMonth=${startMonth}&endYear=${endYear}&endMonth=${endMonth}`,
@@ -184,8 +176,10 @@ export async function fetchComparisonData(
     const contentType = response.headers.get("content-type");
     if (contentType && contentType.includes("text/html")) {
       const htmlText = await response.text();
-      console.error(" Received HTML instead of JSON:", htmlText.slice(0, 300));
-      throw new Error(`Server returned HTML (Status ${response.status})`);
+      console.error("Received HTML instead of JSON:", htmlText.slice(0, 300));
+      throw new Error(
+        `Server returned an invalid HTML page (Status ${response.status})`,
+      );
     }
 
     if (!response.ok) {
@@ -200,8 +194,9 @@ export async function fetchComparisonData(
     const data = await response.json();
     return normalizeReportResponse(data, generatedMonths);
   } catch (error) {
-    console.error(" API Fetch Error:", error.message);
-    return normalizeReportResponse(null, generatedMonths);
+    console.error("API Fetch Error:", error.message);
+
+    throw error;
   }
 }
 

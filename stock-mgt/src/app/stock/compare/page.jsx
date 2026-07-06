@@ -1,9 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, Fragment } from "react";
-
+import React, { useState, useEffect, Fragment, useMemo } from "react";
 import { toast } from "sonner";
-
 import {
   ArrowLeft,
   Calendar,
@@ -12,7 +10,6 @@ import {
   X,
   AlertCircle,
 } from "lucide-react";
-
 import { useRouter } from "next/navigation";
 
 import {
@@ -27,95 +24,52 @@ export default function CompareStockPage() {
   const router = useRouter();
 
   const [years, setYears] = useState([]);
-
   const [startYear, setStartYear] = useState("");
-
   const [startMonth, setStartMonth] = useState("");
-
   const [endYear, setEndYear] = useState("");
-
   const [endMonth, setEndMonth] = useState("");
-
   const [comparisonData, setComparisonData] = useState([]);
-
   const [selectedMonths, setSelectedMonths] = useState([]);
-
   const [isLoading, setIsLoading] = useState(false);
-
   const [expandedCategories, setExpandedCategories] = useState(new Set());
-
-  const [loadingSeconds, setLoadingSeconds] = useState(0);
-
   const [hasSearched, setHasSearched] = useState(false);
 
   // Error modal state
-
   const [errorModal, setErrorModal] = useState({
     isOpen: false,
-
     message: "",
   });
-
-  // 1. Hook for tracking loading seconds counter
-
-  useEffect(() => {
-    let interval;
-
-    if (isLoading) {
-      setLoadingSeconds(0);
-
-      interval = setInterval(() => {
-        setLoadingSeconds((prev) => prev + 1);
-      }, 1000);
-    } else {
-      clearInterval(interval);
-    }
-
-    return () => clearInterval(interval);
-  }, [isLoading]);
-
-  // 2. Hook for auto-closing error modal after 5 seconds
 
   useEffect(() => {
     if (errorModal.isOpen) {
       const timer = setTimeout(() => {
         closeErrorModal();
       }, 5000);
-
       return () => clearTimeout(timer);
     }
   }, [errorModal.isOpen]);
 
   const getYearValue = (y) => {
     if (!y) return "";
-
     let cleanYear = "";
-
     if (typeof y === "object") {
       cleanYear = String(y.year || y.value || y.yearNumber || "");
     } else {
       cleanYear = String(y);
     }
-
     return cleanYear.trim().toLowerCase() === "year" ? "" : cleanYear.trim();
   };
-
-  // Open error modal function
 
   const openErrorModal = (message) => {
     setErrorModal({
       isOpen: true,
-
       message: message,
     });
   };
 
-  // Close error modal function
-
   const closeErrorModal = () => {
     setErrorModal({
       isOpen: false,
-
       message: "",
     });
   };
@@ -124,11 +78,8 @@ export default function CompareStockPage() {
     const loadInitialData = async () => {
       try {
         const data = await getInitialComparisonData();
-
         const cleanedYears = (data?.years || [])
-
           .map((y) => getYearValue(y))
-
           .filter(Boolean);
 
         setYears(cleanedYears);
@@ -140,31 +91,20 @@ export default function CompareStockPage() {
 
         const defaultStartYear =
           getYearValue(data?.defaultRange?.startYear) || fallbackYear;
-
         const defaultEndYear =
           getYearValue(data?.defaultRange?.endYear) || fallbackYear;
-
         const defaultStartMonth = data?.defaultRange?.startMonth || "01";
-
         const defaultEndMonth = data?.defaultRange?.endMonth || "02";
 
         setStartYear(defaultStartYear);
-
         setStartMonth(defaultStartMonth);
-
         setEndYear(defaultEndYear);
-
         setEndMonth(defaultEndMonth);
-
-        // Call the service range function directly to avoid duplicated local mapping models
 
         const allMonths = generateSelectedMonthsRange(
           defaultStartYear,
-
           defaultStartMonth,
-
           defaultEndYear,
-
           defaultEndMonth,
         );
 
@@ -175,19 +115,16 @@ export default function CompareStockPage() {
         );
 
         const dataToUse = data?.comparisonData || [];
-
         setComparisonData(dataToUse);
 
         if (dataToUse && dataToUse.length > 0) {
           const allCategories = new Set(
-            dataToUse.map((item) => item.parentCategory),
+            dataToUse.map((item) => item.parentCategory || "Uncategorized"),
           );
-
           setExpandedCategories(allCategories);
         }
       } catch (err) {
         console.error("UI Initial Load Error:", err);
-
         openErrorModal("Failed to parse initial data layout.");
       }
     };
@@ -198,49 +135,36 @@ export default function CompareStockPage() {
   const handleCompare = async () => {
     const validation = validateSelection(
       startYear,
-
       startMonth,
-
       endYear,
-
       endMonth,
     );
 
     if (!validation.isValid) {
       openErrorModal(validation.message);
-
       return;
     }
 
     setIsLoading(true);
-
     setHasSearched(true);
 
     try {
       const data = await fetchComparisonData(
         startYear,
-
         startMonth,
-
         endYear,
-
         endMonth,
       );
 
       const allMonthsInRange = generateSelectedMonthsRange(
         startYear,
-
         startMonth,
-
         endYear,
-
         endMonth,
       );
 
       const dataToUse = data?.comparisonData || [];
-
       setComparisonData(dataToUse);
-
       setSelectedMonths(
         data?.selectedMonths && data.selectedMonths.length > 0
           ? data.selectedMonths
@@ -249,15 +173,20 @@ export default function CompareStockPage() {
 
       if (dataToUse && dataToUse.length > 0) {
         const allCategories = new Set(
-          dataToUse.map((item) => item.parentCategory),
+          dataToUse.map((item) => item.parentCategory || "Uncategorized"),
         );
-
         setExpandedCategories(allCategories);
       } else {
         toast.info("No data found for the selected range.");
       }
     } catch (err) {
-      openErrorModal(err.message || "Failed to load comparison data");
+      console.error("Error handler caught:", err);
+
+      openErrorModal(
+        err.message || "Failed to load comparison data. Please try again.",
+      );
+
+      setComparisonData([]);
     } finally {
       setTimeout(() => {
         setIsLoading(false);
@@ -265,25 +194,24 @@ export default function CompareStockPage() {
     }
   };
 
-  const groupedData = (comparisonData || []).reduce((acc, item) => {
-    const category = item.parentCategory || "Uncategorized";
-
-    if (!acc[category]) acc[category] = [];
-
-    acc[category].push(item);
-
-    return acc;
-  }, {});
+  const groupedData = useMemo(() => {
+    return (comparisonData || []).reduce((acc, item) => {
+      const categoryKey = item.parentCategory || "Uncategorized";
+      if (!acc[categoryKey]) {
+        acc[categoryKey] = [];
+      }
+      acc[categoryKey].push(item);
+      return acc;
+    }, {});
+  }, [comparisonData]);
 
   const toggleCategory = (categoryName) => {
     const newExpanded = new Set(expandedCategories);
-
     if (newExpanded.has(categoryName)) {
       newExpanded.delete(categoryName);
     } else {
       newExpanded.add(categoryName);
     }
-
     setExpandedCategories(newExpanded);
   };
 
@@ -291,11 +219,8 @@ export default function CompareStockPage() {
     if (item.months && item.months.length > monthIndex) {
       return item.months[monthIndex];
     }
-
     return null;
   };
-
-  // Error Modal Component
 
   const ErrorModal = () => {
     if (!errorModal.isOpen) return null;
@@ -303,7 +228,7 @@ export default function CompareStockPage() {
     return (
       <div className="fixed top-4 right-4 z-[9999] pointer-events-auto max-w-sm w-full animate-in slide-in-from-top-4 duration-300">
         <div className="bg-red-50 rounded-xl border border-red-200/50 p-4 overflow-hidden relative">
-          <div className="absolute left-0 top-0 bottom-0 w-1.5  rounded-l-xl" />
+          <div className="absolute left-0 top-0 bottom-0 w-1.5 rounded-l-xl" />
           <div className="absolute bottom-0 left-0 right-0 h-1 bg-red-50">
             <div className="h-full animate-[shrink_5s_linear_forwards] rounded-full" />
           </div>
@@ -331,6 +256,9 @@ export default function CompareStockPage() {
 
   return (
     <div className="p-8">
+      {/* Render ErrorModal Component */}
+      <ErrorModal />
+
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-6">
@@ -366,9 +294,7 @@ export default function CompareStockPage() {
                   className="col-span-2 px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all cursor-pointer"
                 >
                   {years
-
                     .filter((y) => y !== "")
-
                     .map((year, idx) => (
                       <option key={idx} value={year}>
                         {year}
@@ -403,9 +329,7 @@ export default function CompareStockPage() {
                   className="col-span-2 px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all cursor-pointer"
                 >
                   {years
-
                     .filter((y) => y !== "")
-
                     .map((year, idx) => (
                       <option key={idx} value={year}>
                         {year}
@@ -433,12 +357,12 @@ export default function CompareStockPage() {
               <button
                 onClick={handleCompare}
                 disabled={isLoading}
-                className="w-full lg:w-auto lg:min-w-36 px-6 py-2.5 bg-blue-600 text-white rounded-xl active:scale-[0.98] transition-all font-medium text-sm h-11 flex items-center justify-center disabled:bg-gray-400 disabled:text-gray-100 disabled:cursor-not-allowed"
+                className="w-full lg:w-auto lg:min-w-[36px] px-6 py-2.5 bg-blue-600 text-white rounded-xl active:scale-[0.98] transition-all font-medium text-sm h-11 flex items-center justify-center disabled:bg-gray-400 disabled:text-gray-100 disabled:cursor-not-allowed"
               >
                 {isLoading ? (
                   <div className="flex items-center justify-center gap-2">
                     <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                    <span>Loading... {loadingSeconds}</span>
+                    <span>Loading...</span>
                   </div>
                 ) : (
                   "Compare"
@@ -449,7 +373,6 @@ export default function CompareStockPage() {
         </div>
 
         {/* Results Table */}
-
         {selectedMonths?.length > 0 && !isLoading && (
           <div className="bg-white rounded-lg shadow-md overflow-hidden">
             <div className="p-6 border-b border-gray-100 bg-white">
@@ -471,13 +394,13 @@ export default function CompareStockPage() {
                     <tr className="bg-gray-100 border-b border-gray-300">
                       <th
                         rowSpan={2}
-                        className="px-4 py-3 text-left font-semibold text-gray-700 border-r-2 border-gray-400 sticky left-0 bg-gray-100 z-40 min-w-15"
+                        className="px-4 py-3 text-left font-semibold text-gray-700 border-r-2 border-gray-400 sticky left-0 bg-gray-100 z-40 min-w-[60px]"
                       >
                         No
                       </th>
                       <th
                         rowSpan={2}
-                        className="px-4 py-3 text-left font-semibold text-gray-700 border-r-2 border-gray-400 sticky left-15 bg-gray-100 z-40 min-w-62.5"
+                        className="px-4 py-3 text-left font-semibold text-gray-700 border-r-2 border-gray-400 sticky left-[60px] bg-gray-100 z-40 min-w-[250px]"
                       >
                         Item Description
                       </th>
@@ -500,13 +423,13 @@ export default function CompareStockPage() {
                     <tr className="bg-gray-50 border-b-2 border-gray-400">
                       {selectedMonths.map((_, monthIndex) => (
                         <Fragment key={monthIndex}>
-                          <th className="px-3 py-2 text-center text-xs font-semibold text-red-700 border-r border-gray-300 bg-red-50 min-w-22.5">
+                          <th className="px-3 py-2 text-center text-xs font-semibold text-red-700 border-r border-gray-300 bg-red-50 min-w-[90px]">
                             <span>📉</span> Used Qty
                           </th>
-                          <th className="px-3 py-2 text-center text-xs font-semibold text-blue-700 border-r border-gray-300 bg-blue-50 min-w-22.5">
+                          <th className="px-3 py-2 text-center text-xs font-semibold text-blue-700 border-r border-gray-300 bg-blue-50 min-w-[90px]">
                             <span>📦</span> Purchase Qty
                           </th>
-                          <th className="px-3 py-2 text-center text-xs font-semibold text-green-700 border-r-2 border-gray-400 bg-green-50 min-w-25">
+                          <th className="px-3 py-2 text-center text-xs font-semibold text-green-700 border-r-2 border-gray-400 bg-green-50 min-w-[100px]">
                             <span>💰</span> Purchase Price
                           </th>
                         </Fragment>
@@ -521,117 +444,126 @@ export default function CompareStockPage() {
                           className="px-4 py-12 text-center text-gray-500"
                         >
                           <div className="flex flex-col items-center gap-2">
-                            <Calendar className="w-12 h-12 text-gray-400" />
+                            <Calendar className="w-[48px] h-[48px] text-gray-400" />
                             <p>No data available for the selected date range</p>
                           </div>
                         </td>
                       </tr>
                     ) : (
-                      Object.entries(groupedData).map(
-                        ([parentCategory, items]) => {
-                          const isExpanded =
-                            expandedCategories.has(parentCategory);
+                      (() => {
+                        let globalRowNumber = 0;
 
-                          return (
-                            <Fragment key={parentCategory}>
-                              <tr className="bg-linear-to-r from-blue-100 to-blue-50 border-b-2 border-blue-300 hover:from-blue-200 hover:to-blue-100 transition-colors">
-                                <td className="px-4 py-3 sticky left-0 z-20 bg-linear-to-r from-blue-100 to-blue-50 border-r border-gray-300">
-                                  <button
-                                    onClick={() =>
-                                      toggleCategory(parentCategory)
-                                    }
-                                    className="flex items-center gap-2 font-bold text-gray-800 text-base"
-                                  >
-                                    {isExpanded ? (
-                                      <ChevronDown className="w-5 h-5 text-blue-600" />
-                                    ) : (
-                                      <ChevronRight className="w-5 h-5 text-blue-600" />
-                                    )}
-                                  </button>
-                                </td>
-                                <td className="px-4 py-3 sticky left-15 z-20 bg-linear-to-r from-blue-100 to-blue-50 border-r-2 border-gray-400">
-                                  <span className="font-bold text-blue-900">
-                                    {parentCategory}
-                                  </span>
-                                </td>
-                                <td
-                                  colSpan={selectedMonths.length * 3}
-                                  className="bg-linear-to-r from-blue-100 to-blue-50"
-                                ></td>
-                              </tr>
+                        return Object.entries(groupedData).map(
+                          ([categoryKey, items]) => {
+                            const isExpanded =
+                              expandedCategories.has(categoryKey);
 
-                              {isExpanded &&
-                                items.map((item, itemIndex) => (
-                                  <tr
-                                    key={`${parentCategory}_${itemIndex}`}
-                                    className="border-b border-gray-200 hover:bg-blue-50/20 transition-colors"
-                                  >
-                                    <td className="px-4 py-3 text-center text-gray-600 border-r border-gray-300 sticky left-0 bg-white z-10 font-medium">
-                                      {itemIndex + 1}
-                                    </td>
-                                    <td className="px-4 py-3 text-gray-800 border-r-2 border-gray-400 sticky left-15 bg-white z-10 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">
-                                      <div className="font-semibold">
-                                        {item.itemDescription}
-                                      </div>
-                                    </td>
+                            return (
+                              <Fragment key={categoryKey}>
+                                <tr className="bg-linear-to-r from-blue-100 to-blue-50 border-b-2 border-blue-300 hover:from-blue-200 hover:to-blue-100 transition-colors">
+                                  <td className="px-4 py-3 sticky left-0 z-20 bg-linear-to-r from-blue-100 to-blue-50 border-r border-gray-300">
+                                    <button
+                                      onClick={() =>
+                                        toggleCategory(categoryKey)
+                                      }
+                                      className="flex items-center gap-2 font-bold text-gray-800 text-base"
+                                    >
+                                      {isExpanded ? (
+                                        <ChevronDown className="w-5 h-5 text-blue-600" />
+                                      ) : (
+                                        <ChevronRight className="w-5 h-5 text-blue-600" />
+                                      )}
+                                    </button>
+                                  </td>
+                                  <td className="px-4 py-3 sticky left-[60px] z-20 bg-linear-to-r from-blue-100 to-blue-50 border-r-2 border-gray-400">
+                                    <span className="font-bold text-blue-900">
+                                      {categoryKey}
+                                    </span>
+                                  </td>
+                                  <td
+                                    colSpan={selectedMonths.length * 3}
+                                    className="bg-linear-to-r from-blue-100 to-blue-50"
+                                  ></td>
+                                </tr>
 
-                                    {selectedMonths.map((_, mIdx) => {
-                                      const monthData = getMonthData(
-                                        item,
-                                        mIdx,
-                                      );
+                                {isExpanded &&
+                                  items.map((item, itemIndex) => {
+                                    globalRowNumber += 1;
 
-                                      return (
-                                        <Fragment key={mIdx}>
-                                          <td className="px-3 py-3 text-center border-r border-gray-300 bg-white">
-                                            {monthData &&
-                                            monthData.totalUsed !== undefined &&
-                                            monthData.totalUsed > 0 ? (
-                                              <span className="font-semibold text-red-700">
-                                                {monthData.totalUsed}
-                                              </span>
-                                            ) : (
-                                              <span className="text-gray-400">
-                                                -
-                                              </span>
-                                            )}
-                                          </td>
-                                          <td className="px-3 py-3 text-center border-r border-gray-300 bg-white">
-                                            {monthData &&
-                                            monthData.totalPurchase !==
-                                              undefined &&
-                                            monthData.totalPurchase > 0 ? (
-                                              <span className="font-semibold text-blue-700">
-                                                {monthData.totalPurchase}
-                                              </span>
-                                            ) : (
-                                              <span className="text-gray-400">
-                                                -
-                                              </span>
-                                            )}
-                                          </td>
-                                          <td className="px-3 py-3 text-center border-r-2 border-gray-400 bg-white">
-                                            {monthData &&
-                                            monthData.price !== undefined &&
-                                            monthData.price > 0 ? (
-                                              <span className="font-semibold text-green-700">
-                                                {monthData.price.toLocaleString()}
-                                              </span>
-                                            ) : (
-                                              <span className="text-gray-400">
-                                                -
-                                              </span>
-                                            )}
-                                          </td>
-                                        </Fragment>
-                                      );
-                                    })}
-                                  </tr>
-                                ))}
-                            </Fragment>
-                          );
-                        },
-                      )
+                                    return (
+                                      <tr
+                                        key={`${categoryKey}_${itemIndex}`}
+                                        className="border-b border-gray-200 hover:bg-blue-50/20 transition-colors"
+                                      >
+                                        <td className="px-4 py-3 text-center text-gray-600 border-r border-gray-300 sticky left-0 bg-white z-10 font-medium">
+                                          {globalRowNumber}
+                                        </td>
+                                        <td className="px-4 py-3 text-gray-800 border-r-2 border-gray-400 sticky left-[60px] bg-white z-10 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">
+                                          <div className="font-semibold">
+                                            {item.itemDescription}
+                                          </div>
+                                        </td>
+
+                                        {selectedMonths.map((_, mIdx) => {
+                                          const monthData = getMonthData(
+                                            item,
+                                            mIdx,
+                                          );
+
+                                          return (
+                                            <Fragment key={mIdx}>
+                                              <td className="px-3 py-3 text-center border-r border-gray-300 bg-white">
+                                                {monthData &&
+                                                monthData.totalUsed !==
+                                                  undefined &&
+                                                monthData.totalUsed > 0 ? (
+                                                  <span className="font-semibold text-red-700">
+                                                    {monthData.totalUsed}
+                                                  </span>
+                                                ) : (
+                                                  <span className="text-gray-400">
+                                                    -
+                                                  </span>
+                                                )}
+                                              </td>
+                                              <td className="px-3 py-3 text-center border-r border-gray-300 bg-white">
+                                                {monthData &&
+                                                monthData.totalPurchase !==
+                                                  undefined &&
+                                                monthData.totalPurchase > 0 ? (
+                                                  <span className="font-semibold text-blue-700">
+                                                    {monthData.totalPurchase}
+                                                  </span>
+                                                ) : (
+                                                  <span className="text-gray-400">
+                                                    -
+                                                  </span>
+                                                )}
+                                              </td>
+                                              <td className="px-3 py-3 text-center border-r-2 border-gray-400 bg-white">
+                                                {monthData &&
+                                                monthData.price !== undefined &&
+                                                monthData.price > 0 ? (
+                                                  <span className="font-semibold text-green-700">
+                                                    {monthData.price.toLocaleString()}
+                                                  </span>
+                                                ) : (
+                                                  <span className="text-gray-400">
+                                                    -
+                                                  </span>
+                                                )}
+                                              </td>
+                                            </Fragment>
+                                          );
+                                        })}
+                                      </tr>
+                                    );
+                                  })}
+                              </Fragment>
+                            );
+                          },
+                        );
+                      })()
                     )}
                   </tbody>
                 </table>
@@ -647,58 +579,13 @@ export default function CompareStockPage() {
                       categories
                     </span>
                     <span className="text-gray-400">•</span>
-                    <span className="text-gray-600">
-                      <strong>{comparisonData.length}</strong> items
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-3 text-xs">
-                    <div className="flex items-center gap-1">
-                      <div className="w-3 h-3 bg-red-100 rounded"></div>
-                      <span className="text-gray-600">Used</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <div className="w-3 h-3 bg-blue-100 rounded"></div>
-                      <span className="text-gray-600">Purchase</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <div className="w-3 h-3 bg-green-100 rounded"></div>
-                      <span className="text-gray-600">Price</span>
-                    </div>
                   </div>
                 </div>
               </div>
             )}
           </div>
         )}
-
-        {/* Show "No Comparison Yet" only when user hasn't searched and not loading */}
-
-        {!isLoading && !hasSearched && selectedMonths?.length === 0 && (
-          <div className="bg-white rounded-lg shadow-md p-12 text-center">
-            <Calendar className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-gray-700 mb-2">
-              No Comparison Yet
-            </h3>
-          </div>
-        )}
-
-        {/* Show "No data available" when user has searched but no data found */}
-
-        {!isLoading &&
-          hasSearched &&
-          selectedMonths?.length > 0 &&
-          Object.keys(groupedData).length === 0 && (
-            <div className="bg-white rounded-lg shadow-md p-12 text-center">
-              <Calendar className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-gray-700 mb-2">
-                No Data Available
-              </h3>
-            </div>
-          )}
       </div>
-
-      {/* Error Modal */}
-      <ErrorModal />
     </div>
   );
 }

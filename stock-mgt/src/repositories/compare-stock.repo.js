@@ -3,7 +3,6 @@
 import { executeQuery } from "@/lib/db";
 
 class CompareStockRepository {
-  // ✅ Add this method if missing
   async getAvailableYears() {
     try {
       const query = `SELECT DISTINCT year FROM month ORDER BY year ASC`;
@@ -29,7 +28,17 @@ class CompareStockRepository {
         IFNULL(w.used_qty_4th_week, 0) AS used_qty_4th_week,
         IFNULL(w.used_qty_5th_week, 0) AS used_qty_5th_week,
         IFNULL(SUM(p.quantity), 0) AS total_purchase_qty,
-        IFNULL(MAX(p.unit_price), 0) AS unit_price
+        
+       
+        IFNULL(
+          ROUND(
+            CASE 
+              WHEN SUM(p.quantity) > 0 THEN SUM(p.quantity * p.unit_price) / SUM(p.quantity)
+              ELSE 0
+            END, 2
+          ), 0
+        ) AS unit_price
+
       FROM monthly_stock_data m
       JOIN month mo ON m.month_id = mo.id
       JOIN category c ON m.category_id = c.id
@@ -50,17 +59,6 @@ class CompareStockRepository {
       endYear,
       endMonth,
     ]);
-  }
-
-  async fetchAvailableMonths() {
-    try {
-      const query = `SELECT * FROM month ORDER BY year ASC, month ASC`;
-      const rows = await executeQuery(query);
-      return rows || [];
-    } catch (error) {
-      console.error("Error fetching available months:", error);
-      return [];
-    }
   }
 }
 
