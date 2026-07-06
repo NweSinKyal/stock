@@ -6,21 +6,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { getMonths } from "@/lib/api";
 import { setStockNavSource } from "@/lib/stock-nav";
-
-const monthNames = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
+import { monthNames } from "@/lib/constant";
 
 export default function YearMonthsPage() {
   const params = useParams();

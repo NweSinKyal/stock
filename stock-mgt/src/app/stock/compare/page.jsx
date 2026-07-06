@@ -226,7 +226,7 @@ export default function CompareStockPage() {
     if (!errorModal.isOpen) return null;
 
     return (
-      <div className="fixed top-4 right-4 z-[9999] pointer-events-auto max-w-sm w-full animate-in slide-in-from-top-4 duration-300">
+      <div className="fixed top-4 right-4 z-[9999] bg-linear-to-br bg-slate-200 pointer-events-auto max-w-sm w-full animate-in slide-in-from-top-4 duration-300">
         <div className="bg-red-50 rounded-xl border border-red-200/50 p-4 overflow-hidden relative">
           <div className="absolute left-0 top-0 bottom-0 w-1.5 rounded-l-xl" />
           <div className="absolute bottom-0 left-0 right-0 h-1 bg-red-50">

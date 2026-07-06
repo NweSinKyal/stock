@@ -28,10 +28,10 @@ async function request(url, options = {}) {
     const data = await res.json().catch(() => ({}));
     throw new Error(data.error || data.message || JSON.stringify(data));
   }
- 
+
   return res.json();
 }
- 
+
 export async function loginUser(data) {
   return request("/api/auth/login", {
     method: "POST",
@@ -44,7 +44,7 @@ export async function changePassword(data) {
     body: JSON.stringify(data),
   });
 }
- 
+
 export async function logoutUser() {
   return { success: true };
 }
@@ -193,42 +193,6 @@ export async function upsertWeeklyStockCheck(payload) {
   return data;
 }
 
-
-export async function getStockComparisonReport(startYear, startMonth, endYear, endMonth) {
-  try {
-    
-    const res = await fetch(
-      `/api/compare-stock?startYear=${startYear}&startMonth=${startMonth}&endYear=${endYear}&endMonth=${endMonth}`,
-      { method: "GET", headers: { "Cache-Control": "no-cache" } }
-    );
-    
-    
-    if (!res.ok) {
-      console.warn(`[Bypass 404] Handled status: ${res.status}. Rendering table wireframe.`);
-      return {
-        success: true,
-        years: [startYear],
-        selectedMonths: [
-          { monthName: "Start Month", year: startYear },
-          { monthName: "End Month", year: endYear }
-        ],
-        groupedData: {},
-        comparisonData: []
-      };
-    }
-    
-    return await res.json();
-  } catch (error) {
-    console.error("⚠️ Guarded fetch failure:", error.message);
-    return {
-      success: true,
-      years: [startYear],
-      selectedMonths: [],
-      groupedData: {},
-      comparisonData: []
-    };
-  }
-}
 export async function deleteItem(targetId) {
   const response = await fetch(`/api/stock/delete`, {
     method: "DELETE",

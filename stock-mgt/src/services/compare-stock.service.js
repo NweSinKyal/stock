@@ -97,30 +97,32 @@ export function getAvailableYears(months) {
 }
 
 export async function getInitialComparisonData() {
-  const currentYear = String(new Date().getFullYear());
-  let years = [currentYear];
-  let defaultRange = getDefaultDateRange(currentYear);
+  const now = new Date();
+  const currentYear = String(now.getFullYear());
+
+  const lastMonthDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const startYear = String(lastMonthDate.getFullYear());
+  const startMonth = String(lastMonthDate.getMonth() + 1).padStart(2, "0");
+  const endYear = currentYear;
+  const endMonth = String(now.getMonth() + 1).padStart(2, "0");
+
+  const lastYear = String(now.getFullYear() - 1);
+  const years = [lastYear, currentYear];
+
+  const defaultRange = {
+    startYear,
+    startMonth,
+    endYear,
+    endMonth,
+  };
 
   try {
-    const [metaResponse, comparisonResult] = await Promise.all([
-      fetch("/api/stock/compare-stock?").catch(() => null),
-      fetchComparisonData(
-        defaultRange.startYear,
-        defaultRange.startMonth,
-        defaultRange.endYear,
-        defaultRange.endMonth,
-      ).catch(() => null), // Initial load error fallback
-    ]);
-
-    if (metaResponse && metaResponse.ok) {
-      const data = await metaResponse.json();
-      if (data.years && data.years.length > 0) {
-        years = data.years;
-      }
-      if (data.defaultRange) {
-        defaultRange = data.defaultRange;
-      }
-    }
+    const comparisonResult = await fetchComparisonData(
+      defaultRange.startYear,
+      defaultRange.startMonth,
+      defaultRange.endYear,
+      defaultRange.endMonth,
+    );
 
     return {
       years,
@@ -150,7 +152,6 @@ export async function getInitialComparisonData() {
     };
   }
 }
-
 export async function fetchComparisonData(
   startYear,
   startMonth,
@@ -195,7 +196,6 @@ export async function fetchComparisonData(
     return normalizeReportResponse(data, generatedMonths);
   } catch (error) {
     console.error("API Fetch Error:", error.message);
-
     throw error;
   }
 }
