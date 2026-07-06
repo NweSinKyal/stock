@@ -94,7 +94,14 @@ export async function getRawStockReportRepo(monthId) {
       COALESCE(w.used_qty_2nd_week, 0) AS used_qty_2nd_week,
       COALESCE(w.used_qty_3rd_week, 0) AS used_qty_3rd_week,
       COALESCE(w.used_qty_4th_week, 0) AS used_qty_4th_week,
-      COALESCE(w.used_qty_5th_week, 0) AS used_qty_5th_week
+      COALESCE(w.used_qty_5th_week, 0) AS used_qty_5th_week,
+      
+      w.checked_week_1 AS checked_week_1,
+      w.checked_week_2 AS checked_week_2,
+      w.checked_week_3 AS checked_week_3,
+      w.checked_week_4 AS checked_week_4,
+      w.checked_week_5 AS checked_week_5
+
       
     FROM monthly_stock_data m
     LEFT JOIN category c ON m.category_id = c.id AND c.deleted_at IS NULL

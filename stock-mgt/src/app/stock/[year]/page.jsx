@@ -3,10 +3,24 @@
 import React, { useState, useEffect } from "react";
 import { Calendar, ChevronRight, ArrowLeft, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { useParams, useRouter, notFound } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { getMonths } from "@/lib/api";
 import { setStockNavSource } from "@/lib/stock-nav";
-import { monthNames } from "@/lib/constant";
+
+const monthNames = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
 
 export default function YearMonthsPage() {
   const params = useParams();
@@ -16,7 +30,6 @@ export default function YearMonthsPage() {
   const [months, setMonths] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [shouldTrigger404, setShouldTrigger404] = useState(false);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/immutability
@@ -28,11 +41,6 @@ export default function YearMonthsPage() {
     try {
       setLoading(true);
       setError("");
-      const parsedYear = parseInt(year);
-      if (isNaN(parsedYear)) {
-        setShouldTrigger404(true);
-        return;
-      }
       const data = await getMonths();
       const yearMonths = data
         .filter((m) => m.year === parseInt(year))
@@ -42,20 +50,12 @@ export default function YearMonthsPage() {
           month: m.month,
         }))
         .sort((a, b) => a.month - b.month);
-      if (yearMonths.length === 0) {
-        setShouldTrigger404(true);
-        return;
-      }
       setMonths(yearMonths);
     } catch (err) {
       setError(err.message || "Failed to load months");
     } finally {
       setLoading(false);
     }
-  }
-
-  if (shouldTrigger404) {
-    notFound();
   }
 
   if (loading) {

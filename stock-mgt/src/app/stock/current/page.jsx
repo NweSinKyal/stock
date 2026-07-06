@@ -7,7 +7,21 @@ import { toast } from "sonner";
 import { getMonths, createMonth } from "@/lib/api";
 import { setStockNavSource } from "@/lib/stock-nav";
 import CreateMonthModal from "@/components/stocks/CreateMonthModal";
-import { monthNames } from "@/lib/constant";
+
+const monthNames = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
 
 export default function CurrentStockPage() {
   const router = useRouter();
