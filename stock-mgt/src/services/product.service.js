@@ -146,7 +146,7 @@ export class ProductService {
     return await productRepository.saveStockAndPurchasesTransaction({
       stockData: stockDataToSave,
       purchases: processedPurchases,
-      currentUser: this.currentUser.userId,
+      currentUser: this.currentUser?.userId,
       isEditMode: false,
     });
   }
@@ -200,7 +200,7 @@ export class ProductService {
     const result = await productRepository.saveStockAndPurchasesTransaction({
       stockData: stockDataToSave,
       purchases: processedPurchases,
-      currentUser: this.currentUser.userId,
+      currentUser: this.currentUser?.userId,
       isEditMode: true,
     });
 
@@ -251,7 +251,7 @@ export class ProductService {
         currentStock.id,
         newOpeningQty,
         newCurrentClosing,
-        this.currentUser.userId,
+        this.currentUser?.userId,
       );
     }
   }
@@ -275,6 +275,8 @@ export class ProductService {
         409,
         "purchase_date",
       );
+    } else {
+      return true;
     }
   }
   getDiscountAndUnitPrice(purchases) {

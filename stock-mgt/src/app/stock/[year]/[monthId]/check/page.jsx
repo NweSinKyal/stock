@@ -96,7 +96,6 @@ function StockCheckContent() {
 
       toast.success("Stock checked successfully!");
       const result = await getWeeklyStockCheck(monthId);
-      console.log(result);
       setCategories(result.data);
       setIsModalOpen(false);
     } catch (error) {

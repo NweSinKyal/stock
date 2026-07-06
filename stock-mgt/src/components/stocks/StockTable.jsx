@@ -339,7 +339,7 @@ export default function StockTable({
                                   )
                                 }
                                 disabled={!canEdit}
-                                className="p-1 text-blue-600 hover:text-blue-800 disabled:opacity-40"
+                                className="p-1 text-blue-600 cursor-pointer hover:text-blue-800 disabled:opacity-40"
                               >
                                 <Pencil className="w-3.5 h-3.5" />
                               </button>

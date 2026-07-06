@@ -4,27 +4,13 @@ import React, { useState, useMemo, useEffect } from "react";
 import { toast } from "sonner";
 import { Plus, Trash2, Save, Loader2, AlertCircle, X } from "lucide-react";
 import { addProduct, getCategories } from "@/lib/api";
+import { buildCategoryTree } from "@/lib/buildCategoryTree";
 
 const now = new Date();
 const currentYear = now.getFullYear();
 const currentMonth = String(now.getMonth() + 1).padStart(2, "0");
 const currentDay = String(now.getDate()).padStart(2, "0");
 const todayDateStr = `${currentYear}-${currentMonth}-${currentDay}`;
-
-const buildCategoryTree = (flat) => {
-  const map = new Map();
-  const roots = [];
-  flat.forEach((item) => map.set(Number(item.id), { ...item, children: [] }));
-  flat.forEach((item) => {
-    const node = map.get(Number(item.id));
-    if (item.parent_id && map.has(Number(item.parent_id))) {
-      map.get(Number(item.parent_id)).children.push(node);
-    } else {
-      roots.push(node);
-    }
-  });
-  return roots;
-};
 
 export default function ProductFormModal({
   isOpen,
@@ -136,7 +122,7 @@ export default function ProductFormModal({
     } else {
       setPurchaseItems([
         {
-          id: `new-${Date.now()}`,
+          id: `new-${crypto.randomUUID()}`,
           purchase_qty: "",
           price: "",
           quantity_per_unit: "",
@@ -174,7 +160,7 @@ export default function ProductFormModal({
     setPurchaseItems([
       ...purchaseItems,
       {
-        id: `new-${Date.now()}-${purchaseItems.length}`,
+        id: `new-${crypto.randomUUID()}-${purchaseItems.length}`,
         purchase_qty: "",
         price: "",
         quantity_per_unit: "",
@@ -268,7 +254,7 @@ export default function ProductFormModal({
           p.discount_amount === "" ? 0 : parseFloat(p.discount_amount),
         quantity_per_unit:
           p.quantity_per_unit === "" ? null : parseInt(p.quantity_per_unit),
-        unit_price: p.unit_price === "" ? 0 : parseInt(p.unit_price),
+        unit_price: p.unit_price === "" ? 0 : parseFloat(p.unit_price),
       })),
     };
 
@@ -286,8 +272,6 @@ export default function ProductFormModal({
       if (onSuccess) onSuccess();
       onClose();
     } catch (err) {
-      console.log("Error details:", err);
-
       if (err.errors) {
         setErrors(err.errors);
         return false;
@@ -305,9 +289,15 @@ export default function ProductFormModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm overflow-y-auto">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150">
-        <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-white sticky top-0 z-10">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4   backdrop-blur-sm overflow-y-auto"
+      style={{
+        scrollbarWidth: "thin",
+        scrollbarColor: "#cbd5e1 transparent",
+      }}
+    >
+      <div className="bg-white/80 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150">
+        <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-white/80 sticky top-0 z-10">
           <h2 className="text-2xl font-bold text-gray-900">
             {initialData ? "Edit Product" : "Add Product"}
           </h2>
@@ -321,9 +311,9 @@ export default function ProductFormModal({
 
         <form
           onSubmit={handleSubmit}
-          className="flex-1 overflow-y-auto p-6 space-y-6 bg-gray-50/50"
+          className="flex-1 overflow-y-auto p-6 space-y-6 "
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4  p-4 rounded-xl border border-gray-100 shadow-sm">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1.5">
                 Category *
@@ -335,7 +325,7 @@ export default function ProductFormModal({
                   setParentCategoryId(e.target.value);
                   setSubCategoryId("");
                 }}
-                className={`w-full px-3 py-2 border disabled:cursor-not-allowed disabled:bg-gray-100 rounded-lg bg-white text-gray-800 focus:ring-2 focus:ring-blue-500 ${
+                className={`w-full px-3 cursor-pointer py-2 border disabled:cursor-not-allowed disabled:bg-gray-100 rounded-lg bg-white text-gray-800 focus:ring-2 focus:ring-blue-500 ${
                   errors.parent_category_id?._errors
                     ? "border-red-500 bg-red-50/20"
                     : "border-gray-300"
@@ -367,7 +357,7 @@ export default function ProductFormModal({
               <select
                 value={subCategoryId}
                 onChange={(e) => setSubCategoryId(e.target.value)}
-                className={`w-full px-3 py-2 border disabled:cursor-not-allowed disabled:bg-gray-100 rounded-lg bg-white text-gray-800 focus:ring-2 focus:ring-blue-500 ${
+                className={`w-full px-3 py-2 border cursor-pointer disabled:cursor-not-allowed disabled:bg-gray-100 rounded-lg bg-white text-gray-800 focus:ring-2 focus:ring-blue-500 ${
                   errors.monthly_stock_data?.category_id?._errors
                     ? "border-red-500 bg-red-50/20"
                     : "border-gray-300"
@@ -377,7 +367,7 @@ export default function ProductFormModal({
                 <option value="">
                   {isLoadingCategories
                     ? "loading sub category..."
-                    : "Select Sub Category"}{" "}
+                    : "Select Sub Category"}
                 </option>
                 {subCategories.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -387,7 +377,7 @@ export default function ProductFormModal({
               </select>
               {errors.monthly_stock_data?.category_id?._errors && (
                 <p className="text-xs text-red-500 mt-1 flex items-center gap-1 font-medium">
-                  <AlertCircle className="w-3 h-3" />{" "}
+                  <AlertCircle className="w-3 h-3" />
                   {errors.monthly_stock_data.category_id._errors[0]}
                 </p>
               )}
@@ -402,7 +392,7 @@ export default function ProductFormModal({
               type="button"
               onClick={handleAddPurchaseSection}
               disabled={purchaseItems.length >= 3}
-              className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium transition ${purchaseItems.length >= 3 ? "bg-gray-100 text-gray-400 cursor-not-allowed" : "bg-blue-50 text-blue-600 hover:bg-blue-100"}`}
+              className={`flex items-center cursor-pointer gap-1 px-3 py-1.5 rounded-lg text-sm font-medium transition ${purchaseItems.length >= 3 ? "bg-gray-100 text-gray-400 cursor-not-allowed" : "bg-blue-50 text-blue-600 hover:bg-blue-100"}`}
             >
               <Plus className="w-4 h-4" /> Add Purchase
             </button>
@@ -415,7 +405,7 @@ export default function ProductFormModal({
               return (
                 <div
                   key={item.id}
-                  className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm relative"
+                  className="bg-white/80 p-5 rounded-xl  relative"
                 >
                   <div className="flex justify-between items-center mb-4">
                     <span className="text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md">
@@ -431,7 +421,7 @@ export default function ProductFormModal({
                             purchaseItems.filter((x) => x.id !== item.id),
                           )
                         }
-                        className="text-red-500 hover:text-red-700 p-1 flex items-center gap-1 text-xs font-medium transition"
+                        className="text-red-500 cursor-pointer hover:text-red-700 p-1 flex items-center gap-1 text-xs font-medium transition"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -592,11 +582,11 @@ export default function ProductFormModal({
           </div>
         </form>
 
-        <div className="px-6 py-4 border-t border-gray-100 flex gap-3 bg-white justify-end">
+        <div className="px-6 py-4 border-t border-gray-100 flex gap-3 bg-white/80 justify-end">
           <button
             type="button"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 cursor-pointer"
+            className="px-6 py-2 border border-gray-400 text-gray-700 font-medium rounded-lg hover:bg-gray-50 cursor-pointer"
           >
             Cancel
           </button>

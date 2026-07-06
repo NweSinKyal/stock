@@ -200,7 +200,6 @@ export const productRepository = {
     currentUser,
     isEditMode,
   }) {
-    console.log("current user", currentUser);
     let connection;
     try {
       connection = await pool.getConnection();
@@ -238,13 +237,11 @@ export const productRepository = {
         if (activeInputIds.length > 0) {
           // If the user kept some items, delete anything NOT in that list
           const placeholders = activeInputIds.map(() => "?").join(",");
-          console.log("Placeholder to delete", placeholders);
           const deleteRemovedQuery = `
             UPDATE purchases 
             SET deleted_at = NOW() AND updated_by=?
             WHERE monthly_stock_id = ? AND id NOT IN (${placeholders})
           `;
-          console.log("Delete query", deleteRemovedQuery);
           await connection.execute(deleteRemovedQuery, [
             currentUser,
             stockId,
