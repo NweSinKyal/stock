@@ -303,7 +303,7 @@ export default function ProductFormModal({
           </h2>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 text-xl font-semibold"
+            className="cursor-pointer text-gray-400 hover:text-gray-600 text-xl font-semibold"
           >
             <X className="w-4 h-4" />
           </button>

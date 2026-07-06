@@ -52,8 +52,7 @@ export async function upsertWeeklyStockCheckService(data) {
     "SELECT month,year FROM month WHERE id = ?",
     [data.month_id],
   );
-
-  console.log("Upserting for month_id:", data.month_id);
+ 
   if (monthInfo.length === 0) {
     console.error("Month ID not found in DB:", data.month_id);
     throw new Error("Invalid Month ID");
@@ -80,8 +79,10 @@ export async function upsertWeeklyStockCheckService(data) {
     Number(data.used_qty_5th_week || 0);
  
   const summary = await getAvailableStockRepo(data.month_id, data.category_id);
+  ("summary.opening_qty",summary.opening_qty) 
   const availableStock =
     Number(summary.opening_qty) + Number(summary.total_purchased);
+    console.log("total purcahse",summary.total_purchased)
   const closingQty = availableStock - totalUsed;
  
   if (totalUsed > availableStock) {
@@ -106,13 +107,13 @@ export async function upsertWeeklyStockCheckService(data) {
     const nextMonthId = nextMonthInfo[0].id;
 
     const nextMonthStock = await executeQuery(
-      "SELECT id,closing_qty,opening_qty FROM monthly_stock_data WHERE month_id = ? AND category_id = ?",
+      "SELECT id,closing_qty,opening_qty FROM monthly_stock_data WHERE month_id = ? AND category_id = ? and deleted_at is NULL",
       [nextMonthId, data.category_id],
     );
     if (nextMonthStock.length > 0) {
       const differ =
         nextMonthStock[0].opening_qty - nextMonthStock[0].closing_qty;
-      forSAME = closingQty - differ;
+      forSAME = closingQty - differ;  
       await executeQuery(
         "UPDATE monthly_stock_data SET opening_qty = ? , closing_qty=? WHERE month_id = ? and category_id=?",
         [closingQty, forSAME, nextMonthId, data.category_id],

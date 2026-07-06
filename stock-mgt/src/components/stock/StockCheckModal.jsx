@@ -18,6 +18,7 @@ export default function StockModal({
 
   useEffect(() => {
     if (isOpen && selectedItem) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setFormData({
         ...selectedItem,
         checked_week_1: selectedItem.checked_week_1 ?? 0,
@@ -106,7 +107,7 @@ export default function StockModal({
 
         <div className="flex flex-col gap-4 mt-8">
           {weeks.map((week) => (
-            <div key={week.key} className="flex flex-col gap-1 border-b pb-3">
+            <div key={week.key} className="flex flex-col gap-1  pb-3">
               <label className="text-sm font-semibold text-gray-600">
                 Used Qty {week.label}
               </label>

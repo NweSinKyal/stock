@@ -77,7 +77,7 @@ export async function upsertWeeklyStockCheckRepo(data) {
 
 // opening + purchase qty
 export async function getAvailableStockRepo(monthId,categoryId){
-  const query = `SELECT msd.id AS monthly_stock_id,MAX(msd.opening_qty) AS opening_qty,COALESCE(SUM(p.quantity),0) AS total_purchased FROM monthly_stock_data msd LEFT JOIN purchases p ON msd.id = p.monthly_stock_id WHERE msd.month_id = ? AND msd.category_id = ? GROUP BY msd.id,msd.opening_qty`;
+  const query = `SELECT msd.id AS monthly_stock_id,MAX(msd.opening_qty) AS opening_qty,COALESCE(SUM(p.quantity),0) AS total_purchased FROM monthly_stock_data msd LEFT JOIN purchases p ON msd.id = p.monthly_stock_id WHERE msd.month_id = ? AND msd.category_id = ? AND p.deleted_at is NULL GROUP BY msd.id,msd.opening_qty`;
   const result = await executeQuery(query, [monthId,categoryId]);
   return result[0] || {monthly_stock_id:null,opening_qty:0,total_purchased:0}
 }

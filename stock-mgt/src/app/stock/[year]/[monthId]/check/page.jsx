@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import { getWeeklyStockCheck, upsertWeeklyStockCheck } from "@/lib/api";
-import { Pencil, ArrowLeft, RotateCcw } from "lucide-react";
+import { Pencil, ArrowLeft, RotateCcw, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useParams } from "next/navigation";
 import StockCheckModal from "@/components/stock/StockCheckModal";
@@ -39,8 +39,6 @@ export default function StockCheckPage() {
     try {
       setLoading(true);
       const result = await getWeeklyStockCheck(monthId);
-      console.log("result", result);
-      console.log("monthNames[result.month - 1]", monthNames[result.month - 1]);
       setCategories(result.data);
       setCanEdit(result.isEditable);
       setMonthTitle(`${monthNames[result.month - 1]}_${result.year}`);
@@ -58,11 +56,16 @@ export default function StockCheckPage() {
   }, [monthId]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchData();
   }, [fetchData]);
 
   if (loading) {
-    return <div className="p-8 text-center">Loading Stock Data...</div>;
+    return (
+      <div className="p-8 flex items-center justify-center min-h-screen">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+      </div>
+    );
   }
 
   if (error) {

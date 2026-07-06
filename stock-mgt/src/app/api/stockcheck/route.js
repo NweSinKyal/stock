@@ -6,8 +6,7 @@ import { weeklyCheckFormSchema } from "@/lib/validations/stockcheck";
 export async function GET(request){
     try{
         const {searchParams} = new URL(request.url);
-        const monthIdParam = searchParams.get("monthId");
-console.log("Fetching for monthId:", monthIdParam);
+        const monthIdParam = searchParams.get("monthId"); 
 
         const monthId = parseInt(monthIdParam, 10);
         if(!monthId || isNaN(monthId)){
