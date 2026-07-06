@@ -38,8 +38,7 @@ export async function getWeeklyStockCheckService(monthId) {
     } else {
       roots.push(map[category.id]);
     }
-  });
-console.log("MONTH",)
+  }); 
   return {
     isEditable,
     month: targetMonth,

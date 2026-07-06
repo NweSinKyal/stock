@@ -23,9 +23,8 @@ export default function StockTable({
   calculateTotalUsed,
   calculateClosingQty,
   router,
-  year,
-  monthId,
   loadData,
+  onEdit,
 }) {
   const [deleteStock, setDeleteStock] = useState({
     isOpen: false,
@@ -334,12 +333,13 @@ export default function StockTable({
                             <div className="flex items-center justify-center gap-1.5">
                               <button
                                 onClick={() =>
-                                  router.push(
-                                    `/stock/${year}/${monthId}/edit/${product.id}`,
+                                  onEdit(
+                                    product.monthlyStockId,
+                                    product.categoryId,
                                   )
                                 }
                                 disabled={!canEdit}
-                                className="p-1 text-blue-600 hover:text-blue-800 disabled:opacity-40"
+                                className="p-1 text-blue-600 cursor-pointer hover:text-blue-800 disabled:opacity-40"
                               >
                                 <Pencil className="w-3.5 h-3.5" />
                               </button>
@@ -349,7 +349,7 @@ export default function StockTable({
                                   openDeleteModal(product.id, product.itemName)
                                 }
                                 disabled={!isDeletable}
-                                className="p-1 text-red-600 hover:text-red-800 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+                                className="p-1 text-red-600 cursor-pointer hover:text-red-800 disabled:opacity-30 disabled:cursor-not-allowed"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
