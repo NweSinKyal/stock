@@ -9,8 +9,9 @@ import {
   BarChart3,
   Loader2,
 } from "lucide-react";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { getCategories, getAllPurchases } from "@/lib/api";
+import { buildCategoryTree } from "@/lib/buildCategoryTree";
 
 const MONTH_NAMES = [
   "Jan",
@@ -46,21 +47,11 @@ function calculateUnitPrice(quantity, quantityPerUnit, totalPrice) {
   return totalPrice / totalItems;
 }
 
-function buildCategoryTree(flat) {
-  const map = new Map();
-  const roots = [];
-  flat.forEach((item) => {
-    map.set(Number(item.id), { ...item, children: [] });
+function formatMMK(value) {
+  return value.toLocaleString(undefined, {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
   });
-  flat.forEach((item) => {
-    const node = map.get(Number(item.id));
-    if (item.parent_id && map.has(Number(item.parent_id))) {
-      map.get(Number(item.parent_id)).children.push(node);
-    } else {
-      roots.push(node);
-    }
-  });
-  return roots;
 }
 
 export default function PurchasesPage() {
@@ -138,43 +129,58 @@ export default function PurchasesPage() {
     return parent?.children || [];
   }, [categoryTree, selectedParentCategory]);
 
+  const getFilteredBase = useCallback(
+    (data) => {
+      let result = [...data];
+
+      if (selectedParentCategory) {
+        const parentNum = Number(selectedParentCategory);
+
+        const parent = categoryTree.find(
+          (c) => String(c.id) === selectedParentCategory,
+        );
+
+        const childIds = parent?.children?.map((c) => c.id) || [];
+
+        result = result.filter((p) => {
+          if (p.category_id === parentNum) return true;
+
+          // Keep purchases that don't belong to any subcategory
+          if (!allSubCategoryIds.has(p.category_id)) return true;
+
+          // Otherwise only keep children of selected parent
+          return childIds.includes(p.category_id);
+        });
+      }
+
+      if (selectedCategory) {
+        result = result.filter(
+          (p) => p.category_id === Number(selectedCategory),
+        );
+      }
+
+      return result;
+    },
+    [selectedParentCategory, selectedCategory, categoryTree, allSubCategoryIds],
+  );
+
   const flatPurchases = useMemo(() => {
-    let result = [...purchases];
-    if (selectedParentCategory) {
-      const parentNum = Number(selectedParentCategory);
-      const parent = categoryTree.find(
-        (c) => String(c.id) === selectedParentCategory,
-      );
-      const childIds = parent?.children?.map((c) => c.id) || [];
-      result = result.filter((p) => {
-        if (p.category_id === parentNum) return true;
-        if (!allSubCategoryIds.has(p.category_id)) return true;
-        return childIds.includes(p.category_id);
-      });
-    }
-    if (selectedCategory) {
-      result = result.filter((p) => p.category_id === Number(selectedCategory));
-    }
     const currentMonthKey = getMonthKey(
       new Date().getFullYear(),
       new Date().getMonth() + 1,
     );
-    result = result.filter((p) => {
-      const { year, month } = parseDate(p.purchase_date);
-      return getMonthKey(year, month) === currentMonthKey;
-    });
-    return result.sort(
-      (a, b) =>
-        new Date(b.purchase_date).getTime() -
-        new Date(a.purchase_date).getTime(),
-    );
-  }, [
-    purchases,
-    selectedParentCategory,
-    selectedCategory,
-    categoryTree,
-    allSubCategoryIds,
-  ]);
+
+    return getFilteredBase(purchases)
+      .filter((p) => {
+        const { year, month } = parseDate(p.purchase_date);
+        return getMonthKey(year, month) === currentMonthKey;
+      })
+      .sort(
+        (a, b) =>
+          new Date(b.purchase_date).getTime() -
+          new Date(a.purchase_date).getTime(),
+      );
+  }, [purchases, getFilteredBase]);
 
   const availableMonths = useMemo(() => {
     const now = new Date();
@@ -197,6 +203,8 @@ export default function PurchasesPage() {
     new Date().getMonth() + 1,
   );
 
+  const isInvalidCompare = selectedCompareMonth === currentMonthKey;
+
   const comparisonMonths = useMemo(() => {
     const months = [];
     const current = availableMonths.find((m) => m.key === currentMonthKey);
@@ -208,48 +216,38 @@ export default function PurchasesPage() {
     return months;
   }, [selectedCompareMonth, availableMonths]);
 
-  const isComparisonMode = comparisonMonths.length >= 2;
+  const isComparisonMode =
+    selectedCompareMonth && selectedCompareMonth !== currentMonthKey;
 
   const comparisonData = useMemo(() => {
     if (!isComparisonMode) return null;
 
     const monthKeys = comparisonMonths.map((m) => m.key);
 
-    let base = purchases;
-    if (selectedParentCategory) {
-      const parentNum = Number(selectedParentCategory);
-      const parent = categoryTree.find(
-        (c) => String(c.id) === selectedParentCategory,
-      );
-      const childIds = parent?.children?.map((c) => c.id) || [];
-      base = base.filter((p) => {
-        if (p.category_id === parentNum) return true;
-        if (!allSubCategoryIds.has(p.category_id)) return true;
-        return childIds.includes(p.category_id);
-      });
-    }
-    if (selectedCategory) {
-      base = base.filter((p) => p.category_id === Number(selectedCategory));
-    }
+    const base = getFilteredBase(purchases);
 
     const grouped = {};
+
     base.forEach((p) => {
       const { year, month } = parseDate(p.purchase_date);
       const key = getMonthKey(year, month);
+
       if (monthKeys.includes(key)) {
         const catKey = p.categoryName || String(p.category_id);
+
         if (!grouped[catKey]) grouped[catKey] = [];
+
         grouped[catKey].push(p);
       }
     });
 
     const rows = Object.entries(grouped).map(([catKey, items]) => {
       const months = comparisonMonths.map((m) => {
-        const mk = m.key;
         const monthItems = items.filter((i) => {
           const { year, month } = parseDate(i.purchase_date);
-          return getMonthKey(year, month) === mk;
+          return getMonthKey(year, month) === m.key;
         });
+
         return {
           label: m.label,
           quantity: monthItems.reduce((s, i) => s + i.quantity, 0),
@@ -277,19 +275,15 @@ export default function PurchasesPage() {
           total_price: monthItems.reduce((s, i) => s + i.discount_price, 0),
         };
       });
-      return { categoryName: catKey, months };
+
+      return {
+        categoryName: catKey,
+        months,
+      };
     });
 
     return rows.sort((a, b) => a.categoryName.localeCompare(b.categoryName));
-  }, [
-    isComparisonMode,
-    comparisonMonths,
-    purchases,
-    selectedCategory,
-    selectedParentCategory,
-    categoryTree,
-    allSubCategoryIds,
-  ]);
+  }, [isComparisonMode, comparisonMonths, purchases, getFilteredBase]);
 
   const stats = useMemo(() => {
     let visiblePurchases = flatPurchases;
@@ -297,38 +291,24 @@ export default function PurchasesPage() {
     if (isComparisonMode) {
       const monthKeys = comparisonMonths.map((m) => m.key);
 
-      let base = purchases;
-      if (selectedParentCategory) {
-        const parentNum = Number(selectedParentCategory);
-        const parent = categoryTree.find(
-          (c) => String(c.id) === selectedParentCategory,
-        );
-        const childIds = parent?.children?.map((c) => c.id) || [];
-        base = base.filter((p) => {
-          if (p.category_id === parentNum) return true;
-          if (!allSubCategoryIds.has(p.category_id)) return true;
-          return childIds.includes(p.category_id);
-        });
-      }
-      if (selectedCategory) {
-        base = base.filter((p) => p.category_id === Number(selectedCategory));
-      }
-
-      visiblePurchases = base.filter((p) => {
+      visiblePurchases = getFilteredBase(purchases).filter((p) => {
         const { year, month } = parseDate(p.purchase_date);
         return monthKeys.includes(getMonthKey(year, month));
       });
     }
 
     const totalPurchases = visiblePurchases.length;
+
     const totalValue = visiblePurchases.reduce(
       (sum, p) => sum + p.discount_price,
       0,
     );
+
     const totalQuantity = visiblePurchases.reduce(
       (sum, p) => sum + p.quantity,
       0,
     );
+
     const avgPrice =
       visiblePurchases.length > 0
         ? visiblePurchases.reduce(
@@ -342,16 +322,19 @@ export default function PurchasesPage() {
             0,
           ) / visiblePurchases.length
         : 0;
-    return { totalPurchases, totalValue, totalQuantity, avgPrice };
+
+    return {
+      totalPurchases,
+      totalValue,
+      totalQuantity,
+      avgPrice,
+    };
   }, [
     purchases,
     flatPurchases,
     isComparisonMode,
     comparisonMonths,
-    selectedCategory,
-    selectedParentCategory,
-    categoryTree,
-    allSubCategoryIds,
+    getFilteredBase,
   ]);
 
   if (loading) {
@@ -365,6 +348,18 @@ export default function PurchasesPage() {
   return (
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6">
       <div className="max-w-7xl mx-auto">
+        {error && (
+          <div className="mb-4 p-4 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm flex items-center justify-between">
+            <span>{error}</span>
+
+            <button
+              onClick={() => setError("")}
+              className="text-red-600 hover:text-red-800 font-medium"
+            >
+              ✕
+            </button>
+          </div>
+        )}
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>
@@ -425,6 +420,12 @@ export default function PurchasesPage() {
           </div>
         </div>
 
+        {isInvalidCompare && (
+          <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 text-yellow-700 rounded-lg text-sm">
+            You selected the current month. Please choose a different month.
+          </div>
+        )}
+
         {/* Filters */}
         <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-200 mb-6">
           <div className="flex items-center gap-2 text-sm text-gray-600 mb-4">
@@ -444,7 +445,7 @@ export default function PurchasesPage() {
                   setSelectedParentCategory(e.target.value);
                   setSelectedCategory("");
                 }}
-                className="px-3 cursor-pointer py-2 text-sm text-gray-900 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white min-w-50"
+                className="px-3 cursor-pointer py-2 text-sm text-gray-900 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white min-w-[200px]"
               >
                 <option value="">All Categories</option>
                 {categoryTree.map((c) => (
@@ -463,7 +464,7 @@ export default function PurchasesPage() {
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="px-3 py-2 text-sm text-gray-900 cursor-pointer border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white min-w-50"
+                className="px-3 py-2 text-sm text-gray-900 cursor-pointer border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white min-w-[200px]"
                 disabled={!selectedParentCategory}
               >
                 <option value="">
@@ -488,7 +489,7 @@ export default function PurchasesPage() {
               <select
                 value={selectedCompareMonth}
                 onChange={(e) => setSelectedCompareMonth(e.target.value)}
-                className="px-3 cursor-pointer py-2 text-sm text-gray-900 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white min-w-50"
+                className="px-3 cursor-pointer py-2 text-sm text-gray-900 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white min-w-[200px]"
               >
                 <option value="">Select Month</option>
                 {availableMonths
@@ -556,7 +557,7 @@ export default function PurchasesPage() {
                   {comparisonData.map((row) =>
                     row.months.map((m) => (
                       <tr
-                        key={`${row.categoryName}|${m.label}`}
+                        key={`${row.category_id}|${m.label}`}
                         className="hover:bg-gray-50 transition-colors"
                       >
                         <td className="px-4 py-3 text-sm font-medium text-gray-800 border-r">
@@ -618,11 +619,11 @@ export default function PurchasesPage() {
                     </th>
 
                     <th className="px-4 sm:px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider whitespace-nowrap">
-                      UNIT PRICE
+                      ORIGINAL PRICE
                     </th>
 
                     <th className="px-4 sm:px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider whitespace-nowrap">
-                      TOTAL PRICE
+                      FINAL PRICE
                     </th>
 
                     <th className="px-4 sm:px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider whitespace-nowrap">
@@ -668,13 +669,11 @@ export default function PurchasesPage() {
                       </td>
 
                       <td className="px-4 sm:px-6 py-4 text-sm text-gray-700 text-right whitespace-nowrap">
-                        {Math.round(purchase.discount_price).toLocaleString()}{" "}
-                        MMK
+                        {formatMMK(purchase.discount_price)} MMK
                       </td>
 
                       <td className="px-4 sm:px-6 py-4 text-sm text-gray-700 text-right whitespace-nowrap">
-                        {Math.round(purchase.discount_amount).toLocaleString()}{" "}
-                        MMK
+                        {formatMMK(purchase.discount_amount)} MMK
                       </td>
                     </tr>
                   ))}
