@@ -38,7 +38,6 @@ export async function loginUser(data) {
     body: JSON.stringify(data),
   });
 }
-
 export async function changePassword(data) {
   return request("/api/auth/change-password", {
     method: "POST",
@@ -80,13 +79,13 @@ export async function createCategory(categoryData) {
   }
   return result;
 }
+
 export async function updateCategory(id, categoryData) {
   const res = await fetch(`/api/categories/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(categoryData),
   });
-
   const result = await res.json();
   if (!res.ok) {
     throw new Error(
@@ -95,11 +94,11 @@ export async function updateCategory(id, categoryData) {
   }
   return result;
 }
+
 export async function deleteCategory(id) {
   const res = await fetch(`/api/categories/${id}`, {
     method: "DELETE",
   });
-
   const result = await res.json();
   if (!res.ok) {
     throw new Error(
@@ -109,6 +108,7 @@ export async function deleteCategory(id) {
 
   return result;
 }
+
 export const mapCategoryFromAPI = (item) => ({
   id: item.id,
   name: item.name,
@@ -116,6 +116,7 @@ export const mapCategoryFromAPI = (item) => ({
   remark: item.remark,
   minQuantity: item.minimum_threshold,
 });
+
 export async function getUsers() {
   return request("/api/users");
 }
