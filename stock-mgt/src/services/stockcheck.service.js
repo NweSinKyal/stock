@@ -82,7 +82,6 @@ export async function upsertWeeklyStockCheckService(data) {
   ("summary.opening_qty",summary.opening_qty) 
   const availableStock =
     Number(summary.opening_qty) + Number(summary.total_purchased);
-    console.log("total purcahse",summary.total_purchased)
   const closingQty = availableStock - totalUsed;
  
   if (totalUsed > availableStock) {
@@ -91,9 +90,8 @@ export async function upsertWeeklyStockCheckService(data) {
     );
   }
  
-  const result = await upsertWeeklyStockCheckRepo(data);
- 
-  await updateClosingQty(summary.monthly_stock_id, closingQty);
+  const result = await upsertWeeklyStockCheckRepo(data); 
+  await updateClosingQty(summary.month_id,summary.category_id, closingQty);
  
   const nextMonthInfo = await executeQuery(
     `SELECT id FROM month
@@ -115,7 +113,7 @@ export async function upsertWeeklyStockCheckService(data) {
         nextMonthStock[0].opening_qty - nextMonthStock[0].closing_qty;
       forSAME = closingQty - differ;  
       await executeQuery(
-        "UPDATE monthly_stock_data SET opening_qty = ? , closing_qty=? WHERE month_id = ? and category_id=?",
+        "UPDATE monthly_stock_data SET opening_qty = ? , closing_qty=? WHERE month_id = ? and category_id=? and deleted_at is NULL",
         [closingQty, forSAME, nextMonthId, data.category_id],
       );
     }
