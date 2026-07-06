@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { useParams } from "next/navigation";
 import StockCheckModal from "@/components/stock/StockCheckModal";
 import { useRouter } from "next/navigation";
+import { monthNames } from "@/lib/constant";
 
 function StockCheckContent() {
   const router = useRouter();
@@ -29,20 +30,7 @@ function StockCheckContent() {
   const toggleCategory = (id) => {
     setOpenCategories((prev) => ({ ...prev, [id]: !prev[id] }));
   };
-  const monthNames = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-  ];
+
   const [canEdit, setCanEdit] = useState(false);
   const [monthTitle, setMonthTitle] = useState("");
 
