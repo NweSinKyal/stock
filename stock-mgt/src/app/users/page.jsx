@@ -25,8 +25,8 @@ export default function UserListPage() {
   const [loading, setLoading] = useState(true);
   const { authUser, isLoading } = useAuth();
   const currentUserId = authUser?.id;
-  const fetchUsers = async (query = "") => {
-    setLoading(true);
+  const fetchUsers = async (query = "", showLoading = true) => {
+    setLoading(showLoading);
     try {
       const data = await getUsers();
       setUsers(data);
@@ -44,14 +44,11 @@ export default function UserListPage() {
   }, [isLoading, authUser]);
 
   const handleSearch = async () => {
-    //setLoading(true);
     try {
       const data = await searchUsers(searchQuery);
       setUsers(data);
     } catch (err) {
       setError(err.message);
-    } finally {
-      //setLoading(false);
     }
   };
 
@@ -75,7 +72,13 @@ export default function UserListPage() {
       </div>
     );
   }
-
+  if (loading) {
+    return (
+      <div className="p-8 flex items-center justify-center min-h-screen">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+      </div>
+    );
+  }
   return (
     <div className="relative min-h-screen bg-linear-to-br bg-slate-200 p-4 md:p-8 selection:bg-blue-500/10">
       <div className="mx-auto max-w-8xl">
@@ -103,7 +106,7 @@ export default function UserListPage() {
                   const value = e.target.value;
                   setSearchQuery(value);
                   if (value === "") {
-                    fetchUsers();
+                    fetchUsers("", false);
                   }
                 }}
                 onKeyDown={(e) => {
@@ -125,9 +128,8 @@ export default function UserListPage() {
         </div>
         <div className="bg-white/70 backdrop-blur-md rounded-2xl overflow-hidden">
           {loading ? (
-            <div className="flex flex-col items-center justify-center p-20 text-slate-500">
-              <Loader2 className="w-8 h-8 animate-spin mb-2" />
-              <p>Searching...</p>
+            <div className="p-8 flex items-center justify-center min-h-screen">
+              <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
             </div>
           ) : (
             <UserList

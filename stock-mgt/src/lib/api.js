@@ -28,10 +28,10 @@ async function request(url, options = {}) {
     const data = await res.json().catch(() => ({}));
     throw new Error(data.error || data.message || JSON.stringify(data));
   }
- 
+
   return res.json();
 }
- 
+
 export async function loginUser(data) {
   return request("/api/auth/login", {
     method: "POST",
@@ -44,7 +44,7 @@ export async function changePassword(data) {
     body: JSON.stringify(data),
   });
 }
- 
+
 export async function logoutUser() {
   return { success: true };
 }
@@ -58,11 +58,11 @@ async function handleResponse(response) {
 }
 
 export async function getCategories() {
-  const res = await fetch("/api/categories", {
+  const res = await request("/api/categories", {
     method: "GET",
-    headers: { "Cache-Control": "no-cache" },
+    // headers: { "Cache-Control": "no-cache" },
   });
-  return handleResponse(res);
+  return res;
 }
 
 export async function createCategory(categoryData) {
@@ -178,18 +178,18 @@ export async function getWeeklyStockCheck(monthId) {
 }
 
 // stockcheck
-export async function upsertWeeklyStockCheck(payload) { 
- const res = await fetch('/api/stockcheck', {
-    method: 'PUT',
+export async function upsertWeeklyStockCheck(payload) {
+  const res = await fetch("/api/stockcheck", {
+    method: "PUT",
     body: JSON.stringify(payload),
-    headers: { 'Content-Type': 'application/json' },
+    headers: { "Content-Type": "application/json" },
   });
 
   const data = await res.json();
-  
+
   if (!res.ok) {
     throw new Error(data.error || JSON.stringify(data.errors));
-  } 
+  }
   return data;
 }
 
@@ -197,30 +197,34 @@ export async function getAllPurchases() {
   return request("/api/purchases");
 }
 
-
-export async function getStockComparisonReport(startYear, startMonth, endYear, endMonth) {
+export async function getStockComparisonReport(
+  startYear,
+  startMonth,
+  endYear,
+  endMonth,
+) {
   try {
-    
     const res = await fetch(
       `/api/compare-stock?startYear=${startYear}&startMonth=${startMonth}&endYear=${endYear}&endMonth=${endMonth}`,
-      { method: "GET", headers: { "Cache-Control": "no-cache" } }
+      { method: "GET", headers: { "Cache-Control": "no-cache" } },
     );
-    
-    
+
     if (!res.ok) {
-      console.warn(`[Bypass 404] Handled status: ${res.status}. Rendering table wireframe.`);
+      console.warn(
+        `[Bypass 404] Handled status: ${res.status}. Rendering table wireframe.`,
+      );
       return {
         success: true,
         years: [startYear],
         selectedMonths: [
           { monthName: "Start Month", year: startYear },
-          { monthName: "End Month", year: endYear }
+          { monthName: "End Month", year: endYear },
         ],
         groupedData: {},
-        comparisonData: []
+        comparisonData: [],
       };
     }
-    
+
     return await res.json();
   } catch (error) {
     console.error("⚠️ Guarded fetch failure:", error.message);
@@ -229,7 +233,7 @@ export async function getStockComparisonReport(startYear, startMonth, endYear, e
       years: [startYear],
       selectedMonths: [],
       groupedData: {},
-      comparisonData: []
+      comparisonData: [],
     };
   }
 }
