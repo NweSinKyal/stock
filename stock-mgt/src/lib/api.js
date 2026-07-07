@@ -172,6 +172,26 @@ export async function getMonthlyStockProducts(monthId) {
 
   return [];
 }
+// stockcheck
+export async function getWeeklyStockCheck(monthId) {
+  return request(`/api/stockcheck?monthId=${monthId}`);
+}
+
+// stockcheck
+export async function upsertWeeklyStockCheck(payload) { 
+ const res = await fetch('/api/stockcheck', {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+    headers: { 'Content-Type': 'application/json' },
+  });
+
+  const data = await res.json();
+  
+  if (!res.ok) {
+    throw new Error(data.error || JSON.stringify(data.errors));
+  } 
+  return data;
+}
 
 export async function getAllPurchases() {
   return request("/api/purchases");
@@ -229,19 +249,6 @@ export async function deleteItem(targetId) {
   }
 
   return result;
-}
-
-// stockcheck
-export async function getWeeklyStockCheck(monthId) {
-  return request(`/api/stockcheck?monthId=${monthId}`);
-}
-
-// stockcheck
-export async function upsertWeeklyStockCheck(data) {
-  return request("/api/stockcheck", {
-    method: "PUT",
-    body: JSON.stringify(data),
-  });
 }
 
 // add products

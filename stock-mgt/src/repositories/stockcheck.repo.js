@@ -1,14 +1,46 @@
 import { executeQuery } from "@/lib/db";
 
 // weeklystockcheck
-export async function getWeeklyStockCheckRepo(monthId){
-  const query = `SELECT c.*, w.id AS stock_id, 
-         w.used_qty_1st_week, w.used_qty_2nd_week, w.used_qty_3rd_week, w.used_qty_4th_week, w.used_qty_5th_week,
-         w.checked_week_1, w.checked_week_2, w.checked_week_3, w.checked_week_4, w.checked_week_5 
-  FROM category c 
-  LEFT JOIN weekly_stock_check w ON c.id = w.category_id AND w.month_id = ? 
-  WHERE c.deleted_at IS NULL`;
-  return await executeQuery(query,[monthId]);
+export async function getWeeklyStockCheckRepo(monthId) {
+  const query = `
+    SELECT DISTINCT
+      c.*,
+      w.id AS stock_id,
+      w.used_qty_1st_week,
+      w.used_qty_2nd_week,
+      w.used_qty_3rd_week,
+      w.used_qty_4th_week,
+      w.used_qty_5th_week,
+      w.checked_week_1,
+      w.checked_week_2,
+      w.checked_week_3,
+      w.checked_week_4,
+      w.checked_week_5
+    FROM category c
+    LEFT JOIN category parent ON c.parent_id = parent.id
+   
+    LEFT JOIN weekly_stock_check w ON c.id = w.category_id
+      AND w.month_id = ?
+      AND w.deleted_at IS NULL
+ 
+    LEFT JOIN monthly_stock_data m ON c.id = m.category_id
+      AND m.month_id = ?
+      AND m.deleted_at IS NULL
+ 
+    LEFT JOIN category child ON c.id = child.parent_id AND child.deleted_at IS NULL
+    LEFT JOIN monthly_stock_data m2 ON child.id = m2.category_id
+      AND m2.month_id = ?
+      AND m2.deleted_at IS NULL
+ 
+    WHERE c.deleted_at IS NULL
+      AND (m.id IS NOT NULL OR m2.id IS NOT NULL)
+   ORDER BY 
+  COALESCE(c.parent_id, c.id), 
+  c.parent_id IS NOT NULL, 
+  c.name ASC
+  `;
+ 
+  return await executeQuery(query, [monthId, monthId, monthId]);
 }
 
 export async function upsertWeeklyStockCheckRepo(data) {
@@ -54,13 +86,13 @@ export async function upsertWeeklyStockCheckRepo(data) {
 
 // opening + purchase qty
 export async function getAvailableStockRepo(monthId,categoryId){
-  const query = `SELECT msd.id AS monthly_stock_id,msd.opening_qty,COALESCE(SUM(p.quantity),0) AS total_purchased FROM monthly_stock_data msd LEFT JOIN purchases p ON msd.id = p.monthly_stock_id AND p.category_id = ? WHERE msd.month_id = ? AND msd.category_id = ? GROUP BY msd.id,msd.opening_qty`;
-  const result = await executeQuery(query, [categoryId,monthId,categoryId]);
+  const query = `SELECT msd.id AS monthly_stock_id, msd.month_id, msd.category_id ,MAX(msd.opening_qty) AS opening_qty,COALESCE(SUM(p.quantity),0) AS total_purchased FROM monthly_stock_data msd LEFT JOIN purchases p ON msd.id = p.monthly_stock_id WHERE msd.month_id = ? AND msd.category_id = ? AND p.deleted_at is NULL GROUP BY msd.id,msd.opening_qty`;
+  const result = await executeQuery(query, [monthId,categoryId]);
   return result[0] || {monthly_stock_id:null,opening_qty:0,total_purchased:0}
 }
 
 // closing qty
-export async function updateClosingQty(monthlyStockId, closingQty) {
-  const query = `UPDATE monthly_stock_data SET closing_qty = ? WHERE id = ?`;
-  return await executeQuery(query, [closingQty, monthlyStockId]);
+export async function updateClosingQty(monthId,categoryId, closingQty) {
+  const query = `UPDATE monthly_stock_data SET closing_qty = ? WHERE month_id = ? and category_id=? and deleted_at is NULL`;
+  return await executeQuery(query, [closingQty, monthId,categoryId]);
 }
