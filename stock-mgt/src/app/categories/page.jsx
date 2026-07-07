@@ -23,7 +23,7 @@ import { formatZodErrors } from "@/lib/validations/validate";
 import { toast } from "sonner";
 export default function CategoryPage() {
   const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [expandedCategories, setExpandedCategories] = useState(new Set());
   const [parentNameInput, setParentNameInput] = useState("");
@@ -34,7 +34,7 @@ export default function CategoryPage() {
     remark: "",
     minQuantity: "",
   });
-  const { authUser, isLoading } = useAuth();
+  const { authUser } = useAuth();
   const [saving, setSaving] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -92,6 +92,7 @@ export default function CategoryPage() {
 
   const loadCategories = async () => {
     try {
+      setLoading(true);
       setError("");
       const response = await getCategories();
       const categories = response.data;
@@ -107,10 +108,10 @@ export default function CategoryPage() {
   };
 
   useEffect(() => {
-    if (!isLoading && authUser) {
+    if (authUser) {
       loadCategories();
     }
-  }, [isLoading, authUser]);
+  }, [authUser]);
 
   const getCategoryNameById = (id, cats = categories) => {
     for (const c of cats) {
@@ -471,7 +472,13 @@ export default function CategoryPage() {
       </div>
     );
   };
-
+  if (loading) {
+    return (
+      <div className="p-8 flex items-center justify-center min-h-screen">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+      </div>
+    );
+  }
   return (
     <>
       <div className="max-w-full min-h-screen px-4 lg:px-12 py-8 bg-linear-to-br bg-slate-200  md:p-8 selection:bg-blue-500/10 p-8 antialiased">
@@ -499,7 +506,7 @@ export default function CategoryPage() {
           </div>
         )}
         <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-          {categories.length === 0 ? (
+          {!loading && categories.length === 0 ? (
             <div className="p-12 text-center max-w-sm mx-auto">
               <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-400 mx-auto mb-4">
                 <Folder className="w-6 h-6" />
