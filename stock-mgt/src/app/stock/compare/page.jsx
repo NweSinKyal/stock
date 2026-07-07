@@ -264,7 +264,7 @@ export default function CompareStockPage() {
         <div className="mb-6">
           <button
             onClick={() => router.push("/stock")}
-            className="flex items-center gap-2 text-gray-600 hover:text-gray-800 mb-2 transition-colors"
+            className="flex items-center gap-2 text-gray-600 hover:text-gray-800 mb-2 transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-5 h-5" />
             <span>Back to Stock</span>
@@ -357,7 +357,7 @@ export default function CompareStockPage() {
               <button
                 onClick={handleCompare}
                 disabled={isLoading}
-                className="w-full lg:w-auto lg:min-w-[36px] px-6 py-2.5 bg-blue-600 text-white rounded-xl active:scale-[0.98] transition-all font-medium text-sm h-11 flex items-center justify-center disabled:bg-gray-400 disabled:text-gray-100 disabled:cursor-not-allowed"
+                className="w-full lg:w-auto lg:min-w-[36px] px-6 py-2.5 bg-blue-600 text-white rounded-xl active:scale-[0.98] transition-all font-medium text-sm h-11 flex items-center justify-center disabled:bg-gray-400 disabled:text-gray-100 cursor-pointer"
               >
                 {isLoading ? (
                   <div className="flex items-center justify-center gap-2">
