@@ -22,7 +22,8 @@ export default function LoginPage() {
     setIsLoading(true);
     try {
       await loginUser({ email, password });
-      router.push("/stock");
+      sessionStorage.setItem("show_login_toast", "true");
+      router.push("/stock/current");
       router.refresh();
       setFieldErrors({});
       setGeneralError("");

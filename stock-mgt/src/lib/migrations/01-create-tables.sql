@@ -10,23 +10,23 @@ CREATE TABLE IF NOT EXISTS users (
    last_login TIMESTAMP NULL,
    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
    updated_at TIMESTAMP NULL ON UPDATE CURRENT_TIMESTAMP,
-   is_deleted BIGINT DEFAULT 0, 
+   is_deleted BIGINT DEFAULT 0,
    UNIQUE KEY email_is_deleted_unique (email, is_deleted));
  
  
-CREATE TABLE IF NOT EXISTS category (     
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,   
-    name VARCHAR(255) NOT NULL,     
-    minimum_threshold INT DEFAULT 0,     
-    remark TEXT DEFAULT NULL,     
+CREATE TABLE IF NOT EXISTS category (    
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,  
+    name VARCHAR(255) NOT NULL,    
+    minimum_threshold INT DEFAULT 0,    
+    remark TEXT DEFAULT NULL,    
     parent_id BIGINT NULL,          
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,     
-    updated_at TIMESTAMP NULL ON UPDATE CURRENT_TIMESTAMP,     
-    deleted_at TIMESTAMP NULL,     
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,    
+    updated_at TIMESTAMP NULL ON UPDATE CURRENT_TIMESTAMP,    
+    deleted_at TIMESTAMP NULL,    
     FOREIGN KEY (parent_id) REFERENCES category(id) ON DELETE SET NULL
 );
  
-CREATE UNIQUE INDEX unique_active_category_name 
+CREATE UNIQUE INDEX unique_active_category_name
 ON category (name, (CASE WHEN deleted_at IS NULL THEN 1 ELSE NULL END));
  
  
@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS month (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT unique_month_year UNIQUE (month, year)
 );
-
+ 
 CREATE TABLE IF NOT EXISTS monthly_stock_data (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     month_id BIGINT NOT NULL,
@@ -52,12 +52,12 @@ CREATE TABLE IF NOT EXISTS monthly_stock_data (
     FOREIGN KEY (month_id) REFERENCES month(id) ON DELETE RESTRICT,
     FOREIGN KEY (category_id) REFERENCES category(id) ON DELETE RESTRICT
 );
-
+ 
 -- Smart Index for monthly_stock_data
-CREATE UNIQUE INDEX unique_active_monthly_category 
+CREATE UNIQUE INDEX unique_active_monthly_category
 ON monthly_stock_data (month_id, category_id, (CASE WHEN deleted_at IS NULL THEN 1 ELSE NULL END));
-
-
+ 
+ 
 -- 2. Modified Table: Removed inner UNIQUE constraint
 CREATE TABLE IF NOT EXISTS weekly_stock_check (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -82,7 +82,7 @@ CREATE TABLE IF NOT EXISTS weekly_stock_check (
     FOREIGN KEY (category_id) REFERENCES category(id) ON DELETE RESTRICT
 );
  
-CREATE UNIQUE INDEX unique_active_weekly_category 
+CREATE UNIQUE INDEX unique_active_weekly_category
 ON weekly_stock_check (month_id, category_id, (CASE WHEN deleted_at IS NULL THEN 1 ELSE NULL END));
 CREATE TABLE IF NOT EXISTS purchases (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,

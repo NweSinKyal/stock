@@ -67,6 +67,15 @@ export default function CurrentStockPage() {
       });
   }, [router, currentYear, currentMonth]);
 
+  useEffect(() => {
+    const shouldShowToast = sessionStorage.getItem("show_login_toast");
+
+    if (shouldShowToast === "true") {
+      toast.success("Login Successful!");
+      sessionStorage.removeItem("show_login_toast");
+    }
+  }, []);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (monthExists) {
