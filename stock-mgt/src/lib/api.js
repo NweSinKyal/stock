@@ -58,11 +58,11 @@ async function handleResponse(response) {
 }
 
 export async function getCategories() {
-  const res = await fetch("/api/categories", {
+  const res = await request("/api/categories", {
     method: "GET",
-    headers: { "Cache-Control": "no-cache" },
+    // headers: { "Cache-Control": "no-cache" },
   });
-  return handleResponse(res);
+  return res;
 }
 
 export async function createCategory(categoryData) {

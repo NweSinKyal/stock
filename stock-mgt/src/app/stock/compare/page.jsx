@@ -109,7 +109,6 @@ export default function CompareStockPage() {
 
         setComparisonData(data?.comparisonData || []);
         setSelectedMonths(data?.selectedMonths || []);
-        
 
         if (data?.comparisonData && data.comparisonData.length > 0) {
           const allCategories = new Set(
@@ -147,7 +146,6 @@ export default function CompareStockPage() {
     }
 
     setIsLoading(true);
-   
 
     try {
       const data = await getStockComparisonReport(
