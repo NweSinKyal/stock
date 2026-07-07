@@ -1,9 +1,6 @@
-import { monthNames } from "@/lib/constant";
+import { compareStockRepo } from "@/repositories/compare-stock.repo";
 
-export const MONTHS = monthNames.map((name, index) => ({
-  id: index + 1,
-  name: name,
-}));
+import { monthNames } from "@/lib/constant";
 
 export function generateSelectedMonthsRange(
   startYear,
@@ -11,6 +8,7 @@ export function generateSelectedMonthsRange(
   endYear,
   endMonth,
 ) {
+  if (!startYear || !startMonth || !endYear || !endMonth) return [];
   const monthsRange = [];
   const start = new Date(parseInt(startYear), parseInt(startMonth) - 1, 1);
   const end = new Date(parseInt(endYear), parseInt(endMonth) - 1, 1);
@@ -19,11 +17,12 @@ export function generateSelectedMonthsRange(
   while (current <= end) {
     const monthId = current.getMonth() + 1;
     const yearStr = String(current.getFullYear());
-    const monthObj = MONTHS.find((m) => m.id === monthId);
+    // FIXED: Use the index from your imported array
+    const nameStr = monthNames[current.getMonth()] || "";
 
     monthsRange.push({
       monthNumber: String(monthId).padStart(2, "0"),
-      monthName: monthObj ? monthObj.name : "",
+      monthName: nameStr,
       year: yearStr,
     });
 
@@ -32,190 +31,187 @@ export function generateSelectedMonthsRange(
   return monthsRange;
 }
 
-export function normalizeReportResponse(response, generatedMonths = []) {
-  let comparisonData = [];
-  let allCategories = new Set();
-
-  if (response?.comparisonData && Array.isArray(response.comparisonData)) {
-    comparisonData = response.comparisonData;
-    comparisonData.forEach((item) => {
-      if (item.parentCategory) {
-        allCategories.add(item.parentCategory);
-      }
-    });
-  }
-
-  const finalSelectedMonths =
-    response?.selectedMonths && response.selectedMonths.length > 0
-      ? response.selectedMonths
-      : generatedMonths;
-
-  return {
-    years: response?.years || [],
-    months: response?.months || [],
-    totalMonths: response?.totalMonths || 0,
-    defaultRange: {
-      startYear: response?.defaultRange?.startYear || "",
-      startMonth: response?.defaultRange?.startMonth || "01",
-      endYear: response?.defaultRange?.endYear || "",
-      endMonth: response?.defaultRange?.endMonth || "02",
-    },
-    selectedMonths: finalSelectedMonths,
-    comparisonData,
-    allCategories,
-    totalCategories: allCategories.size || response?.totalCategories || 0,
-    totalItems: comparisonData.length || response?.totalItems || 0,
-  };
-}
-
-export function getDefaultDateRange(baseYear) {
-  const currentDate = new Date();
-  const currentYear = baseYear ? parseInt(baseYear) : currentDate.getFullYear();
-  const currentMonth = currentDate.getMonth();
-  const defaultPrev = new Date(currentYear, currentMonth - 1, 1);
-  return {
-    startYear: String(defaultPrev.getFullYear()),
-    startMonth: String(defaultPrev.getMonth() + 1).padStart(2, "0"),
-    endYear: String(currentYear),
-    endMonth: String(currentMonth + 1).padStart(2, "0"),
-  };
-}
-
-export function getAvailableYears(months) {
-  const yearSet = new Set();
-  yearSet.add(String(new Date().getFullYear()));
-
-  if (Array.isArray(months)) {
-    months.forEach((m) => {
-      if (!m) return;
-      let y = typeof m === "object" ? m.year || m.value : m;
-      if (y && String(y).toLowerCase() !== "year")
-        yearSet.add(String(y).trim());
-    });
-  }
-  return Array.from(yearSet).sort((a, b) => parseInt(a) - parseInt(b));
-}
-
-export async function getInitialComparisonData() {
+function getDynamicFallbackRange() {
   const now = new Date();
-  const currentYear = String(now.getFullYear());
 
+  // Current Month info
+  const currentMonthNum = now.getMonth() + 1;
+  const currentYearStr = String(now.getFullYear());
+
+  // Last Month info
   const lastMonthDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-  const startYear = String(lastMonthDate.getFullYear());
-  const startMonth = String(lastMonthDate.getMonth() + 1).padStart(2, "0");
-  const endYear = currentYear;
-  const endMonth = String(now.getMonth() + 1).padStart(2, "0");
+  const lastMonthNum = lastMonthDate.getMonth() + 1;
+  const lastMonthYearStr = String(lastMonthDate.getFullYear());
 
-  const lastYear = String(now.getFullYear() - 1);
-  const years = [lastYear, currentYear];
+  const startMonth = String(lastMonthNum).padStart(2, "0");
+  const endMonth = String(currentMonthNum).padStart(2, "0");
 
-  const defaultRange = {
-    startYear,
-    startMonth,
-    endYear,
-    endMonth,
+  const startMonthName = monthNames[lastMonthDate.getMonth()] || "Last Month";
+  const endMonthName = monthNames[now.getMonth()] || "Current Month";
+
+  return {
+    defaultRange: {
+      startYear: lastMonthYearStr,
+      startMonth: startMonth,
+      endYear: currentYearStr,
+      endMonth: endMonth,
+    },
+    selectedMonths: [
+      { monthName: startMonthName, year: lastMonthYearStr },
+      { monthName: endMonthName, year: currentYearStr },
+    ],
   };
-
-  try {
-    const comparisonResult = await fetchComparisonData(
-      defaultRange.startYear,
-      defaultRange.startMonth,
-      defaultRange.endYear,
-      defaultRange.endMonth,
-    );
-
-    return {
-      years,
-      defaultRange,
-      selectedMonths: comparisonResult?.selectedMonths || [],
-      comparisonData: comparisonResult?.comparisonData || [],
-      allCategories: comparisonResult?.allCategories || new Set(),
-      totalCategories: comparisonResult?.totalCategories || 0,
-      totalItems: comparisonResult?.totalItems || 0,
-    };
-  } catch (error) {
-    console.error(" Background logic fallback:", error);
-    const fallbackMonths = generateSelectedMonthsRange(
-      defaultRange.startYear,
-      defaultRange.startMonth,
-      defaultRange.endYear,
-      defaultRange.endMonth,
-    );
-    return {
-      years,
-      defaultRange,
-      selectedMonths: fallbackMonths,
-      comparisonData: [],
-      allCategories: new Set(),
-      totalCategories: 0,
-      totalItems: 0,
-    };
-  }
 }
-export async function fetchComparisonData(
+
+export async function getAvailableYearsLayout() {
+  const allYears = await compareStockRepo.getAvailableYears();
+  const currentDate = new Date();
+  const currentYear = currentDate.getFullYear();
+
+  const yearList =
+    allYears && allYears.length > 0 ? allYears : [String(currentYear)];
+  const dynamicDefaults = getDynamicFallbackRange();
+
+  return {
+    success: true,
+    years: yearList,
+    defaultRange: dynamicDefaults.defaultRange,
+    selectedMonths: dynamicDefaults.selectedMonths,
+    comparisonData: [],
+  };
+}
+
+export async function getStockComparisonReport(
   startYear,
   startMonth,
   endYear,
   endMonth,
 ) {
-  const generatedMonths = generateSelectedMonthsRange(
+  const allYears = await compareStockRepo.getAvailableYears();
+  const currentYear = String(new Date().getFullYear());
+  const verifiedYears =
+    allYears && allYears.length > 0 ? allYears : [currentYear];
+
+  if (!startYear || !startMonth || !endYear || !endMonth) {
+    const dynamicDefaults = getDynamicFallbackRange();
+
+    try {
+      const rows = await compareStockRepo.executeStockComparisonQuery(
+        dynamicDefaults.defaultRange.startYear,
+        dynamicDefaults.defaultRange.startMonth,
+        dynamicDefaults.defaultRange.endYear,
+        dynamicDefaults.defaultRange.endMonth,
+      );
+
+      if (rows && rows.length > 0) {
+        return processComparisonRows(
+          rows,
+          dynamicDefaults.defaultRange.startYear,
+          dynamicDefaults.defaultRange.startMonth,
+          dynamicDefaults.defaultRange.endYear,
+          dynamicDefaults.defaultRange.endMonth,
+          verifiedYears,
+        );
+      }
+    } catch (e) {
+      console.warn("Fallback query failed, using empty data array layout:", e);
+    }
+
+    return {
+      success: true,
+      years: verifiedYears,
+      defaultRange: dynamicDefaults.defaultRange,
+      selectedMonths: dynamicDefaults.selectedMonths,
+      comparisonData: [],
+    };
+  }
+
+  const rows = await compareStockRepo.executeStockComparisonQuery(
     startYear,
     startMonth,
     endYear,
     endMonth,
   );
 
-  try {
-    const response = await fetch(
-      `/api/stock/compare-stock?startYear=${startYear}&startMonth=${startMonth}&endYear=${endYear}&endMonth=${endMonth}`,
-      {
-        method: "GET",
-        headers: { "Content-Type": "application/json" },
-      },
-    );
-
-    const contentType = response.headers.get("content-type");
-    if (contentType && contentType.includes("text/html")) {
-      const htmlText = await response.text();
-      console.error("Received HTML instead of JSON:", htmlText.slice(0, 300));
-      throw new Error(
-        `Server returned an invalid HTML page (Status ${response.status})`,
-      );
-    }
-
-    if (!response.ok) {
-      const errorData = await response
-        .json()
-        .catch(() => ({ error: "Unknown backend error" }));
-      throw new Error(
-        errorData.error || `Failed to fetch data (Status ${response.status})`,
-      );
-    }
-
-    const data = await response.json();
-    return normalizeReportResponse(data, generatedMonths);
-  } catch (error) {
-    console.error("API Fetch Error:", error.message);
-    throw error;
-  }
+  return processComparisonRows(
+    rows,
+    startYear,
+    startMonth,
+    endYear,
+    endMonth,
+    verifiedYears,
+  );
 }
 
-export function validateSelection(startYear, startMonth, endYear, endMonth) {
-  if (!startYear || !startMonth || !endYear || !endMonth) {
-    return {
-      isValid: false,
-      message: "Please select all starting and ending dates.",
+function processComparisonRows(
+  rows,
+  startYear,
+  startMonth,
+  endYear,
+  endMonth,
+  verifiedYears,
+) {
+  const selectedMonths = generateSelectedMonthsRange(
+    startYear,
+    startMonth,
+    endYear,
+    endMonth,
+  );
+  const itemMap = new Map();
+
+  rows.forEach((row) => {
+    const category = row.category_name || "Uncategorized";
+    const itemDesc = row.item_description || "No Description";
+    const key = `${category}____${itemDesc}`;
+
+    if (!itemMap.has(key)) {
+      itemMap.set(key, {
+        parentCategory: category,
+        itemDescription: itemDesc,
+        rawMonths: {},
+      });
+    }
+
+    const totalUsed =
+      Number(row.used_qty_1st_week || 0) +
+      Number(row.used_qty_2nd_week || 0) +
+      Number(row.used_qty_3rd_week || 0) +
+      Number(row.used_qty_4th_week || 0) +
+      Number(row.used_qty_5th_week || 0);
+    const parsedPurchase = Number(row.total_purchase_qty || 0);
+    const parsedPrice = Number(row.unit_price || 0);
+
+    const mNumKey = String(row.month_num).padStart(2, "0");
+    itemMap.get(key).rawMonths[`${row.year}-${mNumKey}`] = {
+      totalUsed: totalUsed > 0 ? totalUsed : null,
+      totalPurchase: parsedPurchase > 0 ? parsedPurchase : null,
+      price: parsedPurchase > 0 && parsedPrice > 0 ? parsedPrice : null,
     };
-  }
-  if (
-    new Date(parseInt(startYear), parseInt(startMonth) - 1, 1) >
-    new Date(parseInt(endYear), parseInt(endMonth) - 1, 1)
-  ) {
+  });
+
+  const comparisonData = Array.from(itemMap.values()).map((item) => {
+    const alignedMonths = selectedMonths.map((m) => {
+      const lookupKey = `${m.year}-${m.monthNumber}`;
+      return (
+        item.rawMonths[lookupKey] || {
+          totalUsed: null,
+          totalPurchase: null,
+          price: null,
+        }
+      );
+    });
+
     return {
-      isValid: false,
-      message:
-        "Invalid date range! End date must be after or equal to start date.",
+      parentCategory: item.parentCategory,
+      itemDescription: item.itemDescription,
+      months: alignedMonths,
     };
-  }
-  return { isValid: true, message: "" };
+  });
+
+  return {
+    success: true,
+    years: verifiedYears,
+    selectedMonths,
+    comparisonData,
+  };
 }

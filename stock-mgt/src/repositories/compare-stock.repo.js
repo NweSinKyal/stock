@@ -1,5 +1,3 @@
-// repositories/compare-stock.repo.js
-
 import { executeQuery } from "@/lib/db";
 
 class CompareStockRepository {
@@ -7,6 +5,7 @@ class CompareStockRepository {
     try {
       const query = `SELECT DISTINCT year FROM month ORDER BY year ASC`;
       const rows = await executeQuery(query);
+
       return rows.map((row) => String(row.year));
     } catch (error) {
       console.error("Error fetching available years:", error);
@@ -28,15 +27,8 @@ class CompareStockRepository {
         IFNULL(w.used_qty_4th_week, 0) AS used_qty_4th_week,
         IFNULL(w.used_qty_5th_week, 0) AS used_qty_5th_week,
         IFNULL(SUM(p.quantity), 0) AS total_purchase_qty,
-        
-       
         IFNULL(
-          ROUND(
-            CASE 
-              WHEN SUM(p.quantity) > 0 THEN SUM(p.quantity * p.unit_price) / SUM(p.quantity)
-              ELSE 0
-            END, 2
-          ), 0
+           SUM (p.discount_price),0
         ) AS unit_price
 
       FROM monthly_stock_data m
