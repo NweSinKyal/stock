@@ -30,7 +30,6 @@ function StockCheckContent() {
   const toggleCategory = (id) => {
     setOpenCategories((prev) => ({ ...prev, [id]: !prev[id] }));
   };
-
   const [canEdit, setCanEdit] = useState(false);
   const [monthTitle, setMonthTitle] = useState("");
 
