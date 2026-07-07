@@ -162,6 +162,7 @@ export default function CompareStockPage() {
         endYear,
         endMonth,
       );
+      
 
       const dataToUse = data?.comparisonData || [];
       setComparisonData(dataToUse);
