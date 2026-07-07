@@ -3,7 +3,7 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
-  --sidebar-width: 0px;
+  --sidebar-width: 16rem;
 }
 
 @theme inline {
@@ -20,11 +20,8 @@
   }
 }
 
-:root:has(aside) {
-  --sidebar-width: 16rem;
-}
 
-:root:has(aside.is-sidebar-collapsed) {
+body[data-sidebar-collapsed="true"] {
   --sidebar-width: 5rem;
 }
 
