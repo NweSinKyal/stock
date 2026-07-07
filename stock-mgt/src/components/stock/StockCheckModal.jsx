@@ -17,7 +17,8 @@ export default function StockModal({
   const currentUserId = authUser?.id;
 
   useEffect(() => {
-    if (selectedItem) {
+    if (isOpen && selectedItem) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setFormData({
         ...selectedItem,
         checked_week_1: selectedItem.checked_week_1 ?? 0,
@@ -26,8 +27,10 @@ export default function StockModal({
         checked_week_4: selectedItem.checked_week_4 ?? 0,
         checked_week_5: selectedItem.checked_week_5 ?? 0,
       });
+    } else {
+      setFormData({});
     }
-  }, [selectedItem]);
+  }, [isOpen, selectedItem]);
 
   const handleClose = () => {
     toast.dismiss();
@@ -46,6 +49,19 @@ export default function StockModal({
     try {
       const payload = {
         ...formData,
+
+        used_qty_1st_week: Number(formData.used_qty_1st_week || 0),
+        used_qty_2nd_week: Number(formData.used_qty_2nd_week || 0),
+        used_qty_3rd_week: Number(formData.used_qty_3rd_week || 0),
+        used_qty_4th_week: Number(formData.used_qty_4th_week || 0),
+        used_qty_5th_week: Number(formData.used_qty_5th_week || 0),
+
+        checked_week_1: formData.checked_week_1 ? 1 : 0,
+        checked_week_2: formData.checked_week_2 ? 1 : 0,
+        checked_week_3: formData.checked_week_3 ? 1 : 0,
+        checked_week_4: formData.checked_week_4 ? 1 : 0,
+        checked_week_5: formData.checked_week_5 ? 1 : 0,
+
         stock_id: selectedItem.stock_id,
         category_id: selectedItem.id,
         month_id: parseInt(monthId),
@@ -91,7 +107,7 @@ export default function StockModal({
 
         <div className="flex flex-col gap-4 mt-8">
           {weeks.map((week) => (
-            <div key={week.key} className="flex flex-col gap-1 border-b pb-3">
+            <div key={week.key} className="flex flex-col gap-1  pb-3">
               <label className="text-sm font-semibold text-gray-600">
                 Used Qty {week.label}
               </label>
@@ -146,7 +162,7 @@ export default function StockModal({
             ) : (
               <>
                 <Save className="w-4 h-4" />
-                Save Changes
+                Save Check
               </>
             )}
           </button>

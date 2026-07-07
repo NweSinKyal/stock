@@ -15,6 +15,7 @@ import {
   isMonthEditable,
   isMonthAddable,
   MONTH_READ_ONLY_MESSAGE,
+  STOCK_CHECK_ERROR_MESSAGE,
 } from "@/lib/stock-utils";
 import { monthNames } from "@/lib/constant";
 import ProductFormModal from "@/components/products/ProductForm";
@@ -102,6 +103,10 @@ export default function MonthStockPage() {
     Number(p.used_qty_5th_week ?? p.usedQty5thWeek ?? 0);
 
   const calculateClosingQty = (p) => Number(p.closing_qty ?? p.closingQty ?? 0);
+
+  const isClosingQtyNegative = (product) => {
+    return calculateClosingQty(product) < 0;
+  };
 
   const isAtMinimumThreshold = (product) => {
     const threshold =
@@ -266,14 +271,21 @@ export default function MonthStockPage() {
             </span>
           </div>
         )}
-
+        {showNotification && products.some(isClosingQtyNegative) && (
+          <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg flex items-center gap-3">
+            <Bell className="w-5 h-5 text-red-600" />
+            <span className="text-red-800">
+              Warning: {STOCK_CHECK_ERROR_MESSAGE}
+            </span>
+          </div>
+        )}
         <div className="flex items-center justify-between mb-6">
           <div>
             <button
               onClick={() => router.push(`/stock/${year}`)}
               className="flex items-center gap-2 text-gray-600 hover:text-gray-800 mb-2"
             >
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft className="cursor-pointer w-5 h-5" />
               <span>Back to Months</span>
             </button>
             <h1 className="text-3xl font-bold text-gray-800">
@@ -300,7 +312,6 @@ export default function MonthStockPage() {
             </div>
           )}
         </div>
-
         <StockTable
           groupedProducts={groupedProducts}
           expandedCategories={

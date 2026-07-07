@@ -78,7 +78,7 @@ export default function UserListPage() {
 
   return (
     <div className="relative min-h-screen bg-linear-to-br bg-slate-200 p-4 md:p-8 selection:bg-blue-500/10">
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-8xl">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 mb-8 ">
           <div>
             <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-800">
