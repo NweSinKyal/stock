@@ -70,35 +70,39 @@ const navigation = [
   },
 ];
 
-export default function Sidebar({ onCollapsedChange }) {
+export default function Sidebar({ onCollapsedChange, initialCollapsed }) {
   const pathname = usePathname();
   const router = useRouter();
 
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(initialCollapsed);
   const [isMounted, setIsMounted] = useState(false);
   const [stockNavSource, setStockNavSourceState] = useState("dashboard");
 
   const { authUser, isLoading } = useAuth();
 
   useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setStockNavSourceState(getStockNavSource());
   }, [pathname]);
-
-  useEffect(() => {
-    const saved = localStorage.getItem("sidebarCollapsed") === "true";
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setIsCollapsed(saved);
-    if (onCollapsedChange) onCollapsedChange(saved);
-    setIsMounted(true);
-  }, [onCollapsedChange]);
 
   if (pathname === "/login" || pathname === "/") return null;
 
   const handleToggleCollapse = () => {
     const nextCollapsedValue = !isCollapsed;
     setIsCollapsed(nextCollapsedValue);
-    localStorage.setItem("sidebarCollapsed", String(nextCollapsedValue));
+
+    const expires = new Date(Date.now() + 7 * 864e5).toUTCString();
+    document.cookie = `sidebarCollapsed=${nextCollapsedValue}; expires=${expires}; path=/`;
+
+    document.body.setAttribute(
+      "data-sidebar-collapsed",
+      String(nextCollapsedValue),
+    );
+
     if (onCollapsedChange) onCollapsedChange(nextCollapsedValue);
   };
 

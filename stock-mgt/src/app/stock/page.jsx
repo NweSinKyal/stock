@@ -12,39 +12,40 @@ export default function StockPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/immutability
-    loadYears();
-  }, []);
+    const abortController = new AbortController();
 
-  let yearsAbortController = null;
-  async function loadYears() {
-    if (yearsAbortController) {
-      yearsAbortController.abort();
-    }
+    async function loadYears() {
+      try {
+        setLoading(true);
+        setError("");
+        const months = await getMonths(abortController.signal);
 
-    yearsAbortController = new AbortController();
-    const { signal } = yearsAbortController;
-    try {
-      setLoading(true);
-      setError("");
-      const months = await getMonths(signal);
+        const yearMap = new Map();
+        months.forEach((m) => {
+          if (!yearMap.has(m.year)) {
+            yearMap.set(m.year, { id: String(m.id), year: m.year });
+          }
+        });
 
-      const yearMap = new Map();
-      months.forEach((m) => {
-        if (!yearMap.has(m.year)) {
-          yearMap.set(m.year, { id: String(m.id), year: m.year });
+        setYears(Array.from(yearMap.values()).sort((a, b) => b.year - a.year));
+      } catch (err) {
+        if (err.name === "AbortError" || err.code === "ERR_CANCELED") {
+          return;
         }
-      });
-      setYears(Array.from(yearMap.values()).sort((a, b) => b.year - a.year));
-    } catch (err) {
-      if (err.name === "AbortError" || err.code === "ERR_CANCELED") {
-        return;
+        setError(err.message || "Failed to load years");
+      } finally {
+        if (!abortController.signal.aborted) {
+          setLoading(false);
+        }
       }
-      setError(err.message || "Failed to load years");
-    } finally {
-      setLoading(false);
     }
-  }
+
+    loadYears();
+
+    return () => {
+      abortController.abort();
+    };
+  }, []);
 
   if (loading) {
     return (
@@ -99,7 +100,7 @@ export default function StockPage() {
           ))}
         </div>
 
-        {years.length === 0 && (
+        {!loading && years.length === 0 && (
           <div className="bg-white rounded-lg shadow-md p-12 text-center">
             <Calendar className="w-16 h-16 text-gray-300 mx-auto mb-4" />
             <h3 className="text-lg font-semibold text-gray-600 mb-2">
