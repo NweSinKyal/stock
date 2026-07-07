@@ -619,11 +619,11 @@ export default function PurchasesPage() {
                     </th>
 
                     <th className="px-4 sm:px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider whitespace-nowrap">
-                      ORIGINAL PRICE
+                      UNIT QTY PRICE
                     </th>
 
                     <th className="px-4 sm:px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider whitespace-nowrap">
-                      FINAL PRICE
+                      TOTAL PRICE
                     </th>
 
                     <th className="px-4 sm:px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider whitespace-nowrap">
