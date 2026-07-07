@@ -430,7 +430,7 @@ export default function ProductFormModal({
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-gray-600 mb-1">
+                      <label className="block text-sm font-semibold text-gray-600 mb-1">
                         Purchase Qty *
                       </label>
                       <input
@@ -446,7 +446,7 @@ export default function ProductFormModal({
                             e.target.value,
                           )
                         }
-                        className={`w-full px-3 py-2 border rounded-lg text-sm focus:ring-1 focus:ring-blue-500 ${itemErrors.quantity?._errors ? "border-red-500 bg-red-50/20" : "border-gray-300"}`}
+                        className={`w-full px-3 py-2 border rounded-lg text-md text-gray-800 focus:ring-1 focus:ring-blue-500 ${itemErrors.quantity?._errors ? "border-red-500 bg-red-50/20" : "border-gray-300"}`}
                       />
                       {itemErrors.quantity?._errors && (
                         <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
@@ -457,7 +457,7 @@ export default function ProductFormModal({
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-gray-600 mb-1">
+                      <label className="block text-sm font-semibold text-gray-600 mb-1">
                         Price *
                       </label>
                       <input
@@ -469,7 +469,7 @@ export default function ProductFormModal({
                         onChange={(e) =>
                           handleInputChange(item.id, "price", e.target.value)
                         }
-                        className={`w-full px-3 py-2 border rounded-lg text-sm focus:ring-1 focus:ring-blue-500 ${itemErrors.purchase_price?._errors ? "border-red-500 bg-red-50/20" : "border-gray-300"}`}
+                        className={`w-full px-3 py-2 border rounded-lg text-sm text-gray-800 focus:ring-1 focus:ring-blue-500 ${itemErrors.purchase_price?._errors ? "border-red-500 bg-red-50/20" : "border-gray-300"}`}
                       />
                       {itemErrors.purchase_price?._errors && (
                         <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
@@ -480,7 +480,7 @@ export default function ProductFormModal({
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-gray-600 mb-1">
+                      <label className="block text-sm font-semibold text-gray-600 mb-1">
                         Quantity Per Unit
                       </label>
                       <input
@@ -496,7 +496,7 @@ export default function ProductFormModal({
                             e.target.value,
                           )
                         }
-                        className={`w-full px-3 py-2 border rounded-lg text-sm focus:ring-1 focus:ring-blue-500 ${itemErrors.quantity_per_unit?._errors ? "border-red-500 bg-red-50/20" : "border-gray-300"}`}
+                        className={`w-full px-3 py-2 border rounded-lg text-sm text-gray-800 focus:ring-1 focus:ring-blue-500 ${itemErrors.quantity_per_unit?._errors ? "border-red-500 bg-red-50/20" : "border-gray-300"}`}
                       />
                       {itemErrors.quantity_per_unit?._errors && (
                         <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
@@ -507,13 +507,13 @@ export default function ProductFormModal({
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-gray-600 mb-1">
+                      <label className="block text-sm font-semibold text-gray-600 mb-1">
                         Unit Price
                       </label>
                       <input
                         type="text"
                         value={item.unit_price}
-                        className={`w-full px-3 py-2 border rounded-lg text-sm    ${itemErrors.unit_price?._errors ? "border-red-500 bg-red-50/20 outline-none  focus:border-red-500" : "border-gray-300 focus:ring-blue-500"}`}
+                        className={`w-full px-3 py-2 border rounded-lg text-sm  text-gray-800  ${itemErrors.unit_price?._errors ? "border-red-500 bg-red-50/20 outline-none  focus:border-red-500" : "border-gray-300 focus:ring-blue-500"}`}
                         readOnly
                       />
                       {itemErrors.unit_price?._errors && (
@@ -525,7 +525,7 @@ export default function ProductFormModal({
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-gray-600 mb-1">
+                      <label className="block text-sm font-semibold text-gray-600 mb-1">
                         Discount Amount
                       </label>
                       <input
@@ -540,7 +540,7 @@ export default function ProductFormModal({
                             e.target.value,
                           )
                         }
-                        className={`w-full px-3 py-2 border rounded-lg text-sm    ${item.discount_error ? "border-red-500 bg-red-50/20 outline-none  focus:border-red-500" : "border-gray-300 focus:ring-blue-500"}`}
+                        className={`w-full px-3 py-2 border rounded-lg text-sm  text-gray-800  ${item.discount_error ? "border-red-500 bg-red-50/20 outline-none  focus:border-red-500" : "border-gray-300 focus:ring-blue-500"}`}
                       />
                       {item.discount_error && (
                         <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
@@ -551,7 +551,7 @@ export default function ProductFormModal({
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-gray-600 mb-1">
+                      <label className="block text-sm font-semibold text-gray-600 mb-1">
                         Purchase Date *
                       </label>
                       <input
@@ -566,7 +566,7 @@ export default function ProductFormModal({
                             e.target.value,
                           )
                         }
-                        className={`w-full px-3 py-2 border rounded-lg text-sm focus:ring-1 focus:ring-blue-500 ${itemErrors.purchase_date?._errors ? "border-red-500 bg-red-50/20" : "border-gray-300"}`}
+                        className={`w-full px-3 py-2 border rounded-lg text-sm focus:ring-1 focus:ring-blue-500 text-gray-800 ${itemErrors.purchase_date?._errors ? "border-red-500 bg-red-50/20" : "border-gray-300"}`}
                       />
                       {itemErrors.purchase_date?._errors && (
                         <p className="text-xs text-red-500 mt-1 flex items-center gap-1">

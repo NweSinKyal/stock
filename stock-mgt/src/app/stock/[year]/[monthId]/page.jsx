@@ -285,7 +285,7 @@ export default function MonthStockPage() {
               onClick={() => router.push(`/stock/${year}`)}
               className="flex items-center gap-2 text-gray-600 hover:text-gray-800 mb-2"
             >
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft className="cursor-pointer w-5 h-5" />
               <span>Back to Months</span>
             </button>
             <h1 className="text-3xl font-bold text-gray-800">

@@ -70,7 +70,7 @@ export default function StockCheckPage() {
 
   if (error) {
     return (
-      <div className="p-8 text-center flex flex-col items-center justify-center min-h-100">
+      <div className="p-8 text-center flex flex-col items-center justify-center min-h-[400px]">
         <p className="text-red-600 mb-4 font-semibold">Error: {error}</p>
         <button
           onClick={fetchData}
