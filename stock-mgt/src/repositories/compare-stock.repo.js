@@ -13,7 +13,13 @@ class CompareStockRepository {
     }
   }
 
-  async executeStockComparisonQuery(startYear, startMonth, endYear, endMonth) {
+  async executeStockComparisonQuery(
+    startYear,
+    startMonth,
+    endYear,
+    endMonth,
+    lastDay,
+  ) {
     const query = `
       SELECT
         m.id AS monthly_stock_id,
@@ -40,7 +46,7 @@ class CompareStockRepository {
       WHERE
         STR_TO_DATE(CONCAT(mo.year, '-', mo.month, '-01'), '%Y-%m-%d')
         BETWEEN STR_TO_DATE(CONCAT(?, '-', ?, '-01'), '%Y-%m-%d')
-          AND STR_TO_DATE(CONCAT(?, '-', ?, '-01'), '%Y-%m-%d')
+          AND STR_TO_DATE(CONCAT(?, '-', ?, '-', ?), '%Y-%m-%d')
       GROUP BY m.id, mo.year, mo.month, c.id, p_c.name 
       ORDER BY mo.year ASC, mo.month ASC, p_c.name ASC, c.name ASC;
     `;
@@ -50,6 +56,7 @@ class CompareStockRepository {
       startMonth,
       endYear,
       endMonth,
+      lastDay,
     ]);
   }
 }

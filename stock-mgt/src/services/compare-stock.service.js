@@ -96,11 +96,19 @@ export async function getStockComparisonReport(
     const dynamicDefaults = getDynamicFallbackRange();
 
     try {
+      const fallbackEndYear = dynamicDefaults.defaultRange.endYear;
+      const fallbackEndMonth = dynamicDefaults.defaultRange.endMonth;
+      const fallbackLastDay = new Date(
+        fallbackEndYear,
+        Number(fallbackEndMonth),
+        0,
+      ).getDate();
       const rows = await compareStockRepo.executeStockComparisonQuery(
         dynamicDefaults.defaultRange.startYear,
         dynamicDefaults.defaultRange.startMonth,
-        dynamicDefaults.defaultRange.endYear,
-        dynamicDefaults.defaultRange.endMonth,
+        fallbackEndYear,
+        fallbackEndMonth,
+        fallbackLastDay,
       );
 
       if (rows && rows.length > 0) {
@@ -125,12 +133,13 @@ export async function getStockComparisonReport(
       comparisonData: [],
     };
   }
-
+  const explicitLastDay = new Date(endYear, Number(endMonth), 0).getDate();
   const rows = await compareStockRepo.executeStockComparisonQuery(
     startYear,
     startMonth,
     endYear,
     endMonth,
+    explicitLastDay,
   );
 
   return processComparisonRows(
