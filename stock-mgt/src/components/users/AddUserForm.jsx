@@ -119,6 +119,7 @@ export default function AddUserForm({ isOpen, onUserAdded, onClose }) {
             </label>
             <input
               type="text"
+              autoFocus
               name="name"
               value={formData.name}
               placeholder="Enter full name"

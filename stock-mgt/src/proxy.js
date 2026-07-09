@@ -7,8 +7,20 @@ export async function proxy(request) {
 
   const session = await getSessionCookies();
   const hasValidSession = session !== null;
-
+  if (pathname === "/api/auth/login") {
+    return NextResponse.next();
+  }
   if (!isLoginPage && !hasValidSession) {
+    const { pathname } = request.nextUrl;
+
+    if (pathname.startsWith("/api")) {
+      const response = NextResponse.json(
+        { error: "Unauthorized access" },
+        { status: 401 },
+      );
+      response.cookies.delete("auth-token");
+      return response;
+    }
     const loginUrl = new URL("/login", request.url);
     const response = NextResponse.redirect(loginUrl);
     response.cookies.delete("auth-token");
@@ -23,5 +35,11 @@ export async function proxy(request) {
 }
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
+  matcher: [
+    "/stock/:path*",
+    "/categories/:path*",
+    "/change-password",
+    "/users/:path*",
+    "/api/:path*",
+  ],
 };

@@ -4,7 +4,6 @@ import React, { useState, useEffect, Fragment, useMemo } from "react";
 import { toast } from "sonner";
 import {
   ArrowLeft,
-  Calendar,
   ChevronDown,
   ChevronRight,
   X,
@@ -50,7 +49,7 @@ export default function CompareStockPage() {
     } else {
       cleanYear = String(y);
     }
-    return cleanYear.trim().toLowerCase() === "year" ? "" : cleanYear.trim();
+    return cleanYear.trim() === "year" ? "" : cleanYear.trim();
   };
 
   const openErrorModal = (message) => {
@@ -312,7 +311,7 @@ export default function CompareStockPage() {
             <button
               onClick={handleCompare}
               disabled={isLoading}
-              className="px-6 py-2.5 bg-blue-600 text-white rounded-xl h-11 disabled:bg-gray-400 cursor-pointer"
+              className="px-6 py-2.5 bg-slate-600 text-white rounded-xl h-11 disabled:bg-gray-400 cursor-pointer"
             >
               {isLoading ? "Loading..." : "Compare"}
             </button>
@@ -323,18 +322,18 @@ export default function CompareStockPage() {
         {selectedMonths?.length > 0 && !isLoading && (
           <div className="bg-white rounded-lg shadow-md overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-sm border-collapse">
+              <table className="w-full text-sm border-separate border-spacing-0">
                 <thead>
-                  <tr className="bg-gray-100 border-b">
+                  <tr className="bg-gray-100 border-gray-300">
                     <th
                       rowSpan={2}
-                      className="px-4 py-3 text-left border-r sticky left-0 bg-gray-100 min-w-[60px]"
+                      className="px-4 py-3 z-30 text-left border-r border-gray-300 sticky left-0 bg-gray-100 min-w-[60px]"
                     >
                       No
                     </th>
                     <th
                       rowSpan={2}
-                      className="px-4 py-3 text-left border-r sticky left-[60px] bg-gray-100 min-w-[250px]"
+                      className="px-4 py-3 z-30 text-left border-r-2 border-r-gray-300 bg-gray-100 sticky left-[60px] min-w-[250px]"
                     >
                       Item Description
                     </th>
@@ -342,7 +341,7 @@ export default function CompareStockPage() {
                       <th
                         key={index}
                         colSpan={3}
-                        className="px-4 py-3 text-center border-r bg-blue-50/30"
+                        className="px-4 py-3 text-center border-r-2 border-r-gray-300 border-b border-b-gray-300 bg-blue-50/30"
                       >
                         <div className="font-bold">{month?.monthName}</div>
                         <div className="text-xs text-gray-500">
@@ -351,16 +350,16 @@ export default function CompareStockPage() {
                       </th>
                     ))}
                   </tr>
-                  <tr className="bg-gray-50 border-b-2">
+                  <tr className="bg-gray-100 border-b border-b-gray-300">
                     {selectedMonths.map((_, mIdx) => (
                       <Fragment key={mIdx}>
-                        <th className="px-3 py-2 text-xs font-semibold text-red-700 border-r bg-red-50">
+                        <th className="px-3 py-2 text-xs font-semibold text-red-400 border-r border-r-gray-300">
                           Used Qty
                         </th>
-                        <th className="px-3 py-2 text-xs font-semibold text-blue-700 border-r bg-blue-50">
+                        <th className="px-3 py-2 text-xs font-semibold text-blue-400 border-r border-r-gray-300">
                           Purchase Qty
                         </th>
-                        <th className="px-3 py-2 text-xs font-semibold text-green-700 border-r-2 bg-green-50">
+                        <th className="px-3 py-2 text-xs font-semibold text-green-400 border-r-2 border-r-gray-300">
                           Purchase Price
                         </th>
                       </Fragment>
@@ -386,11 +385,12 @@ export default function CompareStockPage() {
                             expandedCategories.has(categoryKey);
                           return (
                             <Fragment key={categoryKey}>
-                              <tr className="bg-blue-50 border-b">
-                                <td className="px-4 py-3 sticky left-0 bg-blue-50">
-                                  <button
-                                    onClick={() => toggleCategory(categoryKey)}
-                                  >
+                              <tr
+                                className="border-b border-gray-300 hover:bg-blue-50/20"
+                                onClick={() => toggleCategory(categoryKey)}
+                              >
+                                <td className="px-4 py-3 sticky left-0 border-r border-b border-gray-300">
+                                  <button>
                                     {isExpanded ? (
                                       <ChevronDown className="w-4 h-4" />
                                     ) : (
@@ -398,10 +398,13 @@ export default function CompareStockPage() {
                                     )}
                                   </button>
                                 </td>
-                                <td className="px-4 py-3 sticky left-[60px] bg-blue-50 font-bold text-blue-900">
+                                <td className="px-4 py-3 sticky left-[60px] font-bold text-blue-900 z-20 border-r-2 border-b border-gray-300">
                                   {categoryKey}
                                 </td>
-                                <td colSpan={selectedMonths.length * 3}></td>
+                                <td
+                                  colSpan={selectedMonths.length * 3}
+                                  className="border-b border-gray-300"
+                                ></td>
                               </tr>
                               {isExpanded &&
                                 items.map((item, itemIndex) => {
@@ -409,25 +412,25 @@ export default function CompareStockPage() {
                                   return (
                                     <tr
                                       key={itemIndex}
-                                      className="border-b hover:bg-gray-50"
+                                      className="group border-b border-b-gray-300"
                                     >
-                                      <td className="px-4 py-3 text-center border-r sticky left-0 bg-white">
+                                      <td className="px-4 py-3 text-center border-r border-b border-gray-300 sticky left-0 group-hover:bg-blue-50 bg-white z-10">
                                         {globalRowNumber}
                                       </td>
-                                      <td className="px-4 py-3 border-r-2 sticky left-[60px] bg-white font-semibold">
+                                      <td className="px-4 py-3 border-r-2 border-b border-gray-300 sticky left-[60px] group-hover:bg-blue-50 bg-white z-10 font-semibold">
                                         {item.itemDescription}
                                       </td>
                                       {selectedMonths.map((_, mIdx) => {
                                         const mData = getMonthData(item, mIdx);
                                         return (
                                           <Fragment key={mIdx}>
-                                            <td className="px-3 py-3 text-center border-r text-red-700 font-medium">
+                                            <td className="px-3 py-3 text-center border-r border-b border-gray-300 text-red-700 font-medium group-hover:bg-blue-50 transition-colors">
                                               {mData?.totalUsed || "-"}
                                             </td>
-                                            <td className="px-3 py-3 text-center border-r text-blue-700 font-medium">
+                                            <td className="px-3 py-3 text-center border-r border-b border-gray-300 text-blue-700 font-medium group-hover:bg-blue-50 transition-colors">
                                               {mData?.totalPurchase || "-"}
                                             </td>
-                                            <td className="px-3 py-3 text-center border-r-2 text-green-700 font-medium">
+                                            <td className="px-3 py-3 text-center border-r-2 border-b border-gray-300 text-green-700 font-medium group-hover:bg-blue-50 transition-colors">
                                               {mData?.price?.toLocaleString() ||
                                                 "-"}
                                             </td>
