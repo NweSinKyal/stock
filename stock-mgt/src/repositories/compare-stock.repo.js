@@ -1,5 +1,3 @@
-// repositories/compare-stock.repo.js
-
 import { executeQuery } from "@/lib/db";
 
 class CompareStockRepository {
@@ -7,6 +5,7 @@ class CompareStockRepository {
     try {
       const query = `SELECT DISTINCT year FROM month ORDER BY year ASC`;
       const rows = await executeQuery(query);
+
       return rows.map((row) => String(row.year));
     } catch (error) {
       console.error("Error fetching available years:", error);
@@ -14,7 +13,13 @@ class CompareStockRepository {
     }
   }
 
-  async executeStockComparisonQuery(startYear, startMonth, endYear, endMonth) {
+  async executeStockComparisonQuery(
+    startYear,
+    startMonth,
+    endYear,
+    endMonth,
+    lastDay,
+  ) {
     const query = `
       SELECT
         m.id AS monthly_stock_id,
@@ -28,15 +33,8 @@ class CompareStockRepository {
         IFNULL(w.used_qty_4th_week, 0) AS used_qty_4th_week,
         IFNULL(w.used_qty_5th_week, 0) AS used_qty_5th_week,
         IFNULL(SUM(p.quantity), 0) AS total_purchase_qty,
-        
-       
         IFNULL(
-          ROUND(
-            CASE 
-              WHEN SUM(p.quantity) > 0 THEN SUM(p.quantity * p.unit_price) / SUM(p.quantity)
-              ELSE 0
-            END, 2
-          ), 0
+           SUM (p.discount_price),0
         ) AS unit_price
 
       FROM monthly_stock_data m
@@ -44,11 +42,11 @@ class CompareStockRepository {
       JOIN category c ON m.category_id = c.id
       LEFT JOIN category p_c ON c.parent_id = p_c.id 
       LEFT JOIN weekly_stock_check w ON m.month_id = w.month_id AND m.category_id = w.category_id
-      LEFT JOIN purchases p ON m.id = p.monthly_stock_id AND c.id = p.category_id
+      LEFT JOIN purchases p ON m.id = p.monthly_stock_id AND c.id = p.category_id and p.deleted_at IS NULL
       WHERE
         STR_TO_DATE(CONCAT(mo.year, '-', mo.month, '-01'), '%Y-%m-%d')
         BETWEEN STR_TO_DATE(CONCAT(?, '-', ?, '-01'), '%Y-%m-%d')
-          AND STR_TO_DATE(CONCAT(?, '-', ?, '-01'), '%Y-%m-%d')
+          AND STR_TO_DATE(CONCAT(?, '-', ?, '-', ?), '%Y-%m-%d')
       GROUP BY m.id, mo.year, mo.month, c.id, p_c.name 
       ORDER BY mo.year ASC, mo.month ASC, p_c.name ASC, c.name ASC;
     `;
@@ -58,6 +56,7 @@ class CompareStockRepository {
       startMonth,
       endYear,
       endMonth,
+      lastDay,
     ]);
   }
 }

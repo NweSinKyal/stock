@@ -125,6 +125,7 @@ export default function ChangePasswordPage() {
                 </div>
                 <input
                   id="currentPassword"
+                  autoFocus
                   type={showCurrent ? "text" : "password"}
                   value={currentPassword}
                   onChange={(e) => {

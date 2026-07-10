@@ -47,7 +47,7 @@ export async function POST(request) {
     }
 
     let msg = error.message;
-    if (msg.toLowerCase().includes("current password")) {
+    if (msg.includes("current password")) {
       msg = "Current password is incorrect";
     }
 

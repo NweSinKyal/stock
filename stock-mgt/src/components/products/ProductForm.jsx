@@ -19,7 +19,6 @@ export default function ProductFormModal({
   onSuccess,
 }) {
   const [modalCategories, setModalCategories] = useState([]);
-  const [isLoadingCategories, setIsLoadingCategories] = useState(false);
 
   const [parentCategoryId, setParentCategoryId] = useState("");
   const [subCategoryId, setSubCategoryId] = useState("");
@@ -33,7 +32,6 @@ export default function ProductFormModal({
     if (!isOpen) return;
 
     const fetchCategoriesInline = async () => {
-      setIsLoadingCategories(true);
       try {
         const result = await getCategories();
         if (result.success) {
@@ -46,8 +44,6 @@ export default function ProductFormModal({
         }
       } catch (err) {
         toast.error("Network error fetching structural list data.");
-      } finally {
-        setIsLoadingCategories(false);
       }
     };
 
@@ -331,11 +327,7 @@ export default function ProductFormModal({
                     : "border-gray-300"
                 }`}
               >
-                <option value="">
-                  {isLoadingCategories
-                    ? "loading..."
-                    : "Select Parent Category"}{" "}
-                </option>
+                <option value="">Select Parent Category</option>
                 {categoryTree.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -364,11 +356,7 @@ export default function ProductFormModal({
                 }`}
                 disabled={!parentCategoryId || initialData}
               >
-                <option value="">
-                  {isLoadingCategories
-                    ? "loading sub category..."
-                    : "Select Sub Category"}
-                </option>
+                <option value="">Select Sub Category</option>
                 {subCategories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}

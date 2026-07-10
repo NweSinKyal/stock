@@ -148,11 +148,13 @@ export default function UserListPage() {
         </div>
       </div>
 
-      <AddUserForm
-        isOpen={isAddOpen}
-        onUserAdded={handleUserAdded}
-        onClose={() => setIsAddOpen(false)}
-      />
+      {isAddOpen && (
+        <AddUserForm
+          isOpen={isAddOpen}
+          onUserAdded={handleUserAdded}
+          onClose={() => setIsAddOpen(false)}
+        />
+      )}
 
       {isEditOpen && (
         <EditUserForm

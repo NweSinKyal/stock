@@ -49,14 +49,6 @@ export async function logoutUser() {
   return { success: true };
 }
 
-async function handleResponse(response) {
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || "An unexpected network error occurred");
-  }
-  return data;
-}
-
 export async function getCategories() {
   const res = await request("/api/categories", {
     method: "GET",
@@ -205,7 +197,7 @@ export async function getStockComparisonReport(
 ) {
   try {
     const res = await fetch(
-      `/api/compare-stock?startYear=${startYear}&startMonth=${startMonth}&endYear=${endYear}&endMonth=${endMonth}`,
+      `/api/stock/compare-stock?startYear=${startYear}&startMonth=${startMonth}&endYear=${endYear}&endMonth=${endMonth}`,
       { method: "GET", headers: { "Cache-Control": "no-cache" } },
     );
 
