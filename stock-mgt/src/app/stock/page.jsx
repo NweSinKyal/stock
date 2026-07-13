@@ -5,6 +5,7 @@ import { Calendar, ChevronRight, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { getMonths } from "@/lib/api";
 import { setStockNavSource } from "@/lib/stock-nav";
+import PageLoading from "@/components/pageLoader";
 
 export default function StockPage() {
   const [years, setYears] = useState([]);
@@ -47,17 +48,11 @@ export default function StockPage() {
     };
   }, []);
 
-  if (loading) {
-    return (
-      <div className="p-8 flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
-      </div>
-    );
-  }
+  if (loading) return <PageLoading />;
 
   return (
     <div className="p-8 relative min-h-screen bg-linear-to-br bg-slate-200 selection:bg-blue-500/10 ">
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-8xl">
         <div className="mb-6">
           <h1 className="text-3xl font-bold text-gray-800">Dashboard</h1>
           <p className="text-gray-600 mt-2">

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { getMonths, createMonth } from "@/lib/api";
 import { setStockNavSource } from "@/lib/stock-nav";
 import CreateMonthModal from "@/components/stocks/CreateMonthModal";
+import PageLoading from "@/components/pageLoader";
 
 const monthNames = [
   "January",
@@ -101,13 +102,7 @@ export default function CurrentStockPage() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="p-8 flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
-      </div>
-    );
-  }
+  if (loading) return <PageLoading />;
 
   if (loadError) {
     return (
@@ -121,13 +116,7 @@ export default function CurrentStockPage() {
     (m) => m.year === currentYear && m.month === currentMonth,
   );
 
-  if (hasCurrentMonth) {
-    return (
-      <div className="p-8 flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
-      </div>
-    );
-  }
+  if (hasCurrentMonth) return <PageLoading />;
 
   return (
     <div className="relative p-8 flex flex-col items-center justify-center min-h-screen  bg-linear-to-br bg-slate-200   selection:bg-blue-500/10 gap-6">
@@ -143,7 +132,6 @@ export default function CurrentStockPage() {
           . Create a month to start managing stock.
         </p>
       </div>
-
       <button
         onClick={openModal}
         className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"

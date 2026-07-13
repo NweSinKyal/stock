@@ -8,6 +8,7 @@ import { getUsers, deleteUser, searchUsers } from "@/lib/api";
 import EditUserForm from "@/components/users/EditUserForm";
 import DeleteConfirmModal from "@/components/users/DeleteConfirmModal";
 import { toast } from "sonner";
+import PageLoading from "@/components/pageLoader";
 
 export default function UserListPage() {
   const [users, setUsers] = useState([]);
@@ -72,13 +73,7 @@ export default function UserListPage() {
       </div>
     );
   }
-  if (loading) {
-    return (
-      <div className="p-8 flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
-      </div>
-    );
-  }
+  if (loading) return <PageLoading />;
   return (
     <div className="relative min-h-screen bg-linear-to-br bg-slate-200 p-4 md:p-8 selection:bg-blue-500/10">
       <div className="mx-auto max-w-8xl">

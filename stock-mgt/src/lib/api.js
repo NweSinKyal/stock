@@ -26,7 +26,17 @@ async function request(url, options = {}) {
 
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
-    throw new Error(data.error || data.message || JSON.stringify(data));
+    const message =
+      data.error ||
+      data.message ||
+      (Object.keys(data).length
+        ? JSON.stringify(data)
+        : `HTTP Error ${res.status}`);
+    const errorInstance = new Error(message);
+    errorInstance.status = res.status;
+    errorInstance.errors = data.errors || null;
+    errorInstance.data = data;
+    throw errorInstance;
   }
 
   return res.json();
@@ -52,53 +62,74 @@ export async function logoutUser() {
 export async function getCategories() {
   const res = await request("/api/categories", {
     method: "GET",
-    // headers: { "Cache-Control": "no-cache" },
   });
   return res;
 }
 
 export async function createCategory(categoryData) {
-  const res = await fetch("/api/categories", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(categoryData),
-  });
-  const result = await res.json();
-  if (!res.ok) {
-    throw new Error(
-      result.error?.message || result.message || "Something went wrong",
-    );
+  try {
+    return await request("/api/categories", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(categoryData),
+    });
+  } catch (error) {
+    const customMessage =
+      error.data?.error?.message ||
+      error.data?.message ||
+      error.message ||
+      "Failed to update category";
+
+    const updatedError = new Error(customMessage);
+    updatedError.status = error.status;
+    updatedError.errors = error.errors;
+    updatedError.data = error.data;
+
+    throw updatedError;
   }
-  return result;
 }
 
 export async function updateCategory(id, categoryData) {
-  const res = await fetch(`/api/categories/${id}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(categoryData),
-  });
-  const result = await res.json();
-  if (!res.ok) {
-    throw new Error(
-      result.error?.message || result.message || "Failed to update category",
-    );
+  try {
+    return await request(`/api/categories/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(categoryData),
+    });
+  } catch (error) {
+    const customMessage =
+      error.data?.error?.message ||
+      error.data?.message ||
+      error.message ||
+      "Failed to update category";
+
+    const updatedError = new Error(customMessage);
+    updatedError.status = error.status;
+    updatedError.errors = error.errors;
+    updatedError.data = error.data;
+
+    throw updatedError;
   }
-  return result;
 }
 
 export async function deleteCategory(id) {
-  const res = await fetch(`/api/categories/${id}`, {
-    method: "DELETE",
-  });
-  const result = await res.json();
-  if (!res.ok) {
-    throw new Error(
-      result.error?.message || result.message || "Failed to delete category",
-    );
-  }
+  try {
+    return await request(`/api/categories/${id}`, {
+      method: "DELETE",
+    });
+  } catch (error) {
+    const customMessage =
+      error.data?.error?.message ||
+      error.data?.message ||
+      error.message ||
+      "Failed to delete category";
 
-  return result;
+    const updatedError = new Error(customMessage);
+    updatedError.status = error.status;
+    updatedError.errors = error.errors;
+    updatedError.data = error.data;
+
+    throw updatedError;
+  }
 }
 
 export const mapCategoryFromAPI = (item) => ({
@@ -171,18 +202,11 @@ export async function getWeeklyStockCheck(monthId) {
 
 // stockcheck
 export async function upsertWeeklyStockCheck(payload) {
-  const res = await fetch("/api/stockcheck", {
+  return await request("/api/stockcheck", {
     method: "PUT",
     body: JSON.stringify(payload),
     headers: { "Content-Type": "application/json" },
   });
-
-  const data = await res.json();
-
-  if (!res.ok) {
-    throw new Error(data.error || JSON.stringify(data.errors));
-  }
-  return data;
 }
 
 export async function getAllPurchases() {
@@ -195,73 +219,54 @@ export async function getStockComparisonReport(
   endYear,
   endMonth,
 ) {
+  const queryParams = new URLSearchParams({
+    startYear,
+    startMonth,
+    endYear,
+    endMonth,
+  }).toString();
+
   try {
-    const res = await fetch(
-      `/api/stock/compare-stock?startYear=${startYear}&startMonth=${startMonth}&endYear=${endYear}&endMonth=${endMonth}`,
-      { method: "GET", headers: { "Cache-Control": "no-cache" } },
-    );
-
-    if (!res.ok) {
-      console.warn(
-        `[Bypass 404] Handled status: ${res.status}. Rendering table wireframe.`,
-      );
-      return {
-        success: true,
-        years: [startYear],
-        selectedMonths: [
-          { monthName: "Start Month", year: startYear },
-          { monthName: "End Month", year: endYear },
-        ],
-        groupedData: {},
-        comparisonData: [],
-      };
-    }
-
-    return await res.json();
+    return await request(`/api/stock/compare-stock?${queryParams}`, {
+      method: "GET",
+      headers: { "Cache-Control": "no-cache" },
+    });
   } catch (error) {
-    console.error("⚠️ Guarded fetch failure:", error.message);
+    if (error.status === 404) {
+      console.warn(
+        `[Bypass 404] Handled status: ${error.status}. Rendering table wireframe.`,
+      );
+    } else {
+      console.error("Guarded fetch failure:", error.message, error.errors);
+    }
     return {
       success: true,
       years: [startYear],
-      selectedMonths: [],
+      selectedMonths: [
+        { monthName: "Start Month", year: startYear },
+        { monthName: "End Month", year: endYear },
+      ],
       groupedData: {},
       comparisonData: [],
     };
   }
 }
 export async function deleteItem(targetId) {
-  const response = await fetch(`/api/stock/delete`, {
+  return await request(`/api/stock/delete`, {
     method: "DELETE",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       categoryId: targetId,
     }),
   });
-
-  const result = await response.json();
-
-  if (!response.ok) {
-    throw new Error(result.error || "Failed");
-  }
-
-  return result;
 }
 
 // add products
 export async function addProduct(data) {
-  const res = await fetch("/api/products", {
+  return request("/api/products", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
-  const resData = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const errorInstance = new Error(resData.message || "Operation failed");
-    errorInstance.status = res.status;
-    errorInstance.errors = resData.errors || null;
-    throw errorInstance;
-  }
-  return resData;
 }
 
 // get purchase for edit

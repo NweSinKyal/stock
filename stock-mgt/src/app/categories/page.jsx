@@ -21,6 +21,7 @@ import { categorySchema } from "@/lib/validations/category";
 import { useAuth } from "@/components/AuthProvider";
 import { formatZodErrors } from "@/lib/validations/validate";
 import { toast } from "sonner";
+import PageLoading from "@/components/pageLoader";
 export default function CategoryPage() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -472,16 +473,10 @@ export default function CategoryPage() {
       </div>
     );
   };
-  if (loading) {
-    return (
-      <div className="p-8 flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
-      </div>
-    );
-  }
+  if (loading) return <PageLoading />;
   return (
     <>
-      <div className="max-w-full min-h-screen px-4 lg:px-12 py-8 bg-linear-to-br bg-slate-200  md:p-8 selection:bg-blue-500/10 p-8 antialiased">
+      <div className="max-w-full min-h-screen p-8 bg-linear-to-br bg-slate-200   selection:bg-blue-500/10 antialiased">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
             <h1 className="text-2xl font-bold text-slate-900 tracking-tight">

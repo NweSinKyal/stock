@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { toast } from "sonner";
-import { Plus, ArrowLeft, Bell, CheckCircle, Loader2 } from "lucide-react";
+import { Plus, ArrowLeft, Bell, CheckCircle } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -19,6 +19,7 @@ import {
 } from "@/lib/stock-utils";
 import { monthNames } from "@/lib/constant";
 import ProductFormModal from "@/components/products/ProductForm";
+import PageLoading from "@/components/pageLoader";
 
 export default function MonthStockPage() {
   const params = useParams();
@@ -201,13 +202,7 @@ export default function MonthStockPage() {
     return Object.values(groups);
   }, [products]);
 
-  if (loading) {
-    return (
-      <div className="p-8 flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
-      </div>
-    );
-  }
+  if (loading) return <PageLoading />;
 
   if (error && !monthInfo) {
     return (
@@ -256,7 +251,7 @@ export default function MonthStockPage() {
   };
   return (
     <div className="p-8 relative min-h-screen bg-slate-200 selection:bg-blue-500/10">
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-full">
         {!canEdit && allMonths.length > 0 && (
           <div className="mb-4 p-4 bg-gray-100 border border-gray-300 rounded-lg text-gray-700 text-sm">
             {MONTH_READ_ONLY_MESSAGE} This month is view-only.

@@ -2,12 +2,13 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import { getWeeklyStockCheck, upsertWeeklyStockCheck } from "@/lib/api";
-import { Pencil, ArrowLeft, RotateCcw, Loader2 } from "lucide-react";
+import { Pencil, ArrowLeft, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { useParams } from "next/navigation";
-import StockCheckModal from "@/components/stock/StockCheckModal";
+import StockCheckModal from "@/components/stockCheck/StockCheckModal";
 import { useRouter } from "next/navigation";
 import { monthNames } from "@/lib/constant";
+import PageLoading from "@/components/pageLoader";
 
 export default function StockCheckPage() {
   const router = useRouter();
@@ -59,13 +60,7 @@ export default function StockCheckPage() {
     fetchData();
   }, [fetchData]);
 
-  if (loading) {
-    return (
-      <div className="p-8 flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
-      </div>
-    );
-  }
+  if (loading) return <PageLoading />;
 
   if (error) {
     return (
