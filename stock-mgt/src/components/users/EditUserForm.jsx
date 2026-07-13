@@ -175,41 +175,42 @@ export default function EditUserForm({
             )}
           </div>
 
-          <div className="pt-2 flex flex-col items-start gap-y-2 select-none">
-            <span className="text-[12px] font-bold text-slate-600 uppercase tracking-wider">
-              Status
-            </span>
-
-            <div className="flex items-center gap-x-2.5">
-              <button
-                type="button"
-                onClick={handleStatusToggle}
-                className={`relative cursor-pointer inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-                  editingUser.status === 1 ? "bg-emerald-500" : "bg-slate-400"
-                }`}
-              >
-                <span
-                  className={`inline-block cursor-pointer h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
-                    editingUser.status === 1
-                      ? "translate-x-4"
-                      : "translate-x-0.5"
-                  }`}
-                />
-              </button>
-
-              {/* status */}
-              <span
-                className={`w-14 text-left   font-bold uppercase tracking-wide ${
-                  editingUser.status === 1
-                    ? "text-emerald-600"
-                    : "text-slate-500"
-                }`}
-              >
-                {editingUser.status === 1 ? "Active" : "Inactive"}
+          {authUser && authUser.id !== editingUser.id && (
+            <div className="pt-2 flex flex-col items-start gap-y-2 select-none">
+              <span className="text-[12px] font-bold text-slate-600 uppercase tracking-wider">
+                Status
               </span>
-            </div>
-          </div>
 
+              <div className="flex items-center gap-x-2.5">
+                <button
+                  type="button"
+                  onClick={handleStatusToggle}
+                  className={`relative cursor-pointer inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                    editingUser.status === 1 ? "bg-emerald-500" : "bg-slate-400"
+                  }`}
+                >
+                  <span
+                    className={`inline-block cursor-pointer h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
+                      editingUser.status === 1
+                        ? "translate-x-4"
+                        : "translate-x-0.5"
+                    }`}
+                  />
+                </button>
+
+                {/* status */}
+                <span
+                  className={`w-14 text-left   font-bold uppercase tracking-wide ${
+                    editingUser.status === 1
+                      ? "text-emerald-600"
+                      : "text-slate-500"
+                  }`}
+                >
+                  {editingUser.status === 1 ? "Active" : "Inactive"}
+                </span>
+              </div>
+            </div>
+          )}
           <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
             <button
               type="button"
