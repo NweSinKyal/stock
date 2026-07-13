@@ -110,7 +110,13 @@ export default function LoginPage() {
                 autoComplete="email"
                 disabled={isLoading}
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setFieldErrors((prev) => {
+                    const { email, ...rest } = prev || {};
+                    return rest;
+                  });
+                }}
                 className={`shadow appearance-none border ${
                   fieldErrors.email ? "border-red-500" : "border-gray-300"
                 } rounded-lg w-full py-3 px-4 text-slate-600 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed`}
@@ -139,7 +145,13 @@ export default function LoginPage() {
                   autoComplete="current-password"
                   disabled={isLoading}
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setFieldErrors((prev) => {
+                      const { password, ...rest } = prev || {};
+                      return rest;
+                    });
+                  }}
                   className={`shadow appearance-none border ${
                     fieldErrors.password ? "border-red-500" : "border-gray-300"
                   } rounded-lg w-full py-3 px-4 text-slate-600 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed pr-12`}
@@ -148,7 +160,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                  className="absolute inset-y-0 cursor-pointer right-0 pr-3 flex items-center"
                   disabled={isLoading}
                 >
                   {showPassword ? (
@@ -199,7 +211,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full bg-slate-600 hover:bg-slate-800  text-white font-bold py-3 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:bg-slate-800 disabled:cursor-not-allowed transition-colors duration-200"
+                className="w-full bg-slate-600 cursor-pointer hover:bg-slate-800  text-white font-bold py-3 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:bg-slate-800 disabled:cursor-not-allowed transition-colors duration-200"
               >
                 {isLoading ? (
                   <>

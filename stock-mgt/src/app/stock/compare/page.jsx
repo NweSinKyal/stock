@@ -9,7 +9,6 @@ import { getStockComparisonReport } from "@/lib/api";
 
 import { monthNames } from "@/lib/constant";
 import PageLoading from "@/components/pageLoader";
-import { ErrorModal } from "@/components/stocks/ErrorModal";
 
 export default function CompareStockPage() {
   const router = useRouter();
@@ -23,21 +22,6 @@ export default function CompareStockPage() {
   const [selectedMonths, setSelectedMonths] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [expandedCategories, setExpandedCategories] = useState(new Set());
-  const [errorModal, setErrorModal] = useState({
-    isOpen: false,
-    message: "",
-  });
-  const closeErrorModal = () => {
-    setErrorModal({ isOpen: false, message: "" });
-  };
-  useEffect(() => {
-    if (errorModal.isOpen) {
-      const timer = setTimeout(() => {
-        closeErrorModal();
-      }, 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [errorModal.isOpen]);
 
   const getYearValue = (y) => {
     if (!y) return "";
@@ -48,10 +32,6 @@ export default function CompareStockPage() {
       cleanYear = String(y);
     }
     return cleanYear.trim() === "year" ? "" : cleanYear.trim();
-  };
-
-  const openErrorModal = (message) => {
-    setErrorModal({ isOpen: true, message });
   };
 
   useEffect(() => {
@@ -113,7 +93,7 @@ export default function CompareStockPage() {
         }
       } catch (err) {
         console.error("UI Initial Load Error:", err);
-        openErrorModal("Failed to parse initial data layout.");
+        toast.error("Failed to parse initial data layout.");
       } finally {
         setIsLoading(false);
       }
@@ -124,7 +104,7 @@ export default function CompareStockPage() {
 
   const handleCompare = async () => {
     if (!startYear || !startMonth || !endYear || !endMonth) {
-      openErrorModal("Please select all starting and ending dates.");
+      toast.error("Please select all starting and ending dates.");
       return;
     }
 
@@ -132,7 +112,7 @@ export default function CompareStockPage() {
       new Date(parseInt(startYear), parseInt(startMonth) - 1, 1) >
       new Date(parseInt(endYear), parseInt(endMonth) - 1, 1)
     ) {
-      openErrorModal(
+      toast.error(
         "Invalid date range! End date must be after or equal to start date.",
       );
       return;
@@ -162,7 +142,7 @@ export default function CompareStockPage() {
       }
     } catch (err) {
       console.error("Error handler caught:", err);
-      openErrorModal(err.message || "Failed to load comparison data.");
+      toast.error(err.message || "Failed to load comparison data.");
       setComparisonData([]);
     } finally {
       setTimeout(() => {
@@ -200,15 +180,10 @@ export default function CompareStockPage() {
   if (isLoading) return <PageLoading />;
   return (
     <div className="p-8 bg-slate-200 min-h-screen">
-      <ErrorModal
-        isOpen={errorModal.isOpen}
-        message={errorModal.message}
-        onClose={closeErrorModal}
-      />
       <div className="max-w-full">
         <div className="mb-6">
           <button
-            onClick={() => router.push("/stock")}
+            onClick={() => router.push("/stock/current")}
             className="flex items-center gap-2 text-gray-600 hover:text-gray-800 mb-2 cursor-pointer"
           >
             <ArrowLeft className="w-5 h-5" /> <span>Back to Stock</span>
@@ -310,7 +285,7 @@ export default function CompareStockPage() {
                     </th>
                     <th
                       rowSpan={2}
-                      className="text-slate-500 px-4 py-3 z-30 text-left border-r-2 border-r-gray-300 bg-gray-100 sticky left-[60px] min-w-[250px]"
+                      className="text-slate-500 px-4 py-3 z-30 text-left border-r-2 border-r-gray-300 bg-gray-100 sticky left-60px min-w-62.5"
                     >
                       Item Description
                     </th>
@@ -376,7 +351,7 @@ export default function CompareStockPage() {
                                     )}
                                   </button>
                                 </td>
-                                <td className="px-4 py-3 sticky left-[60px] font-bold text-blue-600 z-20 border-r-2 border-b border-gray-300">
+                                <td className="px-4 py-3 sticky left-15 font-bold text-blue-600 z-20 border-r-2 border-b border-gray-300">
                                   {categoryKey}
                                 </td>
                                 <td
@@ -395,7 +370,7 @@ export default function CompareStockPage() {
                                       <td className="px-4 py-3 text-center border-r border-b border-gray-300 sticky left-0 group-hover:bg-blue-50 bg-white z-10">
                                         {globalRowNumber}
                                       </td>
-                                      <td className="px-4 py-3 border-r-2 border-b border-gray-300 sticky left-[60px] group-hover:bg-blue-50 bg-white z-10 font-semibold">
+                                      <td className="px-4 py-3 border-r-2 border-b border-gray-300 sticky left-60px group-hover:bg-blue-50 bg-white z-10 font-semibold">
                                         {item.itemDescription}
                                       </td>
                                       {selectedMonths.map((_, mIdx) => {

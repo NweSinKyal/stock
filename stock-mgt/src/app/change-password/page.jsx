@@ -132,7 +132,7 @@ export default function ChangePasswordPage() {
                     setCurrentPassword(e.target.value);
                     setFieldErrors({});
                   }}
-                  className={`block w-full pl-10 pr-10 py-2.5 border rounded-lg text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 ${fieldErrors.currentPassword ? "border-red-500" : "border-gray-300"}`}
+                  className={`block w-full cursor-pointer pl-10 pr-10 py-2.5 border rounded-lg text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 ${fieldErrors.currentPassword ? "border-red-500" : "border-gray-300"}`}
                   placeholder="Enter current password"
                   disabled={isLoading}
                 />
@@ -181,7 +181,7 @@ export default function ChangePasswordPage() {
                 <button
                   type="button"
                   onClick={() => setShowNew(!showNew)}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+                  className="absolute cursor-pointer inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
                 >
                   {showNew ? (
                     <EyeOff className="h-5 w-5" />
@@ -223,7 +223,7 @@ export default function ChangePasswordPage() {
                 <button
                   type="button"
                   onClick={() => setShowConfirm(!showConfirm)}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+                  className="absolute cursor-pointer inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
                 >
                   {showConfirm ? (
                     <EyeOff className="h-5 w-5" />
@@ -242,7 +242,7 @@ export default function ChangePasswordPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-slate-600 hover:bg-slate-800 text-white font-medium rounded-lg cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isLoading ? (
                 <>

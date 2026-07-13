@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Calendar, ChevronRight, Loader2 } from "lucide-react";
+import { Calendar, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { getMonths } from "@/lib/api";
 import { setStockNavSource } from "@/lib/stock-nav";

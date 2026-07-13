@@ -37,6 +37,7 @@ export default function UserListPage() {
       setLoading(false);
     }
   };
+
   useEffect(() => {
     if (!isLoading && authUser) {
       // eslint-disable-next-line react-hooks/set-state-in-effect

@@ -7,7 +7,11 @@ export const loginSchema = z.object({
     .min(1, "The Email Address field is required.")
     .email("The Email Address field format is invalid."),
 
-  password: z.string().trim().min(1, "The Password field is required."),
+  password: z
+    .string()
+    .trim()
+    .min(1, "The Password field is required.")
+    .min(6, "The Password field must be at least 6 characters"),
 });
 
 export const changePasswordSchema = z
@@ -46,10 +50,6 @@ export const changePasswordSchema = z
   })
   .refine((data) => data.confirmPassword.trim() !== "", {
     message: "Password must not contain spaces",
-    path: ["confirmPassword"],
-  })
-  .refine((data) => data.newPassword === data.confirmPassword, {
-    message: "The Password Confirmation and Password must match",
     path: ["confirmPassword"],
   })
 

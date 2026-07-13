@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Calendar, ChevronRight, ArrowLeft, Loader2 } from "lucide-react";
+import { Calendar, ChevronRight, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { getMonths } from "@/lib/api";
@@ -53,7 +53,7 @@ export default function YearMonthsPage() {
         <div className="mb-6">
           <button
             onClick={() => router.push("/stock")}
-            className="flex items-center gap-2 text-gray-600 hover:text-gray-800 mb-2"
+            className="flex cursor-pointer items-center gap-2 text-gray-600 hover:text-gray-800 mb-2"
           >
             <ArrowLeft className="w-5 h-5" />
             <span>Back to Years</span>

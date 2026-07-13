@@ -8,21 +8,7 @@ import { getMonths, createMonth } from "@/lib/api";
 import { setStockNavSource } from "@/lib/stock-nav";
 import CreateMonthModal from "@/components/stocks/CreateMonthModal";
 import PageLoading from "@/components/pageLoader";
-
-const monthNames = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
+import { monthNames } from "@/lib/constant";
 
 export default function CurrentStockPage() {
   const router = useRouter();
@@ -42,7 +28,9 @@ export default function CurrentStockPage() {
   });
 
   const openModal = () => setIsModalOpen(true);
-  const closeModal = () => setIsModalOpen(false);
+  const closeModal = () => {
+    setIsModalOpen(false);
+  };
 
   const monthExists = months.some(
     (m) => m.year === formData.year && m.month === formData.month,
@@ -134,7 +122,7 @@ export default function CurrentStockPage() {
       </div>
       <button
         onClick={openModal}
-        className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+        className="inline-flex cursor-pointer items-center gap-2 px-4 py-2 bg-slate-600 text-white rounded-lg hover:bg-slate-800 transition-colors"
       >
         <Plus className="w-5 h-5" />
         <span>Create Month</span>
@@ -148,7 +136,6 @@ export default function CurrentStockPage() {
         setFormData={setFormData}
         monthNames={monthNames}
         currentYear={currentYear}
-        monthExists={monthExists}
         saving={saving}
       />
     </div>

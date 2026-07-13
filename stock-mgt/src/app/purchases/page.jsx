@@ -7,7 +7,6 @@ import {
   ShoppingCart,
   Filter,
   BarChart3,
-  Loader2,
 } from "lucide-react";
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { getCategories, getAllPurchases } from "@/lib/api";
@@ -68,7 +67,6 @@ export default function PurchasesPage() {
   useEffect(() => {
     loadData();
   }, []);
-
   async function loadData() {
     try {
       setLoading(true);
@@ -519,8 +517,7 @@ export default function PurchasesPage() {
               Purchase Records
             </h2>
           </div>
-
-          {isComparisonMode && comparisonData ? (
+          {isComparisonMode && comparisonData && comparisonData.length > 0 ? (
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead className="bg-gray-50 border-b border-gray-200">
