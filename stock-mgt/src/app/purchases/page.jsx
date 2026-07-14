@@ -94,7 +94,7 @@ export default function PurchasesPage() {
           unit_price: Number(p.unit_price),
           quantity_per_unit: Number(p.quantity_per_unit),
           discount_amount: Number(p.discount_amount),
-          discount_price: Number(raw.discount_price ?? 0),
+          net_price: Number(raw.net_price ?? 0),
           category_id: Number(p.category_id),
         };
       });
@@ -262,7 +262,7 @@ export default function PurchasesPage() {
                     calculateUnitPrice(
                       i.quantity,
                       i.quantity_per_unit,
-                      i.discount_price,
+                      i.net_price,
                     ),
                   0,
                 ) / monthItems.length
@@ -271,7 +271,7 @@ export default function PurchasesPage() {
             (s, i) => s + i.discount_amount,
             0,
           ),
-          total_price: monthItems.reduce((s, i) => s + i.discount_price, 0),
+          total_price: monthItems.reduce((s, i) => s + i.net_price, 0),
         };
       });
 
@@ -299,7 +299,7 @@ export default function PurchasesPage() {
     const totalPurchases = visiblePurchases.length;
 
     const totalValue = visiblePurchases.reduce(
-      (sum, p) => sum + p.discount_price,
+      (sum, p) => sum + p.net_price,
       0,
     );
 
@@ -313,11 +313,7 @@ export default function PurchasesPage() {
         ? visiblePurchases.reduce(
             (sum, p) =>
               sum +
-              calculateUnitPrice(
-                p.quantity,
-                p.quantity_per_unit,
-                p.discount_price,
-              ),
+              calculateUnitPrice(p.quantity, p.quantity_per_unit, p.net_price),
             0,
           ) / visiblePurchases.length
         : 0;
@@ -655,13 +651,13 @@ export default function PurchasesPage() {
                         {calculateUnitPrice(
                           purchase.quantity,
                           purchase.quantity_per_unit,
-                          purchase.discount_price,
+                          purchase.net_price,
                         ).toFixed(2)}{" "}
                         MMK
                       </td>
 
                       <td className="px-4 sm:px-6 py-4 text-sm text-gray-700 text-right whitespace-nowrap">
-                        {formatMMK(purchase.discount_price)} MMK
+                        {formatMMK(purchase.net_price)} MMK
                       </td>
 
                       <td className="px-4 sm:px-6 py-4 text-sm text-gray-700 text-right whitespace-nowrap">

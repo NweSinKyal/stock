@@ -1,6 +1,6 @@
 import { executeQuery, pool } from "@/lib/db";
 import { AppError } from "@/lib/errors";
- 
+
 export const productRepository = {
   async findMonthlyStockById(msdId) {
     const query = `
@@ -22,7 +22,7 @@ export const productRepository = {
     const [rows] = await pool.execute(query, [msdId]);
     return rows[0] || null;
   },
- 
+
   async findCategoryById(categoryId) {
     const query = `
       SELECT id AS category_id, parent_id, name AS category_name
@@ -32,11 +32,11 @@ export const productRepository = {
     const [rows] = await pool.execute(query, [categoryId]);
     return rows[0] || null;
   },
- 
+
   async findPurchasesByStockId(stockId) {
     const query = `
       SELECT id, monthly_stock_id, category_id, purchase_date, quantity, purchase_price,
-             discount_price, quantity_per_unit, unit_price, discount_amount
+             net_price, quantity_per_unit, unit_price, discount_amount
       FROM purchases
       WHERE monthly_stock_id = ? AND deleted_at IS NULL
       ORDER BY purchase_date DESC, id ASC
@@ -44,11 +44,11 @@ export const productRepository = {
     const [rows] = await pool.execute(query, [stockId]);
     return rows || [];
   },
- 
+
   async findPurchasesByCategoryIdWithoutStock(categoryId) {
     const query = `
       SELECT id, monthly_stock_id, category_id, purchase_date, quantity, purchase_price,
-             discount_price, quantity_per_unit, unit_price, discount_amount
+             net_price, quantity_per_unit, unit_price, discount_amount
       FROM purchases
       WHERE category_id = ? AND monthly_stock_id IS NULL AND deleted_at IS NULL
       ORDER BY purchase_date DESC, id ASC
@@ -56,7 +56,7 @@ export const productRepository = {
     const [rows] = await pool.execute(query, [categoryId]);
     return rows || [];
   },
- 
+
   async getTotalUsedForMonth(categoryId, year, month) {
     try {
       const query = `
@@ -72,7 +72,7 @@ export const productRepository = {
         LIMIT 1
       `;
       const [rows] = await pool.execute(query, [categoryId, year, month]);
- 
+
       return rows.length > 0 ? Number(rows[0].total_used || 0) : 0;
     } catch (error) {
       console.error(error);
@@ -108,7 +108,7 @@ export const productRepository = {
       );
     }
   },
- 
+
   // getting current stock by category
   async getCurrentMonthStockByCategory(categoryId, year, month) {
     try {
@@ -126,7 +126,7 @@ export const productRepository = {
       throw new AppError("Failed to verify active stock records.", 500, "db");
     }
   },
- 
+
   async getCurrentMonthStockById(id) {
     if (!id) return null;
     try {
@@ -141,7 +141,7 @@ export const productRepository = {
       );
     }
   },
- 
+
   async getStockWithMonthDetailsById(id) {
     try {
       const query = `
@@ -161,7 +161,7 @@ export const productRepository = {
       );
     }
   },
- 
+
   // get purchases by stockId
   async getPurchasesByStockId(stockId) {
     try {
@@ -177,7 +177,7 @@ export const productRepository = {
       );
     }
   },
- 
+
   // update stockBalnace
   async updateStockBalances(id, openingQty, closingQty, currentUser) {
     try {
@@ -192,7 +192,7 @@ export const productRepository = {
       );
     }
   },
- 
+
   // save with transition
   async saveStockAndPurchasesTransaction({
     stockData,
@@ -204,9 +204,9 @@ export const productRepository = {
     try {
       connection = await pool.getConnection();
       await connection.beginTransaction();
- 
+
       let stockId = stockData.id;
- 
+
       if (isEditMode) {
         if (!stockId) {
           throw new AppError(
@@ -215,7 +215,7 @@ export const productRepository = {
             "db",
           );
         }
- 
+
         //  Update montly_stock_data
         const updateStockQuery = `
           UPDATE monthly_stock_data
@@ -228,12 +228,12 @@ export const productRepository = {
           currentUser,
           stockId,
         ]);
- 
+
         // 2. get deleted purchase in edit mode
         const activeInputIds = purchases
           .map((p) => p.id)
           .filter((id) => id && !String(id).startsWith("new-"));
- 
+
         if (activeInputIds.length > 0) {
           // If the user kept some items, delete anything NOT in that list
           const placeholders = activeInputIds.map(() => "?").join(",");
@@ -259,7 +259,7 @@ export const productRepository = {
           stockData.month,
           stockData.year,
         ]);
- 
+
         let monthId;
         if (monthRows.length > 0) {
           monthId = monthRows[0].id;
@@ -271,7 +271,7 @@ export const productRepository = {
           ]);
           monthId = monthResult.insertId;
         }
- 
+
         const insertStockQuery = `
           INSERT INTO monthly_stock_data (month_id, category_id, opening_qty, closing_qty, created_by)
           VALUES (?, ?, ?, ?, ?)
@@ -285,22 +285,22 @@ export const productRepository = {
         ]);
         stockId = result.insertId;
       }
- 
+
       // insert new  purchases
       const insertPurchaseQuery = `
-        INSERT INTO purchases (monthly_stock_id, category_id, purchase_date, quantity, purchase_price, discount_amount, discount_price, quantity_per_unit, unit_price,created_by)
+        INSERT INTO purchases (monthly_stock_id, category_id, purchase_date, quantity, purchase_price, discount_amount, net_price, quantity_per_unit, unit_price,created_by)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?,?)
       `;
       // update old purchases
       const updatePurchaseQuery = `
         UPDATE purchases
-        SET purchase_date = ?, quantity = ?, purchase_price = ?, discount_amount = ?, discount_price = ?, quantity_per_unit = ?, unit_price = ?, updated_at = NOW(),updated_by=?
+        SET purchase_date = ?, quantity = ?, purchase_price = ?, discount_amount = ?, net_price = ?, quantity_per_unit = ?, unit_price = ?, updated_at = NOW(),updated_by=?
         WHERE id = ? AND monthly_stock_id = ?
       `;
- 
+
       for (const p of purchases) {
         const isNewItem = !p.id || String(p.id).startsWith("new-");
- 
+
         if (isNewItem) {
           await connection.execute(insertPurchaseQuery, [
             stockId,
@@ -309,7 +309,7 @@ export const productRepository = {
             p.quantity,
             p.purchase_price || 0.0,
             p.discount_amount || 0.0,
-            p.discount_price || 0.0,
+            p.net_price || 0.0,
             p.quantity_per_unit || 1,
             p.unit_price,
             currentUser,
@@ -321,7 +321,7 @@ export const productRepository = {
             p.quantity,
             p.purchase_price || 0.0,
             p.discount_amount || 0.0,
-            p.discount_price || 0.0,
+            p.net_price || 0.0,
             p.quantity_per_unit || 1,
             p.unit_price,
             currentUser,
@@ -330,7 +330,7 @@ export const productRepository = {
           ]);
         }
       }
- 
+
       await connection.commit();
       return { stockId };
     } catch (error) {
@@ -346,5 +346,3 @@ export const productRepository = {
     }
   },
 };
- 
- 
