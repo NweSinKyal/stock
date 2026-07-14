@@ -2,9 +2,8 @@ import {
   getUserAndPasswordByIdRepo,
   getUserByEmailRepo,
   updatePassword,
-  // updateLastLoginRepo,
+  updateLastLoginRepo,
 } from "@/repositories/user.repo";
-// Adjust repo name/paths as needed
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { AppError } from "@/lib/errors";
@@ -23,6 +22,9 @@ export async function login(data) {
       "email",
     );
   }
+  if (user && user.status === 0) {
+    throw new AppError("Your account has been inactive.", 401, "email");
+  }
 
   const isValidPassword = await bcrypt.compare(data.password, user.password);
 
@@ -30,7 +32,7 @@ export async function login(data) {
     throw new AppError("Invalid password. Please try again.", 401, "password");
   }
 
-  // await updateLastLoginRepo(user.email);
+  await updateLastLoginRepo(user.email);
   const token = jwt.sign(
     {
       userId: user.id,

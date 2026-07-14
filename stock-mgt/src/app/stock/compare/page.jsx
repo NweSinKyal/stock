@@ -2,18 +2,13 @@
 
 import React, { useState, useEffect, Fragment, useMemo } from "react";
 import { toast } from "sonner";
-import {
-  ArrowLeft,
-  ChevronDown,
-  ChevronRight,
-  X,
-  AlertCircle,
-} from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { getStockComparisonReport } from "@/lib/api";
 
 import { monthNames } from "@/lib/constant";
+import PageLoading from "@/components/pageLoader";
 
 export default function CompareStockPage() {
   const router = useRouter();
@@ -27,19 +22,6 @@ export default function CompareStockPage() {
   const [selectedMonths, setSelectedMonths] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [expandedCategories, setExpandedCategories] = useState(new Set());
-  const [errorModal, setErrorModal] = useState({
-    isOpen: false,
-    message: "",
-  });
-
-  useEffect(() => {
-    if (errorModal.isOpen) {
-      const timer = setTimeout(() => {
-        closeErrorModal();
-      }, 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [errorModal.isOpen]);
 
   const getYearValue = (y) => {
     if (!y) return "";
@@ -50,14 +32,6 @@ export default function CompareStockPage() {
       cleanYear = String(y);
     }
     return cleanYear.trim() === "year" ? "" : cleanYear.trim();
-  };
-
-  const openErrorModal = (message) => {
-    setErrorModal({ isOpen: true, message });
-  };
-
-  const closeErrorModal = () => {
-    setErrorModal({ isOpen: false, message: "" });
   };
 
   useEffect(() => {
@@ -119,7 +93,7 @@ export default function CompareStockPage() {
         }
       } catch (err) {
         console.error("UI Initial Load Error:", err);
-        openErrorModal("Failed to parse initial data layout.");
+        toast.error("Failed to parse initial data layout.");
       } finally {
         setIsLoading(false);
       }
@@ -130,7 +104,7 @@ export default function CompareStockPage() {
 
   const handleCompare = async () => {
     if (!startYear || !startMonth || !endYear || !endMonth) {
-      openErrorModal("Please select all starting and ending dates.");
+      toast.error("Please select all starting and ending dates.");
       return;
     }
 
@@ -138,7 +112,7 @@ export default function CompareStockPage() {
       new Date(parseInt(startYear), parseInt(startMonth) - 1, 1) >
       new Date(parseInt(endYear), parseInt(endMonth) - 1, 1)
     ) {
-      openErrorModal(
+      toast.error(
         "Invalid date range! End date must be after or equal to start date.",
       );
       return;
@@ -164,11 +138,11 @@ export default function CompareStockPage() {
         );
         setExpandedCategories(allCategories);
       } else {
-        toast.info("No data found for the selected range.");
+        toast.error("No data found for the selected range.");
       }
     } catch (err) {
       console.error("Error handler caught:", err);
-      openErrorModal(err.message || "Failed to load comparison data.");
+      toast.error(err.message || "Failed to load comparison data.");
       setComparisonData([]);
     } finally {
       setTimeout(() => {
@@ -203,35 +177,13 @@ export default function CompareStockPage() {
     return null;
   };
 
-  const ErrorModal = () => {
-    if (!errorModal.isOpen) return null;
-    return (
-      <div className="fixed top-4 right-4 z-[9999] max-w-sm w-full animate-in slide-in-from-top-4 duration-300">
-        <div className="bg-red-50 rounded-xl border border-red-200/50 p-4 relative">
-          <button
-            onClick={closeErrorModal}
-            className="absolute top-2 right-2 p-1.5 text-gray-400 hover:text-gray-600"
-          >
-            <X className="w-4 h-4" />
-          </button>
-          <div className="flex items-start gap-3 pl-2">
-            <AlertCircle className="w-7 h-7 text-red-600 shrink-0" />
-            <p className="text-sm text-red-600 font-medium leading-relaxed">
-              {errorModal.message}
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  };
-
+  if (isLoading) return <PageLoading />;
   return (
     <div className="p-8 bg-slate-200 min-h-screen">
-      <ErrorModal />
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-full">
         <div className="mb-6">
           <button
-            onClick={() => router.push("/stock")}
+            onClick={() => router.push("/stock/current")}
             className="flex items-center gap-2 text-gray-600 hover:text-gray-800 mb-2 cursor-pointer"
           >
             <ArrowLeft className="w-5 h-5" /> <span>Back to Stock</span>
@@ -250,7 +202,7 @@ export default function CompareStockPage() {
                 <select
                   value={startYear}
                   onChange={(e) => setStartYear(e.target.value)}
-                  className="col-span-2 px-3 py-2.5 bg-gray-50 border rounded-xl text-sm cursor-pointer"
+                  className="text-slate-500 col-span-2 px-3 py-2.5 bg-gray-50 border rounded-xl text-sm cursor-pointer"
                 >
                   {years.filter(Boolean).map((year, idx) => (
                     <option key={idx} value={year}>
@@ -261,7 +213,7 @@ export default function CompareStockPage() {
                 <select
                   value={startMonth}
                   onChange={(e) => setStartMonth(e.target.value)}
-                  className="col-span-3 px-3 py-2.5 bg-gray-50 border rounded-xl text-sm cursor-pointer"
+                  className="text-slate-500 col-span-3 px-3 py-2.5 bg-gray-50 border rounded-xl text-sm cursor-pointer"
                 >
                   {monthNames.map((name, index) => {
                     const monthId = String(index + 1).padStart(2, "0");
@@ -283,7 +235,7 @@ export default function CompareStockPage() {
                 <select
                   value={endYear}
                   onChange={(e) => setEndYear(e.target.value)}
-                  className="col-span-2 px-3 py-2.5 bg-gray-50 border rounded-xl text-sm cursor-pointer"
+                  className="col-span-2 px-3 py-2.5 text-slate-500 bg-gray-50 border rounded-xl text-sm cursor-pointer"
                 >
                   {years.filter(Boolean).map((year, idx) => (
                     <option key={idx} value={year}>
@@ -294,7 +246,7 @@ export default function CompareStockPage() {
                 <select
                   value={endMonth}
                   onChange={(e) => setEndMonth(e.target.value)}
-                  className="col-span-3 px-3 py-2.5 bg-gray-50 border rounded-xl text-sm cursor-pointer"
+                  className="text-slate-500 col-span-3 px-3 py-2.5 bg-gray-50 border rounded-xl text-sm cursor-pointer"
                 >
                   {monthNames.map((name, index) => {
                     const monthId = String(index + 1).padStart(2, "0");
@@ -311,7 +263,7 @@ export default function CompareStockPage() {
             <button
               onClick={handleCompare}
               disabled={isLoading}
-              className="px-6 py-2.5 bg-slate-600 text-white rounded-xl h-11 disabled:bg-gray-400 cursor-pointer"
+              className="px-6 py-2.5 bg-slate-600 hover:bg-slate-700 text-white rounded-xl h-11 disabled:bg-gray-400 cursor-pointer"
             >
               {isLoading ? "Loading..." : "Compare"}
             </button>
@@ -327,13 +279,13 @@ export default function CompareStockPage() {
                   <tr className="bg-gray-100 border-gray-300">
                     <th
                       rowSpan={2}
-                      className="px-4 py-3 z-30 text-left border-r border-gray-300 sticky left-0 bg-gray-100 min-w-[60px]"
+                      className=" text-slate-500 px-4 py-3 z-30 border-r border-gray-300 sticky left-0 bg-gray-100 min-w-15"
                     >
                       No
                     </th>
                     <th
                       rowSpan={2}
-                      className="px-4 py-3 z-30 text-left border-r-2 border-r-gray-300 bg-gray-100 sticky left-[60px] min-w-[250px]"
+                      className="text-slate-500 px-4 py-3 z-30 text-left border-r-2 border-r-gray-300 bg-gray-100 sticky left-60px min-w-62.5"
                     >
                       Item Description
                     </th>
@@ -341,7 +293,7 @@ export default function CompareStockPage() {
                       <th
                         key={index}
                         colSpan={3}
-                        className="px-4 py-3 text-center border-r-2 border-r-gray-300 border-b border-b-gray-300 bg-blue-50/30"
+                        className="text-slate-500 px-4 py-3 text-center border-r-2 border-r-gray-300 border-b border-b-gray-300 bg-blue-50/30"
                       >
                         <div className="font-bold">{month?.monthName}</div>
                         <div className="text-xs text-gray-500">
@@ -350,6 +302,7 @@ export default function CompareStockPage() {
                       </th>
                     ))}
                   </tr>
+
                   <tr className="bg-gray-100 border-b border-b-gray-300">
                     {selectedMonths.map((_, mIdx) => (
                       <Fragment key={mIdx}>
@@ -389,8 +342,8 @@ export default function CompareStockPage() {
                                 className="border-b border-gray-300 hover:bg-blue-50/20"
                                 onClick={() => toggleCategory(categoryKey)}
                               >
-                                <td className="px-4 py-3 sticky left-0 border-r border-b border-gray-300">
-                                  <button>
+                                <td className="text-slate-500 px-4 py-3 sticky left-0 border-r border-b border-gray-300">
+                                  <button className="flex items-center justify-center w-full h-full cursor-pointer">
                                     {isExpanded ? (
                                       <ChevronDown className="w-4 h-4" />
                                     ) : (
@@ -398,7 +351,7 @@ export default function CompareStockPage() {
                                     )}
                                   </button>
                                 </td>
-                                <td className="px-4 py-3 sticky left-[60px] font-bold text-blue-900 z-20 border-r-2 border-b border-gray-300">
+                                <td className="px-4 py-3 sticky left-15 font-bold text-blue-600 z-20 border-r-2 border-b border-gray-300">
                                   {categoryKey}
                                 </td>
                                 <td
@@ -412,12 +365,12 @@ export default function CompareStockPage() {
                                   return (
                                     <tr
                                       key={itemIndex}
-                                      className="group border-b border-b-gray-300"
+                                      className="text-slate-500 group border-b border-b-gray-300"
                                     >
                                       <td className="px-4 py-3 text-center border-r border-b border-gray-300 sticky left-0 group-hover:bg-blue-50 bg-white z-10">
                                         {globalRowNumber}
                                       </td>
-                                      <td className="px-4 py-3 border-r-2 border-b border-gray-300 sticky left-[60px] group-hover:bg-blue-50 bg-white z-10 font-semibold">
+                                      <td className="px-4 py-3 border-r-2 border-b border-gray-300 sticky left-60px group-hover:bg-blue-50 bg-white z-10 font-semibold">
                                         {item.itemDescription}
                                       </td>
                                       {selectedMonths.map((_, mIdx) => {

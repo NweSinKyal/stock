@@ -11,7 +11,6 @@ export default function CreateMonthModal({
   setFormData,
   monthNames,
   currentYear,
-  monthExists,
   saving,
 }) {
   if (!isOpen) return null;
@@ -80,11 +79,6 @@ export default function CreateMonthModal({
                     {formData.year}_{monthNames[formData.month - 1]}
                   </span>
                 </p>
-                {monthExists && (
-                  <p className="text-xs text-red-600 mt-2">
-                    This year and month already exists.
-                  </p>
-                )}
               </div>
             </div>
 
@@ -92,15 +86,15 @@ export default function CreateMonthModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                className="flex-1 px-4 py-2 cursor-pointer border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
                 disabled={saving}
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
-                disabled={saving || monthExists}
+                className="flex-1 px-4 py-2 bg-slate-600 hover:bg-slate-800 cursor-pointer text-white rounded-lg  transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+                disabled={saving}
               >
                 {saving && <Loader2 className="w-4 h-4 animate-spin" />}
                 Create

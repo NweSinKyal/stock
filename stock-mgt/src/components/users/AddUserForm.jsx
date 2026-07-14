@@ -114,7 +114,7 @@ export default function AddUserForm({ isOpen, onUserAdded, onClose }) {
           ) : null}
 
           <div className="flex flex-col items-start">
-            <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">
+            <label className="block text-[12px] font-bold text-slate-600 uppercase tracking-wider mb-1">
               Full Name *
             </label>
             <input
@@ -124,7 +124,7 @@ export default function AddUserForm({ isOpen, onUserAdded, onClose }) {
               value={formData.name}
               placeholder="Enter full name"
               onChange={handleChange}
-              className={`w-full px-3.5 py-2 bg-white border  rounded-xl text-sm text-slate-700 placeholder-slate-400 focus:outline-none  transition-all shadow-xs ${fieldErrors.name?._errors ? "border-red-400" : "border-slate-200"}`}
+              className={`w-full px-3.5 py-2 focus:outline-slate-400 bg-white border  rounded-xl   text-slate-700 placeholder-slate-400   transition-all shadow-xs ${fieldErrors.name?._errors ? "border-red-400" : "border-slate-200"}`}
             />
             <div className="min-h-4.5 w-full text-left">
               {fieldErrors.name?._errors && (
@@ -136,7 +136,7 @@ export default function AddUserForm({ isOpen, onUserAdded, onClose }) {
           </div>
 
           <div className="flex flex-col items-start">
-            <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">
+            <label className="block text-[12px] font-bold text-slate-600 uppercase tracking-wider mb-1">
               Email *
             </label>
             <input
@@ -145,7 +145,7 @@ export default function AddUserForm({ isOpen, onUserAdded, onClose }) {
               value={formData.email}
               placeholder="Enter email address"
               onChange={handleChange}
-              className={`w-full px-3.5 py-2 bg-white border  rounded-xl text-sm text-slate-700 placeholder-slate-400 focus:outline-none  transition-all shadow-xs ${fieldErrors.email?._errors ? "border-red-400" : "border-slate-200"}`}
+              className={`w-full px-3.5 py-2 focus:outline-slate-400 bg-white border  rounded-xl  text-slate-700 placeholder-slate-400   transition-all shadow-xs ${fieldErrors.email?._errors ? "border-red-400" : "border-slate-200"}`}
             />
             <div className="min-h-4.5 w-full text-left">
               {fieldErrors.email?._errors && (
@@ -157,7 +157,7 @@ export default function AddUserForm({ isOpen, onUserAdded, onClose }) {
           </div>
 
           <div className="flex flex-col items-start">
-            <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">
+            <label className="block text-[12px] font-bold text-slate-600 uppercase tracking-wider mb-1">
               Password *
             </label>
             <div className="relative w-full">
@@ -167,7 +167,7 @@ export default function AddUserForm({ isOpen, onUserAdded, onClose }) {
                 value={formData.password}
                 placeholder="Enter password"
                 onChange={handleChange}
-                className={`w-full px-3.5 py-2 bg-white border  rounded-xl text-sm text-slate-700 placeholder-slate-400 focus:outline-none  transition-all shadow-xs ${fieldErrors.password?._errors ? "border-red-400" : "border-slate-200"}`}
+                className={`w-full px-3.5 py-2 focus:outline-slate-400 bg-white border  rounded-xl  text-slate-700 placeholder-slate-400   transition-all shadow-xs ${fieldErrors.password?._errors ? "border-red-400" : "border-slate-200"}`}
               />
               <button
                 type="button"
@@ -191,7 +191,7 @@ export default function AddUserForm({ isOpen, onUserAdded, onClose }) {
           </div>
 
           <div className="flex flex-col items-start">
-            <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">
+            <label className="block text-[12px] font-bold text-slate-600 uppercase tracking-wider mb-1">
               Confirm Password *
             </label>
             <div className="relative w-full">
@@ -201,7 +201,7 @@ export default function AddUserForm({ isOpen, onUserAdded, onClose }) {
                 value={formData.confirm_password}
                 placeholder="Confirm password"
                 onChange={handleChange}
-                className={`w-full px-3.5 py-2 bg-white border  rounded-xl text-sm text-slate-700 placeholder-slate-400 focus:outline-none  transition-all shadow-xs ${fieldErrors.confirm_password?._errors ? "border-red-400" : "border-slate-200"}`}
+                className={`w-full px-3.5 py-2 focus:outline-slate-400 bg-white border  rounded-xl  text-slate-700 placeholder-slate-400   transition-all shadow-xs ${fieldErrors.confirm_password?._errors ? "border-red-400" : "border-slate-200"}`}
               />
               <button
                 type="button"
@@ -229,14 +229,14 @@ export default function AddUserForm({ isOpen, onUserAdded, onClose }) {
               type="button"
               onClick={handleCloseWithReset}
               disabled={loading}
-              className="px-4 py-2 border border-slate-400 rounded-xl cursor-pointer text-xs font-semibold text-slate-600 hover:bg-slate-50 transition active:scale-95 disabled:opacity-50"
+              className="px-4 py-2 border border-slate-400 rounded-xl cursor-pointer   font-semibold text-slate-600 hover:bg-slate-50 transition active:scale-95 disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-4 py-2 bg-slate-800 cursor-pointer hover:bg-slate-900 text-white rounded-xl text-xs font-semibold shadow-xs transition active:scale-95 disabled:bg-slate-400"
+              className="px-4 py-2 disabled:cursor-not-allowed bg-slate-800 cursor-pointer hover:bg-slate-900 text-white rounded-xl  font-semibold shadow-xs transition active:scale-95 disabled:bg-slate-400"
             >
               {loading ? "Creating..." : "Create"}
             </button>

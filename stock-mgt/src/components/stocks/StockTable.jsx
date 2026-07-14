@@ -178,7 +178,7 @@ export default function StockTable({
                     >
                       <button
                         onClick={() => toggleExpand(parent.id)}
-                        className="flex items-center gap-2 text-left w-full font-semibold text-gray-900"
+                        className="flex items-center cursor-pointer gap-2 text-left w-full font-semibold text-gray-900"
                       >
                         {isParentExpanded ? (
                           <ChevronDown className="w-4 h-4 text-blue-600" />
@@ -339,7 +339,7 @@ export default function StockTable({
                                   )
                                 }
                                 disabled={!canEdit}
-                                className="p-1 text-blue-600 cursor-pointer hover:text-blue-800 disabled:opacity-40"
+                                className="p-1 text-blue-600 disabled:cursor-not-allowed cursor-pointer hover:text-blue-800 disabled:opacity-40"
                               >
                                 <Pencil className="w-3.5 h-3.5" />
                               </button>

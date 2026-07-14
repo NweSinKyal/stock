@@ -1,26 +1,13 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Calendar, ChevronRight, ArrowLeft, Loader2 } from "lucide-react";
+import { Calendar, ChevronRight, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { getMonths } from "@/lib/api";
 import { setStockNavSource } from "@/lib/stock-nav";
-
-const monthNames = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
+import { monthNames } from "@/lib/constant";
+import PageLoading from "@/components/pageLoader";
 
 export default function YearMonthsPage() {
   const params = useParams();
@@ -58,21 +45,15 @@ export default function YearMonthsPage() {
     }
   }
 
-  if (loading) {
-    return (
-      <div className="p-8 flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
-      </div>
-    );
-  }
+  if (loading) return <PageLoading />;
 
   return (
     <div className="p-8 relative min-h-screen bg-linear-to-br bg-slate-200   selection:bg-blue-500/10">
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-6xl">
         <div className="mb-6">
           <button
             onClick={() => router.push("/stock")}
-            className="flex items-center gap-2 text-gray-600 hover:text-gray-800 mb-2"
+            className="flex cursor-pointer items-center gap-2 text-gray-600 hover:text-gray-800 mb-2"
           >
             <ArrowLeft className="w-5 h-5" />
             <span>Back to Years</span>

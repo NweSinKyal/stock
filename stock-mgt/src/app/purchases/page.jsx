@@ -7,11 +7,11 @@ import {
   ShoppingCart,
   Filter,
   BarChart3,
-  Loader2,
 } from "lucide-react";
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { getCategories, getAllPurchases } from "@/lib/api";
 import { buildCategoryTree } from "@/lib/buildCategoryTree";
+import PageLoading from "@/components/pageLoader";
 
 const MONTH_NAMES = [
   "Jan",
@@ -67,7 +67,6 @@ export default function PurchasesPage() {
   useEffect(() => {
     loadData();
   }, []);
-
   async function loadData() {
     try {
       setLoading(true);
@@ -337,17 +336,11 @@ export default function PurchasesPage() {
     getFilteredBase,
   ]);
 
-  if (loading) {
-    return (
-      <div className="p-6 min-h-screen flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
-      </div>
-    );
-  }
+  if (loading) return <PageLoading />;
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 sm:p-6">
-      <div className="max-w-7xl mx-auto">
+    <div className="min-h-screen bg-gray-50 p-8 sm:p-6">
+      <div className="max-w-full">
         {error && (
           <div className="mb-4 p-4 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm flex items-center justify-between">
             <span>{error}</span>
@@ -524,8 +517,7 @@ export default function PurchasesPage() {
               Purchase Records
             </h2>
           </div>
-
-          {isComparisonMode && comparisonData ? (
+          {isComparisonMode && comparisonData && comparisonData.length > 0 ? (
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead className="bg-gray-50 border-b border-gray-200">
