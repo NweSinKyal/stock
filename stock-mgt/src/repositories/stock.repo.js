@@ -48,7 +48,7 @@ export async function batchInsertNewMonthStockRepo(records) {
       Number(rec.newMonthId),
       Number(rec.category_id),
       Number(rec.closing_qty),
-      0,
+      Number(rec.closing_qty),
       Number(rec.created_by),
     );
   });
