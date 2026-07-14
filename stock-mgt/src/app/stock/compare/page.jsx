@@ -285,7 +285,7 @@ export default function CompareStockPage() {
                     </th>
                     <th
                       rowSpan={2}
-                      className="text-slate-500 px-4 py-3 z-30 text-left border-r-2 border-r-gray-300 bg-gray-100 sticky left-60px min-w-62.5"
+                      className="text-slate-500 px-4 py-3 z-30 text-left border-r-2 border-r-gray-300 bg-gray-100 sticky left-15 min-w-62.5"
                     >
                       Item Description
                     </th>
@@ -370,7 +370,7 @@ export default function CompareStockPage() {
                                       <td className="px-4 py-3 text-center border-r border-b border-gray-300 sticky left-0 group-hover:bg-blue-50 bg-white z-10">
                                         {globalRowNumber}
                                       </td>
-                                      <td className="px-4 py-3 border-r-2 border-b border-gray-300 sticky left-60px group-hover:bg-blue-50 bg-white z-10 font-semibold">
+                                      <td className="px-4 py-3 border-r-2 border-b border-gray-300 sticky left-15 group-hover:bg-blue-50 bg-white z-10 font-semibold">
                                         {item.itemDescription}
                                       </td>
                                       {selectedMonths.map((_, mIdx) => {
