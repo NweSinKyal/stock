@@ -91,7 +91,7 @@ CREATE TABLE IF NOT EXISTS purchases (
     purchase_date DATE NOT NULL,
     quantity INT NOT NULL,
     purchase_price DECIMAL(10,2) DEFAULT 0.00,
-    discount_price DECIMAL(10,2) DEFAULT 0.00,
+    net_price DECIMAL(10,2) DEFAULT 0.00,
     quantity_per_unit INT DEFAULT 1,
     unit_price DECIMAL(10,2) NOT NULL,
     discount_amount DECIMAL(10,2) DEFAULT 0.00,
