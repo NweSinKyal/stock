@@ -16,6 +16,7 @@ import {
   ChevronLeft,
   ChevronRight,
   LoaderCircle,
+  AlertTriangle,
 } from "lucide-react";
 import {
   getStockNavSource,
@@ -40,6 +41,7 @@ const navigation = [
     href: "/stock/current",
     icon: Package,
     navSource: "stock-mgt",
+    showWarning: true,
     isActive: (pathname, stockNavSource) =>
       pathname === "/stock/current" ||
       (isMonthStockPath(pathname) && stockNavSource === "stock-mgt"),
@@ -77,11 +79,23 @@ export default function Sidebar({ onCollapsedChange, initialCollapsed }) {
   const [isCollapsed, setIsCollapsed] = useState(initialCollapsed);
   const [isMounted, setIsMounted] = useState(false);
   const [stockNavSource, setStockNavSourceState] = useState("dashboard");
+  const [hasLowStock, setHasLowStock] = useState(false);
 
   const { authUser, isLoading } = useAuth();
 
   useEffect(() => {
     setIsMounted(true);
+
+    const checkStockStatus = () => {
+      if (typeof window !== "undefined") {
+        setHasLowStock(!!window.__hasLowStock);
+      }
+    };
+
+    checkStockStatus();
+    window.addEventListener("stock_threshold_check", checkStockStatus);
+    return () =>
+      window.removeEventListener("stock_threshold_check", checkStockStatus);
   }, []);
 
   useEffect(() => {
@@ -152,6 +166,8 @@ export default function Sidebar({ onCollapsedChange, initialCollapsed }) {
             ? item.isActive(pathname, stockNavSource)
             : false;
 
+          const showAlert = item.showWarning && hasLowStock;
+
           return (
             <Link
               key={item.name}
@@ -166,10 +182,29 @@ export default function Sidebar({ onCollapsedChange, initialCollapsed }) {
                   ? "bg-blue-600 text-white"
                   : "text-gray-300 hover:bg-gray-700"
               }`}
-              title={isCollapsed ? item.name : undefined}
+              title={
+                isCollapsed && showAlert
+                  ? `${item.name}(Low Stock Alert)`
+                  : isCollapsed
+                    ? item.name
+                    : undefined
+              }
             >
-              <Icon className="w-6 h-6 shrink-0" />
-              {!isCollapsed && <span className="font-medium">{item.name}</span>}
+              <div className="relative">
+                <Icon className="w-6 h-6 shrink-0" />
+                {isCollapsed && showAlert && (
+                  <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-yellow-500 rounded-full border border-[#1a2332]" />
+                )}
+              </div>
+
+              {!isCollapsed && (
+                <div className="flex items-center justify-between w-full">
+                  <span className="font-medium">{item.name}</span>
+                  {showAlert && (
+                    <AlertTriangle className="w-5 h-5 text-yellow-400 ml-2" />
+                  )}
+                </div>
+              )}
             </Link>
           );
         })}

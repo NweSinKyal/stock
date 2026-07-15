@@ -72,6 +72,18 @@ export default function MonthStockPage() {
         : response.products || [];
 
       setProducts(rawProducts);
+
+      if (typeof window !== "undefined") {
+        const hasLowStockItem = rawProducts.some((product) => {
+          const threshold =
+            product.minimum_threshold ?? product.minimumThreshold ?? 0;
+          const currentStock = product.closing_qty ?? product.closingQty ?? 0;
+          return currentStock <= threshold;
+        });
+
+        window.__hasLowStock = hasLowStockItem;
+        window.dispatchEvent(new Event("stock_threshold_check"));
+      }
     } catch (err) {
       setError(err.message || "Failed to load real-time stock data");
     } finally {
