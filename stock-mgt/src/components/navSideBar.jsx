@@ -16,6 +16,7 @@ import {
   ChevronLeft,
   ChevronRight,
   LoaderCircle,
+  BarChart3,
 } from "lucide-react";
 import {
   getStockNavSource,
@@ -55,6 +56,12 @@ const navigation = [
     href: "/purchases",
     icon: ShoppingBag,
     isActive: (pathname) => pathname.startsWith("/purchases"),
+  },
+  {
+    name: "Report & Analytic",
+    href: "/reports",
+    icon: BarChart3,
+    isActive: (pathname) => pathname.startsWith("/reports"),
   },
   {
     name: "Compare Stock",
