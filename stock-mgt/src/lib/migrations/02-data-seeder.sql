@@ -152,11 +152,11 @@ INSERT INTO monthly_stock_data (id, month_id, category_id, opening_qty, closing_
 
 -- June 2026 (month_id=18)
 
-(31,18, 2, 53, 52, 1),  -- Laptops: Open 53 + Bought 0 - Used 1 = 52
+(31,18, 2, 53, 0, 1),  -- Laptops: Open 53 + Bought 0 - Used 1 = 52
 
 (32,18, 3, 65, 64, 1),  -- Test Devices: Open 65 + Bought 0 - Used 1 = 64
 
-(33,18, 4, 65, 78, 1),  -- Monitors: Open 65 + Bought 15 - Used 2 = 78
+(33,18, 4, 65, 0, 1),  -- Monitors: Open 65 + Bought 15 - Used 2 = 78
 
 (34,18, 6, 53, 52, 1),  -- Keyboards: Open 53 + Bought 0 - Used 1 = 52
 
@@ -259,11 +259,11 @@ INSERT INTO weekly_stock_check (month_id, category_id, used_qty_1st_week, used_q
 
 -- June 2026
 
-(18, 2, 0, 1, 0, 0, 0, TRUE, TRUE, TRUE, TRUE, FALSE, 1),
+(18, 2, 0, 1, 0, 52, 0, TRUE, TRUE, TRUE, TRUE, FALSE, 1),
 
 (18, 3, 1, 0, 0, 0, 0, TRUE, TRUE, TRUE, TRUE, FALSE, 1),
 
-(18, 4, 1, 0, 1, 0, 0, TRUE, TRUE, TRUE, TRUE, FALSE, 1),
+(18, 4, 1, 78, 1, 0, 0, TRUE, TRUE, TRUE, TRUE, FALSE, 1),
 
 (18, 6, 0, 0, 1, 0, 0, TRUE, TRUE, TRUE, TRUE, FALSE, 1),
 
@@ -292,7 +292,7 @@ INSERT INTO weekly_stock_check (month_id, category_id, used_qty_1st_week, used_q
 
 -- =========================================================================
 
-INSERT INTO purchases (monthly_stock_id, category_id, purchase_date, quantity, purchase_price, discount_price, quantity_per_unit, unit_price, discount_amount, created_by) VALUES
+INSERT INTO purchases (monthly_stock_id, category_id, purchase_date, quantity, purchase_price, net_price, quantity_per_unit, unit_price, discount_amount, created_by) VALUES
 
 -- Jan 2026 Purchases (High volume, up to 3 separate purchase dates per item)
 

@@ -120,7 +120,7 @@ export class ProductService {
       prevMonth,
     );
 
-    const processedPurchases = this.getDiscountAndUnitPrice(purchases); // overriding discount_price and unit_price in backend
+    const processedPurchases = this.getDiscountAndUnitPrice(purchases); // overriding net_price and unit_price in backend
     const totalPurchased = processedPurchases.reduce(
       (sum, p) => sum + p.quantity,
       0,
@@ -287,7 +287,7 @@ export class ProductService {
         totalItems > 0 ? parseFloat((netPrice / totalItems).toFixed(2)) : 0;
       return {
         ...p,
-        discount_price: netPrice,
+        net_price: netPrice,
         unit_price: unitPrice,
       };
     });

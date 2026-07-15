@@ -34,7 +34,7 @@ class CompareStockRepository {
         IFNULL(w.used_qty_5th_week, 0) AS used_qty_5th_week,
         IFNULL(SUM(p.quantity), 0) AS total_purchase_qty,
         IFNULL(
-           SUM (p.discount_price),0
+           SUM (p.net_price),0
         ) AS unit_price
 
       FROM monthly_stock_data m
