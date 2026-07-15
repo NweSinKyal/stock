@@ -68,7 +68,7 @@ export async function getRawStockReportRepo(monthId) {
         p.monthly_stock_id,
         p.category_id,
         p.quantity,
-        p.discount_price,
+        p.net_price,
         ROW_NUMBER() OVER (PARTITION BY p.monthly_stock_id, p.category_id ORDER BY p.purchase_date ASC, p.id ASC) AS row_num
       FROM purchases p
       INNER JOIN monthly_stock_data m_stock ON p.monthly_stock_id = m_stock.id
@@ -88,7 +88,7 @@ export async function getRawStockReportRepo(monthId) {
       COALESCE(MAX(CASE WHEN rp.row_num = 1 THEN rp.quantity END), 0) AS purchase_qty_1st,
       COALESCE(MAX(CASE WHEN rp.row_num = 2 THEN rp.quantity END), 0) AS purchase_qty_2nd,
       COALESCE(MAX(CASE WHEN rp.row_num = 3 THEN rp.quantity END), 0) AS purchase_qty_3rd,
-      COALESCE(SUM(rp.discount_price), 0) AS total_discount_price,
+      COALESCE(SUM(rp.net_price), 0) AS total_discount_price,
       
       COALESCE(w.used_qty_1st_week, 0) AS used_qty_1st_week,
       COALESCE(w.used_qty_2nd_week, 0) AS used_qty_2nd_week,
