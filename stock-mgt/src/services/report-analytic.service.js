@@ -1,6 +1,11 @@
-import { getDateRepo, getChartData } from "@/repositories/report-analytic.repo";
+import {
+  getDateRepo,
+  getChartData,
+  getRecentPurchasesRepo,
+} from "@/repositories/report-analytic.repo";
 import { AppError } from "@/lib/errors";
 import { monthNames } from "@/lib/constant";
+import { da, it } from "zod/locales";
 import { success } from "zod";
 
 export const getDateService = async () => {
@@ -127,6 +132,35 @@ export async function getReportAnalyticsService(startDate, endDate) {
       error: {
         code: "SERVICE_ERROR",
         message: "Failed to generate analytics report",
+        details: error.message,
+      },
+    };
+  }
+}
+
+export async function getRecentPurchasesService() {
+  try {
+    const rawPurchases = await getRecentPurchasesRepo(5);
+
+    const formattedPurchases = rawPurchases.map((item) => ({
+      id: String(item.id),
+      categoryName: item.categoryName || "Unknown",
+      quantity: parseInt(item.quantity, 10) || 0,
+      net_price: parseFloat(item.net_price) || 0.0,
+      purchase_date: new Date(item.purchase_date).toISOString(),
+    }));
+
+    return {
+      success: true,
+      data: formattedPurchases,
+    };
+  } catch (error) {
+    console.error("Error in getRecentPurchasesService:", error);
+    return {
+      success: false,
+      error: {
+        code: "SERVICE_ERROR",
+        message: "Failed to fetch recent purchases",
         details: error.message,
       },
     };

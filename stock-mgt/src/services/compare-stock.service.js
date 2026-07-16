@@ -17,7 +17,6 @@ export function generateSelectedMonthsRange(
   while (current <= end) {
     const monthId = current.getMonth() + 1;
     const yearStr = String(current.getFullYear());
-    // FIXED: Use the index from your imported array
     const nameStr = monthNames[current.getMonth()] || "";
 
     monthsRange.push({

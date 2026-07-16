@@ -109,3 +109,27 @@ export async function getChartData(startDate, endDate) {
     throw error;
   }
 }
+
+export async function getRecentPurchasesRepo(limit = 5) {
+  const safeLimit = parseInt(limit, 10) || 5;
+  const query = `
+  SELECT p.id,
+  c.name AS categoryName,
+  p.quantity,
+  p.net_price,
+  p.purchase_date
+  FROM purchases p
+  INNER JOIN category c ON p.category_id = c.id
+  WHERE p.deleted_at IS NULL
+  ORDER BY p.purchase_date DESC,p.id DESC
+  LIMIT ${safeLimit};
+  `;
+
+  try {
+    const rows = await executeQuery(query);
+    return rows;
+  } catch (error) {
+    console.error("Database error in getRecentPurchasesRepo:", error);
+    throw error;
+  }
+}
