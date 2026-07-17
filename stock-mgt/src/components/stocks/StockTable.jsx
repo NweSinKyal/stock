@@ -254,33 +254,33 @@ export default function StockTable({
                             </div>
                           </td>
 
-                          <td className="px-3 py-2 text-center border-r border-gray-200 font-bold text-blue-600">
+                          <td className="px-3 py-2 text-right border-r border-gray-200 font-bold text-blue-600">
                             {Number(productPrice).toLocaleString()}
                           </td>
-                          <td className="px-3 py-2 text-center border-r border-gray-200">
+                          <td className="px-3 py-2 text-right border-r border-gray-200">
                             {openingQty}
                           </td>
-                          <td className="px-3 py-2 text-center border-r border-gray-200 bg-blue-50/20">
+                          <td className="px-3 py-2 text-right border-r border-gray-200 bg-blue-50/20">
                             {product.purchase_qty_1st ||
                               product.purchaseQty1st ||
                               0}
                           </td>
-                          <td className="px-3 py-2 text-center border-r border-gray-200 bg-blue-50/20">
+                          <td className="px-3 py-2 text-right border-r border-gray-200 bg-blue-50/20">
                             {product.purchase_qty_2nd ||
                               product.purchaseQty2nd ||
                               0}
                           </td>
-                          <td className="px-3 py-2 text-center border-r border-gray-200 bg-blue-50/20">
+                          <td className="px-3 py-2 text-right border-r border-gray-200 bg-blue-50/20">
                             {product.purchase_qty_3rd ||
                               product.purchaseQty3rd ||
                               0}
                           </td>
-                          <td className="px-3 py-2 text-center border-r border-gray-200 font-semibold text-red-600 bg-yellow-50">
+                          <td className="px-3 py-2 text-right border-r border-gray-200 font-semibold text-red-600 bg-yellow-50">
                             {calculateTotalPurchase(product)}
                           </td>
                           {/* 1st Week */}
                           <td
-                            className={`px-3 py-2 text-center border-r border-gray-200 ${product.checked_week_1 === 1 ? "bg-green-200" : ""}`}
+                            className={`px-3 py-2 text-right border-r border-gray-200 ${product.checked_week_1 === 1 ? "bg-green-200" : ""}`}
                           >
                             {product.used_qty_1st_week ||
                               product.usedQty1stWeek ||
@@ -289,7 +289,7 @@ export default function StockTable({
 
                           {/* 2nd Week */}
                           <td
-                            className={`px-3 py-2 text-center border-r border-gray-200 ${product.checked_week_2 === 1 ? "bg-green-200" : ""}`}
+                            className={`px-3 py-2 text-right border-r border-gray-200 ${product.checked_week_2 === 1 ? "bg-green-200" : ""}`}
                           >
                             {product.used_qty_2nd_week ||
                               product.usedQty2ndWeek ||
@@ -298,7 +298,7 @@ export default function StockTable({
 
                           {/* 3rd Week */}
                           <td
-                            className={`px-3 py-2 text-center border-r border-gray-200 ${product.checked_week_3 === 1 ? "bg-green-200" : ""}`}
+                            className={`px-3 py-2 text-right border-r border-gray-200 ${product.checked_week_3 === 1 ? "bg-green-200" : ""}`}
                           >
                             {product.used_qty_3rd_week ||
                               product.usedQty3rdWeek ||
@@ -307,7 +307,7 @@ export default function StockTable({
 
                           {/* 4th Week */}
                           <td
-                            className={`px-3 py-2 text-center border-r border-gray-200 ${product.checked_week_4 === 1 ? "bg-green-200" : ""}`}
+                            className={`px-3 py-2 text-right border-r border-gray-200 ${product.checked_week_4 === 1 ? "bg-green-200" : ""}`}
                           >
                             {product.used_qty_4th_week ||
                               product.usedQty4thWeek ||
@@ -316,16 +316,16 @@ export default function StockTable({
 
                           {/* 5th Week */}
                           <td
-                            className={`px-3 py-2 text-center border-r border-gray-200 ${product.checked_week_5 === 1 ? "bg-green-200" : ""}`}
+                            className={`px-3 py-2 text-right border-r border-gray-200 ${product.checked_week_5 === 1 ? "bg-green-200" : ""}`}
                           >
                             {product.used_qty_5th_week ||
                               product.usedQty5thWeek ||
                               0}
                           </td>
-                          <td className="px-3 py-2 text-center border-r border-gray-200 font-semibold text-red-600 bg-yellow-50">
+                          <td className="px-3 py-2 text-right border-r border-gray-200 font-semibold text-red-600 bg-yellow-50">
                             {calculateTotalUsed(product)}
                           </td>
-                          <td className="px-3 py-2 text-center border-r border-gray-200 font-bold  text-red-600 bg-yellow-50">
+                          <td className="px-3 py-2 text-right border-r border-gray-200 font-bold  text-red-600 bg-yellow-50">
                             {closingQty}
                           </td>
 
