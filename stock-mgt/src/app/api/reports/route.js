@@ -5,7 +5,7 @@ export async function GET() {
   const result = await getDateService();
 
   if (!result.success) {
-    const status = result.error.code === "INTERNAL_ERROR" || 500;
+    const status = result.error?.code === "INTERNAL_ERROR" ? 500 : 400;
     return NextResponse.json(result, { status: status });
   }
 

@@ -5,20 +5,15 @@ import {
 } from "@/repositories/report-analytic.repo";
 import { AppError } from "@/lib/errors";
 import { monthNames } from "@/lib/constant";
-import { da, it } from "zod/locales";
-import { success } from "zod";
 
 export const getDateService = async () => {
   try {
     const rows = await getDateRepo();
 
     if (!rows || rows.length === 0 || rows[0].minYear === null) {
-      const now = new Date();
       return {
-        minYear: now.getFullYear(),
-        minMonth: 1,
-        maxYear: now.getFullYear(),
-        maxMonth: now.getMonth() + 1,
+        success: true,
+        date: null,
       };
     }
 

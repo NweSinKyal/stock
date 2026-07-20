@@ -131,6 +131,9 @@ export default function Sidebar({ onCollapsedChange, initialCollapsed }) {
     try {
       const res = await fetch("/api/auth/logout", { method: "POST" });
       if (res.ok) {
+        if (typeof window !== "undefined") {
+          localStorage.removeItem("hasSeenRecentPurchases");
+        }
         router.push("/login");
         router.refresh();
       }
