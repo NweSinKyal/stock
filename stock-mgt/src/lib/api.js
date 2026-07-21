@@ -276,3 +276,22 @@ export async function getProductEditTarget(msdId, categoryId) {
   const result = await request(url, { method: "GET" });
   return result.product;
 }
+
+export async function getReportDateBound() {
+  return request("/api/reports", {
+    method: "GET",
+  });
+}
+
+export async function getReportAnalytics(startDate, endDate) {
+  return request("/api/reports/chart", {
+    method: "POST",
+    body: JSON.stringify({ startDate, endDate }),
+  });
+}
+
+export async function getRecentPurchases() {
+  return request("/api/reports/recent-purchases", {
+    method: "GET",
+  });
+}

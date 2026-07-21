@@ -16,6 +16,7 @@ import {
   ChevronLeft,
   ChevronRight,
   LoaderCircle,
+  BarChart3,
   AlertTriangle,
 } from "lucide-react";
 import {
@@ -57,6 +58,12 @@ const navigation = [
     href: "/purchases",
     icon: ShoppingBag,
     isActive: (pathname) => pathname.startsWith("/purchases"),
+  },
+  {
+    name: "Report & Analytic",
+    href: "/reports",
+    icon: BarChart3,
+    isActive: (pathname) => pathname.startsWith("/reports"),
   },
   {
     name: "Compare Stock",
@@ -124,6 +131,9 @@ export default function Sidebar({ onCollapsedChange, initialCollapsed }) {
     try {
       const res = await fetch("/api/auth/logout", { method: "POST" });
       if (res.ok) {
+        if (typeof window !== "undefined") {
+          localStorage.removeItem("hasSeenRecentPurchases");
+        }
         router.push("/login");
         router.refresh();
       }
