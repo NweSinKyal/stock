@@ -398,7 +398,7 @@ export default function ReportsPage() {
                   onClick={() =>
                     datePeriods.length > 0 && setIsDropdownOpen(!isDropdownOpen)
                   }
-                  className="flex items-center justify-between gap-2 bg-[#F5F5F5] rounded-lg px-3 py-2 text-sm text-[#49454F] cursor-pointer hover:bg-gray-200 transition-colors w-full sm:w-auto"
+                  className="flex items-center justify-between gap-2 bg-[#F5F5F5] rounded-lg px-4 py-4 text-sm text-[#49454F] cursor-pointer hover:bg-gray-200 transition-colors w-full sm:w-auto"
                 >
                   <Calendar className="w-4 h-4" />
                   <span className="text-[13px] font-medium">
@@ -425,15 +425,6 @@ export default function ReportsPage() {
                   </div>
                 )}
               </div>
-
-              <button
-                onClick={handleExport}
-                disabled={!selectedPeriod}
-                className="flex items-center justify-center gap-2 bg-slate-600 text-white rounded-lg px-4 py-2 text-[13px] font-semibold hover:bg-slate-800 transition-colors cursor-pointer w-full sm:w-auto"
-              >
-                <Download className="w-4 h-4" />
-                Export
-              </button>
             </div>
           </div>
 
@@ -634,7 +625,7 @@ export default function ReportsPage() {
                 <div className="bg-white rounded-xl shadow-[0_1px_4px_rgba(0,0,0,0.04)] border border-gray-100 p-4 sm:p-5 lg:p-6">
                   <CardHeader title="Purchase vs Usage" badge="Bar" />
                   <p className="text-[12px] text-[#666666] mb-3">
-                    Monthly purchases vs monthly usage per category
+                    Monthly purchases vs monthly usage
                   </p>
                   <div className="flex items-center gap-6 mb-3">
                     <div className="flex items-center gap-1.5">
