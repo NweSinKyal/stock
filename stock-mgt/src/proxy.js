@@ -36,6 +36,8 @@ export async function proxy(request) {
 
 export const config = {
   matcher: [
+    "/",
+    "/login",
     "/stock/:path*",
     "/categories/:path*",
     "/reports/:path*",

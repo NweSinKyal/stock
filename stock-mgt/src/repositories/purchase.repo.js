@@ -18,19 +18,3 @@ export async function getAllPurchasesRepo() {
   );
   return rows;
 }
-
-export async function getPurchasesByCategoryIdRepo(categoryId) {
-  const rows = await executeQuery(
-    "SELECT * FROM purchases WHERE category_id = ? AND deleted_at IS NULL ORDER BY purchase_date DESC",
-    [categoryId],
-  );
-  return rows;
-}
-
-export async function getPurchasesByMonthlyStockIdRepo(monthlyStockId) {
-  const rows = await executeQuery(
-    "SELECT * FROM purchases WHERE monthly_stock_id = ? AND deleted_at IS NULL",
-    [monthlyStockId],
-  );
-  return rows;
-}

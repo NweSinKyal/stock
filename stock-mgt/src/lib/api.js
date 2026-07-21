@@ -187,7 +187,7 @@ export async function getProducts(year, month) {
  * @param {string|number} monthId
  */
 export async function getMonthlyStockProducts(monthId) {
-  const result = await request(`/api/stock/monthly/${monthId}`);
+  const result = await request(`/api/stock/months/${monthId}`);
 
   if (Array.isArray(result)) return result;
   if (result && Array.isArray(result.data)) return result.data;
