@@ -23,7 +23,7 @@ export default function LoginPage() {
     try {
       await loginUser({ email, password });
       sessionStorage.setItem("show_login_toast", "true");
-      router.push("/stock/current");
+      router.push("/stock");
       router.refresh();
       setFieldErrors({});
       setGeneralError("");
