@@ -61,4 +61,24 @@ export const changePasswordSchema = z
   .refine((data) => data.currentPassword !== data.newPassword, {
     message: "New password cannot be the same as the current password.",
     path: ["newPassword"],
+  })
+
+  .refine((data) => /[A-Z]/.test(data.newPassword), {
+    message: "New password must contain at least one uppercase letter",
+    path: ["newPassword"],
+  })
+
+  .refine((data) => /[a-z]/.test(data.newPassword), {
+    message: "New password must contain at least one lowercase letter",
+    path: ["newPassword"],
+  })
+
+  .refine((data) => /[0-9]/.test(data.newPassword), {
+    message: "New password must contain at least one number",
+    path: ["newPassword"],
+  })
+
+  .refine((data) => /[^a-zA-Z0-9]/.test(data.newPassword), {
+    message: "New password must contain at least one special character",
+    path: ["newPassword"],
   });
