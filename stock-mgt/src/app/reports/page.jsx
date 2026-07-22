@@ -96,16 +96,6 @@ function CardHeader({ title, badge }) {
 const PURCHASE_COLOR = "#FF8400";
 const USAGE_COLOR = "#90CAF9";
 
-function formatMMK(value) {
-  if (value >= 1000000) {
-    return `${(value / 1000000).toFixed(1)}M MMK`;
-  }
-  if (value >= 1000) {
-    return `${(value / 1000).toFixed(1)}K MMK`;
-  }
-  return `${value} MMK`;
-}
-
 function formatDate(dateStr) {
   const date = new Date(dateStr);
   return date.toLocaleDateString("en-US", {
@@ -333,7 +323,7 @@ export default function ReportsPage() {
       const num = parseFloat(item.value.replace(/[^0-9.-]+/g, "")) || 0;
       return sum + num;
     }, 0);
-    return total >= 1000 ? `${(total / 1000).toFixed(1)}K` : `${total}MMK`;
+    return `${total.toLocaleString()}`;
   }, [chart2_donutSegments]);
 
   const dynamicConicGradient = useMemo(() => {
@@ -771,7 +761,7 @@ export default function ReportsPage() {
                             </span>
                           </div>
                           <span className="text-sm font-semibold text-[#1C1B1F]">
-                            {formatMMK(purchase.net_price)}
+                            {purchase.net_price.toLocaleString()} MMK
                           </span>
                         </div>
                       ))
