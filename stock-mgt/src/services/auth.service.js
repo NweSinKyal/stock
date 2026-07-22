@@ -17,7 +17,7 @@ export async function login(data) {
   const user = await getUserByEmailRepo(data.email);
   if (!user) {
     throw new AppError(
-      "This selected Email Address doesn't exist.",
+      "The credentials do not match our records",
       401,
       "email",
     );
@@ -29,7 +29,11 @@ export async function login(data) {
   const isValidPassword = await bcrypt.compare(data.password, user.password);
 
   if (!isValidPassword) {
-    throw new AppError("Invalid password. Please try again.", 401, "password");
+    throw new AppError(
+      "The credentials do not match our records",
+      401,
+      "email",
+    );
   }
 
   await updateLastLoginRepo(user.email);
