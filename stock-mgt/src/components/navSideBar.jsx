@@ -38,6 +38,12 @@ const navigation = [
       (isMonthStockPath(pathname) && stockNavSource === "dashboard"),
   },
   {
+    name: "Category Mgt",
+    href: "/categories",
+    icon: Tag,
+    isActive: (pathname) => pathname.startsWith("/categories"),
+  },
+  {
     name: "Stock Mgt",
     href: "/stock/current",
     icon: Package,
@@ -46,12 +52,6 @@ const navigation = [
     isActive: (pathname, stockNavSource) =>
       pathname === "/stock/current" ||
       (isMonthStockPath(pathname) && stockNavSource === "stock-mgt"),
-  },
-  {
-    name: "Category Mgt",
-    href: "/categories",
-    icon: Tag,
-    isActive: (pathname) => pathname.startsWith("/categories"),
   },
   {
     name: "Purchases",
