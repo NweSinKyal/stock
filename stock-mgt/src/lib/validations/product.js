@@ -27,32 +27,32 @@ export const purchaseItemBackendSchema = z
     id: z.any().nullable(),
     purchase_date: z.string(),
     quantity: dynamicNumericSchema(
-      "The purchase quantity field is required",
-      "The purchase quantity field must be greater than 0",
+      "The purchase quantity field is required **",
+      "The purchase quantity field must be greater than 0 **",
     ),
     purchase_price: dynamicNumericSchema(
-      "The purchase pirce field is required",
-      "The purchase pirce field must be greater than 0",
+      "The purchase pirce field is required **",
+      "The purchase pirce field must be greater than 0 **",
     ),
     discount_amount: z.coerce
       .number()
-      .min(0, "The discount amount must not be negative value")
+      .min(0, "The discount amount must not be negative value **")
       .default(0),
     unit_price: z.coerce
       .number()
-      .min(0, "The unit price must not be negative value")
+      .min(0, "The unit price must not be negative value **")
       .default(0),
 
     quantity_per_unit: dynamicNumericSchema(
-      "The quantity per unit field is required",
-      "The quantity per unit field must be greater than 0",
+      "The quantity per unit field is required **",
+      "The quantity per unit field must be greater than 0 **",
     ),
   })
   .superRefine((data, ctx) => {
     if (data.quantity > 0 && data.purchase_price <= 0) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Price is required when purchase quantity is provided",
+        message: "Price is required when purchase quantity is provided **",
         path: ["purchase_price"],
       });
     }
@@ -63,7 +63,7 @@ export const saveStockBatchSchema = z
     is_edit_mode: z.boolean(),
     monthly_stock_data: z.object({
       id: z.number().nullable(),
-      category_id: z.number().min(1, "Sub Category selection is required."),
+      category_id: z.number().min(1, "Sub Category selection is required. **"),
     }),
     purchases: z.array(purchaseItemBackendSchema).min(1).max(3),
   })
@@ -94,7 +94,7 @@ export const saveStockBatchSchema = z
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             message:
-              "The Purchase Date must be within previous month and current month",
+              "The Purchase Date must be within previous month and current month **",
             path: ["purchases", index, "purchase_date"],
           });
         }
@@ -102,7 +102,7 @@ export const saveStockBatchSchema = z
         if (!isCurrentMonth) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
-            message: "The purchase date must be within current month",
+            message: "The purchase date must be within current month **",
             path: ["purchases", index, "purchase_date"],
           });
         }

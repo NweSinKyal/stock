@@ -531,13 +531,13 @@ export default function PurchasesPage() {
                       Qty/Unit
                     </th>
                     <th className="px-4 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                      Unit Price
+                      Unit Price(MMK)
                     </th>
                     <th className="px-4 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                      Discount
+                      Discount(MMK)
                     </th>
                     <th className="px-4 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                      Total Price
+                      Total Price(MMK)
                     </th>
                   </tr>
                 </thead>
@@ -561,13 +561,13 @@ export default function PurchasesPage() {
                           {Math.round(m.quantity_per_unit)}
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-700 text-right whitespace-nowrap">
-                          {m.unit_price.toFixed(2)} MMK
+                          {m.unit_price.toFixed(2)} 
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-700 text-right whitespace-nowrap">
-                          {Math.round(m.discount_amount).toLocaleString()} MMK
+                          {Math.round(m.discount_amount).toLocaleString()} 
                         </td>
                         <td className="px-4 py-3 text-sm font-semibold text-gray-900 text-right whitespace-nowrap">
-                          {Math.round(m.total_price).toLocaleString()} MMK
+                          {Math.round(m.total_price).toLocaleString()} 
                         </td>
                       </tr>
                     )),
@@ -607,15 +607,15 @@ export default function PurchasesPage() {
                     </th>
 
                     <th className="px-4 sm:px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider whitespace-nowrap">
-                      UNIT QTY PRICE
+                      UNIT QTY PRICE(MMK)
                     </th>
 
                     <th className="px-4 sm:px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider whitespace-nowrap">
-                      TOTAL PRICE
+                      TOTAL PRICE(MMK)
                     </th>
 
                     <th className="px-4 sm:px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider whitespace-nowrap">
-                      DISCOUNT
+                      DISCOUNT(MMK)
                     </th>
                   </tr>
                 </thead>
@@ -653,15 +653,14 @@ export default function PurchasesPage() {
                           purchase.quantity_per_unit,
                           purchase.net_price,
                         ).toFixed(2)}{" "}
-                        MMK
                       </td>
 
                       <td className="px-4 sm:px-6 py-4 text-sm text-gray-700 text-right whitespace-nowrap">
-                        {formatMMK(purchase.net_price)} MMK
+                        {formatMMK(purchase.net_price)} 
                       </td>
 
                       <td className="px-4 sm:px-6 py-4 text-sm text-gray-700 text-right whitespace-nowrap">
-                        {formatMMK(purchase.discount_amount)} MMK
+                        {formatMMK(purchase.discount_amount)} 
                       </td>
                     </tr>
                   ))}
