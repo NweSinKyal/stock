@@ -524,13 +524,13 @@ export default function PurchasesPage() {
                       Qty/Unit
                     </th>
                     <th className="px-4 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                      Unit Price
+                      Unit Price(MMK)
                     </th>
                     <th className="px-4 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                      Discount
+                      Discount(MMK)
                     </th>
                     <th className="px-4 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                      Total Price
+                      Total Price(MMK)
                     </th>
                   </tr>
                 </thead>
@@ -557,10 +557,10 @@ export default function PurchasesPage() {
                           {Math.round(m.unit_price).toLocaleString()} MMK
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-700 text-right whitespace-nowrap">
-                          {Math.round(m.discount_amount).toLocaleString()} MMK
+                          {Math.round(m.discount_amount).toLocaleString()}
                         </td>
                         <td className="px-4 py-3 text-sm font-semibold text-gray-900 text-right whitespace-nowrap">
-                          {Math.round(m.total_price).toLocaleString()} MMK
+                          {Math.round(m.total_price).toLocaleString()}
                         </td>
                       </tr>
                     )),
@@ -600,15 +600,15 @@ export default function PurchasesPage() {
                     </th>
 
                     <th className="px-4 sm:px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider whitespace-nowrap">
-                      UNIT QTY PRICE
+                      UNIT QTY PRICE(MMK)
                     </th>
 
                     <th className="px-4 sm:px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider whitespace-nowrap">
-                      TOTAL PRICE
+                      TOTAL PRICE(MMK)
                     </th>
 
                     <th className="px-4 sm:px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider whitespace-nowrap">
-                      DISCOUNT
+                      DISCOUNT(MMK)
                     </th>
                   </tr>
                 </thead>

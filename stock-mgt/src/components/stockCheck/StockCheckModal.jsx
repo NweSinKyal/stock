@@ -114,10 +114,12 @@ export default function StockModal({
 
               <div className="flex items-center gap-4">
                 <input
-                  type="number"
-                  min="0"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  placeholder="0"
                   className="w-full text-gray-600 border p-2 rounded outline-none focus:border-green-500"
-                  value={formData[week.key] ?? 0}
+                  value={formData[week.key] ?? ""}
                   onChange={(e) => handleInputChange(week.key, e.target.value)}
                 />
 

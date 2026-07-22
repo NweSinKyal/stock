@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, Calendar, ChevronDown, Download, Bell } from "lucide-react";
+import { BarChart3, Calendar, ChevronDown, Bell } from "lucide-react";
 import { useState, useMemo, useEffect, useRef } from "react";
 import {
   getReportDateBound,
@@ -8,7 +8,6 @@ import {
   getRecentPurchases,
 } from "@/lib/api";
 import PageLoading from "@/components/pageLoader";
-import { toPng } from "html-to-image";
 
 function getCategoryColor(index, total) {
   const hue = (index * 360) / total;
@@ -225,24 +224,6 @@ export default function ReportsPage() {
   const handlePeriodChange = (period) => {
     setSelectedPeriod(period);
     setIsDropdownOpen(false);
-  };
-
-  const handleExport = async () => {
-    if (!reportRef.current) return;
-
-    try {
-      const dataUrl = await toPng(reportRef.current, {
-        cacheBust: true,
-        pixelRatio: 2,
-      });
-
-      const link = document.createElement("a");
-      link.download = `report-${selectedPeriod.key}.png`;
-      link.href = dataUrl;
-      link.click();
-    } catch (err) {
-      console.error(err);
-    }
   };
 
   const months = reportData?.barMonths || [];
