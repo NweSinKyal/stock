@@ -117,7 +117,6 @@ export default function StockModal({
                   type="text"
                   inputMode="numeric"
                   pattern="[0-9]*"
-                  // min="0"
                   placeholder="0"
                   className="w-full text-gray-600 border p-2 rounded outline-none focus:border-green-500"
                   value={formData[week.key] ?? ""}
