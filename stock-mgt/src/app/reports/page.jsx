@@ -304,7 +304,7 @@ export default function ReportsPage() {
       const num = parseFloat(item.value.replace(/[^0-9.-]+/g, "")) || 0;
       return sum + num;
     }, 0);
-    return `${total} MMK`;
+    return `${total.toLocaleString()}`;
   }, [chart2_donutSegments]);
 
   const dynamicConicGradient = useMemo(() => {
@@ -742,7 +742,7 @@ export default function ReportsPage() {
                             </span>
                           </div>
                           <span className="text-sm font-semibold text-[#1C1B1F]">
-                            {purchase.net_price} MMK
+                            {purchase.net_price.toLocaleString()} MMK
                           </span>
                         </div>
                       ))
