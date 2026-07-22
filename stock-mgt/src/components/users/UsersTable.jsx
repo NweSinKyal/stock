@@ -121,9 +121,13 @@ export default function UserList({
                         }
                         onDelete(user);
                       }}
-                      disabled={isDeletingId === user.id}
-                      className={`cursor-pointer group inline-flex items-center justify-center rounded-lg border p-1.5 text-xs font-medium transition shadow-2xs active:scale-95 bg-white border-gray-200 text-gray-600 hover:bg-red-50 hover:text-red-600 hover:border-red-200 disabled:opacity-50`}
-                      title="Delete"
+                      disabled={isCurrentUser || isDeletingId === user.id}
+                      className={`cursor-pointer group inline-flex items-center justify-center rounded-lg border p-1.5 text-xs font-medium transition shadow-2xs active:scale-95 bg-white border-gray-200 text-gray-600 hover:bg-red-50 hover:text-red-600 hover:border-red-200 disabled:opacity-50 disabled:cursor-not-allowed`}
+                      title={
+                        isCurrentUser
+                          ? "You cannot delete your own account"
+                          : "Delete"
+                      }
                     >
                       <Trash2 className="w-3.5 h-3.5 transition-colors group-hover:text-red-500" />
                     </button>
