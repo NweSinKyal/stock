@@ -117,9 +117,7 @@ export default function LoginPage() {
                     return rest;
                   });
                 }}
-                className={`shadow appearance-none border ${
-                  fieldErrors.email ? "border-red-500" : "border-gray-300"
-                } rounded-lg w-full py-3 px-4 text-slate-600 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed`}
+                className="shadow appearance-none border border-gray-300  rounded-lg w-full py-3 px-4 text-slate-600 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
                 placeholder="Enter your email"
               />
 
@@ -152,9 +150,7 @@ export default function LoginPage() {
                       return rest;
                     });
                   }}
-                  className={`shadow appearance-none border ${
-                    fieldErrors.password ? "border-red-500" : "border-gray-300"
-                  } rounded-lg w-full py-3 px-4 text-slate-600 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed pr-12`}
+                  className="shadow appearance-none border border-gray-300  rounded-lg w-full py-3 px-4 text-slate-600 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed pr-12"
                   placeholder="Enter your password"
                 />
                 <button
