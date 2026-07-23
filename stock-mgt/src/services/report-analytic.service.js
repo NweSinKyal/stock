@@ -69,7 +69,7 @@ export async function getReportAnalyticsService(startDate, endDate) {
 
       if (!monthlyGroups[yearMonthKey]) {
         monthlyGroups[yearMonthKey] = {
-          monthLabel: `${monthNames[row.month - 1]} ${String(row.year).slice(-2)}`,
+          monthLabel: `${monthNames[row.month - 1].slice(0, 3)} ${String(row.year).slice(-2)}`,
           consumption: {},
           spending: {},
           purchaseQty: {},
@@ -95,9 +95,9 @@ export async function getReportAnalyticsService(startDate, endDate) {
       const group = monthlyGroups[key];
       barMonths.push(group.monthLabel);
 
-      const c1Point = {};
-      const c2Point = {};
-      const c4Point = {};
+      const c1Point = { month: group.monthLabel };
+      const c2Point = { month: group.monthLabel };
+      const c4Point = { month: group.monthLabel };
 
       categoriesList.forEach((category) => {
         c1Point[category] = group.consumption[category] || 0;
