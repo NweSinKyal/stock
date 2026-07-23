@@ -53,12 +53,13 @@ export async function updateCategoryRepo(id, data) {
   return result;
 }
 
-export async function deleteCategoryRepo(id) {
+export async function deleteCategoryWithSubcategoriesRepo(categoryId) {
   const result = await executeQuery(
     `UPDATE category 
      SET deleted_at = NOW() 
-     WHERE id = ? AND deleted_at IS NULL`,
-    [id],
+     WHERE (id = ? OR parent_id = ?) 
+       AND deleted_at IS NULL`,
+    [categoryId, categoryId]
   );
 
   return result;
@@ -81,10 +82,16 @@ export async function checkActiveStockRepo(categoryId) {
   return rows.length > 0;
 }
 
-export async function checkPurchasesRepo(categoryId) {
+export async function checkCurrentMonthPurchasesRepo(categoryId) {
   const rows = await executeQuery(
-    "SELECT 1 FROM purchases WHERE category_id = ? AND deleted_at IS NULL LIMIT 1",
-    [categoryId],
+    `SELECT 1 FROM purchases 
+     WHERE (category_id = ? OR category_id IN (SELECT id FROM category WHERE parent_id = ? AND deleted_at IS NULL))
+       AND deleted_at IS NULL 
+       AND MONTH(created_at) = MONTH(CURRENT_DATE()) 
+       AND YEAR(created_at) = YEAR(CURRENT_DATE()) 
+     LIMIT 1`,
+    [categoryId, categoryId]
   );
+
   return rows.length > 0;
 }
