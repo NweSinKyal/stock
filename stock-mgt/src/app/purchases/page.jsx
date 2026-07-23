@@ -247,18 +247,19 @@ export default function PurchasesPage() {
             (s, i) => s + i.quantity_per_unit,
             0,
           ),
+          purchase_count: monthItems.length,
           unit_price:
             monthItems.length > 0
               ? monthItems.reduce(
-                  (s, i) =>
-                    s +
-                    calculateUnitPrice(
-                      i.quantity,
-                      i.quantity_per_unit,
-                      i.net_price,
-                    ),
-                  0,
-                ) / monthItems.length
+                (s, i) =>
+                  s +
+                  calculateUnitPrice(
+                    i.quantity,
+                    i.quantity_per_unit,
+                    i.net_price,
+                  ),
+                0,
+              ) / monthItems.length
               : 0,
           discount_amount: monthItems.reduce(
             (s, i) => s + i.discount_amount,
@@ -304,11 +305,11 @@ export default function PurchasesPage() {
     const avgPrice =
       visiblePurchases.length > 0
         ? visiblePurchases.reduce(
-            (sum, p) =>
-              sum +
-              calculateUnitPrice(p.quantity, p.quantity_per_unit, p.net_price),
-            0,
-          ) / visiblePurchases.length
+          (sum, p) =>
+            sum +
+            calculateUnitPrice(p.quantity, p.quantity_per_unit, p.net_price),
+          0,
+        ) / visiblePurchases.length
         : 0;
 
     return {
@@ -524,6 +525,9 @@ export default function PurchasesPage() {
                       Qty/Unit
                     </th>
                     <th className="px-4 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      Purchase Count
+                    </th>
+                    <th className="px-4 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">
                       Unit Price(MMK)
                     </th>
                     <th className="px-4 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">
@@ -552,6 +556,9 @@ export default function PurchasesPage() {
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-700 text-right">
                           {Math.round(m.quantity_per_unit)}
+                        </td>
+                        <td className="px-4 py-3 text-sm text-gray-700 text-right">
+                          {m.purchase_count}
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-700 text-right whitespace-nowrap">
                           {Math.round(m.unit_price).toLocaleString()} MMK
