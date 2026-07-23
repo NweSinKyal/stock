@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   createCategoryService,
-  getAllCategoriesService,
+  getAllCategoriesService
 } from "@/services/category.service";
 
 export async function GET() {
@@ -63,3 +63,4 @@ export async function POST(request) {
     );
   }
 }
+
