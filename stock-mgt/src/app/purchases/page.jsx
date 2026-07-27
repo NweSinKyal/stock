@@ -47,13 +47,6 @@ function calculateUnitPrice(quantity, quantityPerUnit, totalPrice) {
   return totalPrice / totalItems;
 }
 
-function formatMMK(value) {
-  return value.toLocaleString(undefined, {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  });
-}
-
 export default function PurchasesPage() {
   const [purchases, setPurchases] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -568,13 +561,13 @@ export default function PurchasesPage() {
                           {m.purchase_count}
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-700 text-right whitespace-nowrap">
-                          {m.unit_price.toFixed(2)} 
+                          {Math.round(m.unit_price).toLocaleString()} MMK
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-700 text-right whitespace-nowrap">
-                          {Math.round(m.discount_amount).toLocaleString()} 
+                          {Math.round(m.discount_amount).toLocaleString()}
                         </td>
                         <td className="px-4 py-3 text-sm font-semibold text-gray-900 text-right whitespace-nowrap">
-                          {Math.round(m.total_price).toLocaleString()} 
+                          {Math.round(m.total_price).toLocaleString()}
                         </td>
                       </tr>
                     )),
@@ -655,19 +648,22 @@ export default function PurchasesPage() {
                       </td>
 
                       <td className="px-4 sm:px-6 py-4 text-sm text-gray-700 text-right whitespace-nowrap">
-                        {calculateUnitPrice(
-                          purchase.quantity,
-                          purchase.quantity_per_unit,
-                          purchase.net_price,
-                        ).toFixed(2)}{" "}
+                        {Math.round(
+                          calculateUnitPrice(
+                            purchase.quantity,
+                            purchase.quantity_per_unit,
+                            purchase.net_price,
+                          ),
+                        ).toLocaleString()}{" "}
+                        MMK
                       </td>
 
                       <td className="px-4 sm:px-6 py-4 text-sm text-gray-700 text-right whitespace-nowrap">
-                        {formatMMK(purchase.net_price)} 
+                        {purchase.net_price.toLocaleString()} MMK
                       </td>
 
                       <td className="px-4 sm:px-6 py-4 text-sm text-gray-700 text-right whitespace-nowrap">
-                        {formatMMK(purchase.discount_amount)} 
+                        {purchase.discount_amount.toLocaleString()} MMK
                       </td>
                     </tr>
                   ))}

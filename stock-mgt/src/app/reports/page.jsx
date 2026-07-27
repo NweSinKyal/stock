@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, Calendar, ChevronDown, Download, Bell } from "lucide-react";
+import { BarChart3, Calendar, ChevronDown, Bell } from "lucide-react";
 import { useState, useMemo, useEffect, useRef } from "react";
 import {
   getReportDateBound,
@@ -8,7 +8,6 @@ import {
   getRecentPurchases,
 } from "@/lib/api";
 import PageLoading from "@/components/pageLoader";
-import { toPng } from "html-to-image";
 
 function getCategoryColor(index, total) {
   const hue = (index * 360) / total;
@@ -95,16 +94,6 @@ function CardHeader({ title, badge }) {
 
 const PURCHASE_COLOR = "#FF8400";
 const USAGE_COLOR = "#90CAF9";
-
-function formatMMK(value) {
-  if (value >= 1000000) {
-    return `${(value / 1000000).toFixed(1)}M MMK`;
-  }
-  if (value >= 1000) {
-    return `${(value / 1000).toFixed(1)}K MMK`;
-  }
-  return `${value} MMK`;
-}
 
 function formatDate(dateStr) {
   const date = new Date(dateStr);
@@ -237,24 +226,6 @@ export default function ReportsPage() {
     setIsDropdownOpen(false);
   };
 
-  const handleExport = async () => {
-    if (!reportRef.current) return;
-
-    try {
-      const dataUrl = await toPng(reportRef.current, {
-        cacheBust: true,
-        pixelRatio: 2,
-      });
-
-      const link = document.createElement("a");
-      link.download = `report-${selectedPeriod.key}.png`;
-      link.href = dataUrl;
-      link.click();
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
   const months = reportData?.barMonths || [];
   const categories = reportData?.categories || [];
   const chartWidth = 560;
@@ -333,7 +304,7 @@ export default function ReportsPage() {
       const num = parseFloat(item.value.replace(/[^0-9.-]+/g, "")) || 0;
       return sum + num;
     }, 0);
-    return total >= 1000 ? `${(total / 1000).toFixed(1)}K` : `${total}MMK`;
+    return `${total.toLocaleString()}`;
   }, [chart2_donutSegments]);
 
   const dynamicConicGradient = useMemo(() => {
@@ -771,7 +742,7 @@ export default function ReportsPage() {
                             </span>
                           </div>
                           <span className="text-sm font-semibold text-[#1C1B1F]">
-                            {formatMMK(purchase.net_price)}
+                            {purchase.net_price.toLocaleString()} MMK
                           </span>
                         </div>
                       ))
