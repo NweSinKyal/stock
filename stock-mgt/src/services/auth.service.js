@@ -9,6 +9,8 @@ import jwt from "jsonwebtoken";
 import { AppError } from "@/lib/errors";
 
 const JWT_SECRET = process.env.JWT_SECRET;
+
+
 if (!JWT_SECRET) {
   throw new AppError("JWT secret is missing", 401, "jwt_secret_missing");
 }
