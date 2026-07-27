@@ -21,7 +21,7 @@ async function request(url, options = {}) {
         window.location.href = "/login";
       }, 1500);
     }
-    return new Promise(() => {});
+    return new Promise(() => { });
   }
 
   if (!res.ok) {
@@ -294,4 +294,12 @@ export async function getRecentPurchases() {
   return request("/api/reports/recent-purchases", {
     method: "GET",
   });
+}
+
+export async function getMonthlyStockData() {
+  const response = await fetch("/api/monthly-stock");
+  if (!response.ok) {
+    throw new Error("Failed to fetch monthly stock data");
+  }
+  return await response.json();
 }

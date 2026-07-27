@@ -7,6 +7,8 @@ import {
   deleteCategoryWithSubcategoriesRepo,
   checkActiveStockRepo,
   checkCurrentMonthPurchasesRepo,
+  checkPurchasesRepo,
+  getAllMonthlyStockRepo,
 } from "@/repositories/category.repo";
 import { AppError } from "@/lib/errors";
 
@@ -212,4 +214,9 @@ export async function deleteCategoryService(id) {
       },
     };
   }
+}
+
+export async function getAllMonthlyStockService() {
+  const records = await getAllMonthlyStockRepo();
+  return records || [];
 }

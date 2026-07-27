@@ -95,3 +95,17 @@ export async function checkCurrentMonthPurchasesRepo(categoryId) {
 
   return rows.length > 0;
 }
+
+export async function getAllMonthlyStockRepo() {
+  const query = `
+    SELECT 
+      category_id, 
+      closing_qty, 
+      created_at 
+    FROM monthly_stock_data 
+    WHERE deleted_at IS NULL
+    ORDER BY created_at ASC
+  `;
+
+  return await executeQuery(query);
+}

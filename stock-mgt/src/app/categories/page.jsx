@@ -14,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { mapCategoryFromAPI } from "@/lib/api";
-import { getCategories, createCategory } from "@/lib/api";
+import { getCategories, createCategory, getMonthlyStockData } from "@/lib/api";
 import { updateCategory, deleteCategory } from "@/lib/api";
 import { useState, useEffect } from "react";
 import { categorySchema } from "@/lib/validations/category";
@@ -30,6 +30,7 @@ export default function CategoryPage() {
   const [expandedCategories, setExpandedCategories] = useState(new Set());
   const [parentNameInput, setParentNameInput] = useState("");
   const [editingCategory, setEditingCategory] = useState(null);
+  const [monthlyStockData, setMonthlyStockData] = useState([]);
   const [formData, setFormData] = useState({
     name: "",
     parentId: "",
@@ -79,9 +80,33 @@ export default function CategoryPage() {
     try {
       setLoading(true);
       setError("");
-      const response = await getCategories();
-      const categories = response.data;
-      const mapped = categories.map(mapCategoryFromAPI);
+
+      const [categoriesResponse, stockResponse] = await Promise.all([
+        getCategories(),
+        getMonthlyStockData(),
+      ]);
+
+      const categories = categoriesResponse.data || [];
+      const stockList = stockResponse.data || [];
+
+      const mapped = categories.map((cat) => {
+        const category = mapCategoryFromAPI(cat);
+
+        const matchedStocks = stockList.filter(
+          (s) => Number(s.category_id) === Number(category.id)
+        );
+
+        const latestStock =
+          matchedStocks.length > 0
+            ? matchedStocks[matchedStocks.length - 1]
+            : null;
+
+        return {
+          ...category,
+          stockQty: latestStock ? Number(latestStock.closing_qty) : 0,
+        };
+      });
+
       const tree = buildCategoryTree(mapped);
       setCategories(tree);
       setExpandedCategories(getAllCategoryIds(tree));
@@ -231,9 +256,8 @@ export default function CategoryPage() {
       <div key={category.id} className="w-full">
         <div
           onClick={() => hasChildren && toggleExpand(category.id)}
-          className={`group flex items-center justify-between py-3 px-4 border-b border-slate-100 hover:bg-slate-50/80 transition-colors cursor-pointer ${
-            level > 0 ? "bg-slate-50/30" : "bg-white"
-          }`}
+          className={`group flex items-center justify-between py-3 px-4 border-b border-slate-100 hover:bg-slate-50/80 transition-colors cursor-pointer ${level > 0 ? "bg-slate-50/30" : "bg-white"
+            }`}
           style={{ paddingLeft: `${Math.max(1, level * 2)}rem` }}
         >
           <div className="flex items-center gap-3 min-w-0">
@@ -268,6 +292,10 @@ export default function CategoryPage() {
 
               {(category.remark || category.minQuantity !== undefined) && (
                 <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                  {hasChildren ? '' : (<span className="inline-flex items-center px-2 py-0.5 rounded-md bg-green-500 text-white font-medium border">
+                    Stock Qty: {category.stockQty ?? 0}
+                  </span>)}
+
                   {category.minQuantity !== undefined &&
                     category.minQuantity !== 0 && (
                       <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 font-medium border border-amber-200/60">
