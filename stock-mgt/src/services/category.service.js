@@ -4,9 +4,9 @@ import {
   createCategoryRepo,
   getAllCategoriesRepo,
   updateCategoryRepo,
-  deleteCategoryRepo,
-  getSubcategoriesRepo,
+  deleteCategoryWithSubcategoriesRepo,
   checkActiveStockRepo,
+  checkCurrentMonthPurchasesRepo,
   checkPurchasesRepo,
   getAllMonthlyStockRepo,
 } from "@/repositories/category.repo";
@@ -179,8 +179,8 @@ export async function deleteCategoryService(id) {
       );
     }
 
-    const hasPurchases = await checkPurchasesRepo(id);
-    if (hasPurchases) {
+    const hasCurrentMonthPurchases = await checkCurrentMonthPurchasesRepo(id);
+    if (hasCurrentMonthPurchases) {
       throw new AppError(
         "Cannot delete category with existing purchases",
         400,
@@ -188,15 +188,7 @@ export async function deleteCategoryService(id) {
       );
     }
 
-    const subcategories = await getSubcategoriesRepo(id);
-
-    if (subcategories && subcategories.length > 0) {
-      const subcategoryNames = subcategories.map((c) => c.name).join(", ");
-      throw new AppError(
-        `Cannot delete category: stock quantity still exists in category or subcategories`,
-      );
-    }
-    await deleteCategoryRepo(id);
+    await deleteCategoryWithSubcategoriesRepo(id);
 
     return {
       success: true,
