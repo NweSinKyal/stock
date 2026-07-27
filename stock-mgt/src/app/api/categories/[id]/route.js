@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import {
   updateCategoryService,
   deleteCategoryService,
+  monthlyStockDataService,
 } from "@/services/category.service";
 
 function errorResponse(error, statusCode = 400) {
@@ -119,3 +120,4 @@ export async function DELETE(request, { params }) {
     );
   }
 }
+
